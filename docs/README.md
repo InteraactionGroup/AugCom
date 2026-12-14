@@ -9,7 +9,7 @@
 Les règles de travail et l'état détaillé du projet sont dans [`CLAUDE.md`](../CLAUDE.md), à la racine du dépôt.
 
 ## Développeur
-- [ARCHITECTURE.md](developpeur/ARCHITECTURE.md) : plan du code de la version 1 (démarrage, navigation, cases, stockage, imports et exports).
+- [ARCHITECTURE.md](developpeur/ARCHITECTURE.md) : plan du code de la version 1 (dossier `legacy/`) (démarrage, navigation, cases, stockage, imports et exports).
 - [BASE-DE-DONNEES-FR.md](developpeur/BASE-DE-DONNEES-FR.md) · [DATABASE-EN.md](developpeur/DATABASE-EN.md) : la base IndexedDB de la version 1.
 - [SITE-WEB-FR.md](developpeur/SITE-WEB-FR.md) · [WEBSITE-EN.md](developpeur/WEBSITE-EN.md) : le site de présentation (branche `gh-pages`).
 
@@ -22,5 +22,5 @@ Les règles de travail et l'état détaillé du projet sont dans [`CLAUDE.md`](.
 
 ## Conventions
 - Documentation en français. Les tutoriels repris de la version 1 gardent leur version anglaise (suffixe `-EN`).
-- Les captures d'écran des tutoriels sont dans `src/assets/tuto/` (certaines servent aussi à l'aide de l'application, `dialog-help`).
+- Les captures d'écran des tutoriels sont dans `legacy/src/assets/tuto/` (certaines servent aussi à l'aide de l'application, `dialog-help`).
 - Les documents qui décrivent la version 1 le disent en tête : ils seront réécrits au fil d'AugCom 2.0.

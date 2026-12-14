@@ -1,113 +1,92 @@
 # CLAUDE.md — AugCom
 
-Guide de travail pour Claude Code. Légende : **[actuel]** = fonctionnement en place (version 1, beta) · **[risque]** = problème ou point de vigilance connu · **[futur]** = objectif d'AugCom 2.0, non réalisé.
+Guide de travail pour Claude Code. Légende : **[2.0]** = nouvelle application (racine du dépôt) · **[v1]** = ancienne application (`legacy/`, référence en lecture) · **[risque]** = problème ou point de vigilance connu · **[futur]** = objectif non réalisé.
 
 ## Projet
-AugCom est une application web progressive (PWA) de **communication alternative et améliorée (CAA)**, 100 % côté client (aucun serveur) : grilles de pictogrammes organisées en pages et dossiers, barre de phrase lue par la synthèse vocale, formes alternatives (conjugaison, genre et nombre), sélection au clic, à l'appui long, au double clic ou **par fixation (dwell, pour l'oculomètre)**, plusieurs utilisateurs locaux, imports depuis d'autres logiciels de CAA, exports et impression. Projet du groupe InterAACtion (dépôt `InteraactionGroup/AugCom`).
+AugCom est une application web de **communication alternative et améliorée (CAA)**, 100 % côté client (aucun serveur) : grilles de pictogrammes organisées en pages et dossiers, barre de phrase lue par la synthèse vocale, formes alternatives (conjugaison, genre et nombre), sélection au clic, à l'appui long, au double clic ou **par fixation (dwell, pour l'oculomètre)**, plusieurs utilisateurs locaux, imports depuis d'autres logiciels de CAA, exports et impression. Projet du groupe InterAACtion (dépôt `InteraactionGroup/AugCom`).
 
-**AugCom 2.0 (décision du 14/12/2026)** : l'application fait peau neuve. Le site est en beta : **tout peut être modifié**, y compris le modèle de données, la base IndexedDB et le format des sauvegardes ; il est accepté que les anciennes données et grilles ne soient plus compatibles. Seul le **principe de l'existant** est à garder (CAA hors ligne, grilles et pages, synthèse vocale, sélection par fixation, utilisateurs locaux, imports tiers, exports). Modèle à suivre : GazePlay-Eval (`C:\Users\arrig\Documents\Tests\GazePlay-Eval`, son `CLAUDE.md`), modernisé de la même façon.
+**AugCom 2.0 (décision du 14/12/2026)** : l'application est reconstruite sur un socle neuf, à la racine du dépôt ; les fonctions de la v1 (`legacy/`) y sont reportées une par une. Le site est en beta : **tout peut être modifié** (modèle de données, base IndexedDB, format des sauvegardes) ; les anciennes données et grilles peuvent ne plus être compatibles. Seul le **principe de l'existant** est à garder. Modèle à suivre : GazePlay-Eval (`C:\Users\arrig\Documents\Tests\GazePlay-Eval`, son `CLAUDE.md`).
 
-Langue du projet : interface en français par défaut (anglais disponible) ; documentation, commentaires de commit et nouveaux tests en français.
+Langue du projet : interface en français par défaut (anglais disponible) ; documentation, commentaires, messages de commit et tests en français.
 
-## Pile [actuel]
-- Angular **9.1** (NgModule unique `app.module.ts`, `*ngIf`/`*ngFor`, routage par hash), TypeScript **3.8**, RxJS 6, zone.js 0.10. AOT désactivé en développement.
-- Styles : Bootstrap 4 (+ son JS et jQuery en scripts globaux), deux thèmes Angular Material préconstruits chargés en même temps (`indigo-pink` et `purple-green`), Tailwind 1 (configuration vide), **Fomantic UI depuis un CDN** (`keyboard.component.html`, `user-page.component.html`), `src/styles.css` et un `.css` par composant.
-- Scripts globaux (`angular.json`) : jQuery, Bootstrap JS, `src/assets/js/sql.js` (lecture des `.spb/.sps`), `annyang.min.js` (reconnaissance vocale).
-- Bibliothèques : angular-gridster2 (grille et édition), ng2-dragula, ng2-img-max, jspdf, html2canvas, html-to-image, docx, xlsx, jszip, file-saver, ngx-xml2json, angular2-uuid, ng-connection-service.
-- Tests : Karma + Jasmine (ChromeHeadless), Protractor (`e2e/`, jamais exécuté en CI), tslint + codelyzer.
-- PWA : `@angular/service-worker` (`ngsw-config.json`) en production.
+## Application 2.0 [2.0]
+**Pile** : Angular **21.2** (composants standalone, `@if`/`@for`, signals, **sans zone.js** : `provideZonelessChangeDetection`, routage par hash), TypeScript 5.9 strict (`strictTemplates`), SCSS. Dépendances de l'application : uniquement `@angular/*`, `rxjs`, `tslib`. Tests : Vitest 4 dans un vrai navigateur (Chrome piloté par Playwright), E2E sans dépendance. Angular 22 existe (22.3, décembre 2026) mais exige Node ≥ 22.22.3 et TypeScript 6 : montée à prévoir quand l'environnement le permettra.
 
-## Architecture [actuel]
-- Entrée : `src/main.ts` → `AppModule` → `AppComponent` (`app.component.*`) : détection du navigateur par user-agent ; **Firefox et Safari sont bloqués** par un message en anglais (bouton « continuer à vos risques ») ; sinon `app-main`, `app-dwell-cursor`, `app-popup`.
-- Routes (`app-routing.module.ts`, hash) : `logging` (choix de l'utilisateur, page d'accueil), `keyboard` (grille de communication), `edit`, `generatorGrid`, `settings`, `account`, `share` (import), `print`, `loading`. Chaque route existe aussi préfixée par `:lang/` (variante AFSR, sans `AuthGuardService`) ; `:lang/connect/:id` charge directement un utilisateur. `AuthGuardService` n'est pas une authentification : il vérifie la clé `logged` du `localStorage`. `PendingChangesGuard` sur `edit`.
-- `src/app/components/` : 67 composants, tous déclarés dans `app.module.ts`. Principaux :
-  - `keyboard` (page de communication : `usertoolbar`, `dialogbar` = barre de phrase, `layout` → `tile` = case, `snap-bar`), `alternative-forms` (formes d'un mot, choix d'image), `dwell-cursor` (indicateur de fixation) ;
-  - `edition` (édition d'une case : texte, image, couleurs, interactions), `image-selection-page`, `generator-grid` (génération d'une grille depuis une liste de mots) ;
-  - `account` + `account-menu` (menu des paramètres : compte, sauvegardes, apparence, palettes, visualisation, langue, grammaire, import, export, impression…) avec leurs sous-composants (`application-theme`, `pictogram-style`, `palettes`, `grid-format-management`, `page-title-management`, `exportStyle`, `saves`, `reset-*`…) ;
-  - `import` (`.augcom`), `import-user` (`.useraugcom`), `spb2aug` (Speak For Yourself / TD Snap `.spb .sps`, via sql.js), `life-companion2aug` (LifeCompanion `.lcc`, XML) ; `export` (`.augcom`, utilisateur, PDF, `.xlsx`), `print` ;
-  - une vingtaine de boîtes de dialogue `dialog-*` (Material `MatDialog`).
-- `src/app/services/` : 28 services `providedIn: 'root'`, aux propriétés publiques modifiées directement par les composants (pas de flux de données unidirectionnel). Les plus importants :
-  - `board.service.ts` (673 lignes) : grille courante (`board: Grid`), chemin courant (`currentPath`, ex. `#HOME.page2`), libellés selon la conjugaison et l'accord ; injecté presque partout ;
-  - `indexeddbaccess.service.ts` : toute la persistance (voir Stockage) ;
-  - `configuration.service.ts` : préférences sous forme de constantes `DEFAULT_*` / `*_VALUE` (langue, temps de fixation, appui long, voix, couleurs, tailles, en-tête et pied de page d'export) ;
-  - `multilinguism.service.ts` : traduction FR/EN depuis `src/assets/multilinguism.json` (386 entrées, recherche linéaire à chaque appel, `[UNTRANSLATED] <id>` si absent) ;
-  - `historic.service.ts` (synthèse vocale Web Speech API), `voice-recognition.service.ts` (annyang), `dwell-cursor.service.ts`, `edition.service.ts`, `layout.service.ts`, `palette.service.ts`, `print.service.ts`, `export-manager.service.ts`, `search-picto-in-library.service.ts` (recherche avec distance de Levenshtein dans les index JSON), `dbnary.service.ts` (formes des mots via le service SPARQL distant `kaiko.getalp.org`), `proloquoParser.ts`, `speakForYourselfParser.ts`.
-- Modèle (`src/app/types.ts`) : `Grid` (métadonnées, `NumberOfCols/Rows`, `ElementList`, `ImageList`, `PageList`) ; `GridElement` (position `x/y/cols/rows` gridster, `Type` `'empty' | 'button' | FolderGoTo`, `PartOfSpeech`, `style`, `ElementFormsList` = formes, `InteractionsList` = interactions `click`/`longPress`/`doubleClick` → actions `display`/`say`/`otherforms`/`backFromVariant`/`back`/`backHome`/`pronomChangeInfo`/`turnupvolume`/`turndownvolume`/`mute`, exécutées par `TileComponent.action`) ; `Page` ; `User` (`id`, `name`, `base64image`, `gridsID`) ; `Configuration`. `GridElementGenerated` est une copie quasi identique de `GridElement`. Grille par défaut : `src/app/data/ExempleOfBoard.ts`.
-- Pictogrammes (`src/assets/`) : index JSON (`arasaac*.json`, `sclera.json`, `mulberry-symbols-lcc.json`, `parlerpictos.json`, `symbol-info.json`, `fontawesome.json`…) **importés dans le bundle** ; images dans `src/assets/libs/<bibliothèque>/`, **toutes suivies par Git** (52 898 fichiers) : `FR_Pictogrammes_couleur` (13 102) et `FR_Noir_et_blanc_pictogrammes` (11 238), ~1 Go, pictogrammes **ARASAAC** nommés en français (auteur Sergio Palao, CC BY-NC-SA, conditions dans `FR_Noir_et_blanc_pictogrammes/_LIRE_CONDITIONS_D_UTILISATION.txt`, le fichier du dossier couleur est vide ; utilisés par `alternative-forms` et `generator-grid`) ; `arasaac` (7 142, noms hachés), `sclera` (11 549), `mulberry-symbols` (3 441, `LICENSE.txt`), `mulberry-symbols-lcc` (3 433), `parlerpictos` (2 470), `fontawesome` (519), `proloquo` (4 CSV). Les deux dossiers `FR_*` figurent dans `.gitignore`, mais ils ont été commités avant : la règle ne s'applique pas à eux. **Décision du 14/12/2026 : les pictogrammes sortent du dépôt GitHub et seront téléchargés séparément** (voir feuille de route, phase 6).
-- Variante **AFSR / Ligone** : `BoardService.AFSR`, routes `:lang/…`, `dialog-link-afsr`, vérification de version via l'API GitHub `AFSR/AugCom-AFSR` ; build `npm run ligone` (`--base-href /stable/`). **Abandonnée (décision du 14/12/2026)** : AugCom 2.0 est une seule application, développée sur cette branche ; tout le code AFSR (routes `:lang/…`, `BoardService.AFSR`, `dialog-link-afsr`, appel à l'API GitHub, templates dupliqués) est à retirer, mais l'application reste servie sous `/stable/` sur `lig-augcom.imag.fr`.
-- Site de présentation : branche `gh-pages` (Jekyll), publié sur https://interaactiongroup.github.io/AugCom/, distinct de l'application (https://lig-augcom.imag.fr/stable) ; voir `docs/developpeur/SITE-WEB-FR.md`. Ses pages « Développeurs » renvoient encore vers les anciens tutoriels de la racine (déplacés dans `docs/` le 14/12/2026).
+**Structure** :
+- `src/main.ts` → `src/app/app.config.ts` (routeur par hash, `AppTitleStrategy`) → `src/app/app.ts` (lien d'évitement, en-tête avec choix de la langue, `main#main-content`, pied de page).
+- `src/app/app.routes.ts` : chaque route a un `title` (clé de traduction) ; `''` → `pages/home`, `**` → `pages/not-found`.
+- `src/app/core/i18n/` : `I18nService` (langue en signal, `t(clé, paramètres)`, attribut `lang` du document), pipe `t` (`translate.pipe.ts`), dictionnaires `locales/fr.ts` (référence, `TranslationKey`) et `locales/en.ts` (`Record<TranslationKey, string>`). Parité vérifiée par `i18n.spec.ts`.
+- `src/app/core/a11y/app-title.strategy.ts` : titre du document « <page> — AugCom », retraduit au changement de langue.
+- `src/styles.scss` : jetons `--ac-*` (couleurs claires et sombres selon `prefers-color-scheme`, espacements, rayon, `--ac-target-min` = 44 px), base, focus visible, mouvement réduit. Système de design complet en phase 3.
+- `public/` : fichiers copiés tels quels (`favicon.png`, `images/logo-augcom.png`). `public/pictogrammes/` est réservé au paquet de pictogrammes et ignoré par Git.
+- `e2e/e2e-smoke.mjs` : tests de bout en bout (pilotes repris de GazePlay-Eval).
+- `.github/workflows/ci.yml` (build, tests, E2E Chrome + Firefox, audit) ; `release.yml` (sur `master` ou à la demande : `npm run build:stable`, `AugCom.zip` publié en préversion `v<version>-build.<n>` ; l'archive contient directement `index.html` et les fichiers, sans dossier parent).
+
+**État au 14/12/2026** : socle seul (accueil provisoire, page introuvable, langue FR/EN). Aucune fonction de la v1 n'est encore reportée.
+
+## Version 1 [v1] — `legacy/`
+Référence en lecture pour le portage, ni construite ni testée par la CI ; à supprimer quand tout sera reporté. Lancement : `legacy/README.md`. Carte détaillée : `docs/developpeur/ARCHITECTURE.md`, base de données : `docs/developpeur/BASE-DE-DONNEES-FR.md`. Chemins ci-dessous relatifs à `legacy/`.
+- Pile : Angular 9.1 (NgModule unique, `*ngIf`), TypeScript 3.8, Bootstrap 4 + jQuery, deux thèmes Material, Tailwind 1 vide, **Fomantic UI depuis un CDN** ; scripts globaux `sql.js` (lecture `.spb/.sps`) et `annyang` (reconnaissance vocale) ; angular-gridster2, ng2-dragula, ng2-img-max, jspdf, html2canvas, html-to-image, docx, xlsx, jszip, file-saver, ngx-xml2json ; Karma, Protractor, tslint.
+- Entrée : `AppComponent` bloque Firefox et Safari par le user-agent. Routes par hash : `logging` (choix de l'utilisateur), `keyboard` (communication), `edit`, `generatorGrid`, `settings`, `account`, `share` (import), `print`, plus les routes AFSR `:lang/…`. `AuthGuardService` vérifie seulement la clé `logged` du `localStorage`.
+- 67 composants (`src/app/components/`) dont `keyboard` (→ `usertoolbar`, `dialogbar` = barre de phrase, `layout` → `tile` = case), `alternative-forms`, `dwell-cursor`, `edition`, `image-selection-page`, `generator-grid`, `account` + `account-menu` et leurs rubriques, `import`, `import-user`, `spb2aug` (Speak For Yourself / TD Snap), `life-companion2aug` (`.lcc`), `export`, `print`, une vingtaine de `dialog-*`.
+- 28 services (`src/app/services/`) aux propriétés publiques modifiées directement : `board.service.ts` (grille et chemin courants, libellés selon conjugaison et accord), `indexeddbaccess.service.ts` (persistance), `configuration.service.ts` (préférences `DEFAULT_*`/`*_VALUE`), `multilinguism.service.ts` (`src/assets/multilinguism.json`, 386 entrées), `historic.service.ts` (synthèse vocale), `voice-recognition.service.ts`, `dwell-cursor.service.ts`, `search-picto-in-library.service.ts` (Levenshtein sur les index JSON), `dbnary.service.ts` (SPARQL distant `kaiko.getalp.org`), `proloquoParser.ts`, `speakForYourselfParser.ts`, `print.service.ts`…
+- Modèle (`src/app/types.ts`) : `Grid` (`ElementList`, `ImageList`, `PageList`), `GridElement` (position gridster `x/y/cols/rows`, `Type` `'empty' | 'button' | {GoTo}`, `PartOfSpeech`, `style`, `ElementFormsList`, `InteractionsList` : `click`/`longPress`/`doubleClick` → actions `display`, `say`, `otherforms`, `backFromVariant`, `back`, `backHome`, `pronomChangeInfo`, `turnupvolume`, `turndownvolume`, `mute`, exécutées par `TileComponent.action`), `Page`, `User`, `Configuration` ; `GridElementGenerated` est un doublon. Grille par défaut : `src/app/data/ExempleOfBoard.ts`.
+- Stockage : IndexedDB `saveAugcom` v1 (`UserList` clé `1`, `Grid` par id de grille, `Palette` et `Configuration` par id d'utilisateur), `localStorage` (`logged`, `name`, `image`), fichiers `.augcom` et `.useraugcom`.
+- **[risque] bugs connus, à ne pas reproduire** : modifications de l'utilisateur par défaut (id `1`) jamais enregistrées ; `resetBoard()` réutilise l'objet `Board` modifié (non vérifié) ; `TileComponent.action` utilise `length` global (`window.length`) au lieu de `pathTab.length` ; transactions IndexedDB non attendues ; `alert()` en cas d'erreur.
+- Pictogrammes : index JSON dans `src/assets/` (importés dans le bundle) ; images dans `src/assets/libs/<bibliothèque>/` (~1,6 Go : `FR_Pictogrammes_couleur`, `FR_Noir_et_blanc_pictogrammes`, `arasaac`, `sclera`, `mulberry-symbols`, `mulberry-symbols-lcc`, `parlerpictos`, `fontawesome`), **plus suivies par Git depuis le 14/12/2026** (restées sur le disque, ignorées par `.gitignore`) ; seuls les 4 CSV de `src/assets/libs/proloquo/` (structure de la grille Proloquo) restent dans le dépôt. `FR_*` = pictogrammes ARASAAC nommés en français (conditions dans `FR_Noir_et_blanc_pictogrammes/_LIRE_CONDITIONS_D_UTILISATION.txt`).
+- Captures des tutoriels : `src/assets/tuto/` (utilisées par `docs/utilisateur/` et par `dialog-help`).
+- Commandes (dans `legacy/`, avec Node 22 : `NODE_OPTIONS=--openssl-legacy-provider`) : `npx ng build` et `npx ng test --watch=false --progress=false` vérifiés le 14/12/2026 depuis `legacy/`, après le déplacement (150/150 ; build réussi, bundle principal 6,07 Mo).
 
 ## Documentation
-- `README.md` (français) : présentation, installation, commandes, contribution.
-- `docs/README.md` : index. `docs/developpeur/` (`ARCHITECTURE.md` = carte détaillée du code v1, `BASE-DE-DONNEES-FR.md`, `SITE-WEB-FR.md`, versions `-EN`), `docs/utilisateur/` (tutoriels, FR et EN), `docs/suivi/MODERNISATION.md` (journal d'AugCom 2.0 : décisions, phases, questions ouvertes, anomalies relevées — **à mettre à jour à chaque étape**, avec ce fichier).
-- Documentation en français ; les documents décrivant la version 1 le signalent en tête. Captures des tutoriels : `src/assets/tuto/` (certaines servent aussi à `dialog-help`, ne pas les déplacer sans adapter le composant).
+- `README.md` : présentation, installation, commandes, contribution, licences.
+- `docs/README.md` : index. `docs/developpeur/` (architecture v1, base de données v1, site de présentation), `docs/utilisateur/` (tutoriels v1, FR et EN), `docs/suivi/MODERNISATION.md` (journal d'AugCom 2.0 : décisions, phases, questions, anomalies — **à mettre à jour à chaque étape**, avec ce fichier).
+- Site de présentation : branche `gh-pages` (Jekyll), https://interaactiongroup.github.io/AugCom/ ; ses pages « Développeurs » renvoient encore vers les anciens tutoriels de la racine.
 
-## Stockage local [actuel]
-- **IndexedDB `saveAugcom` v1** (`indexeddbaccess.service.ts`), base rouverte à chaque opération, callbacks, erreurs par `alert()`, aucune migration :
-  - `UserList` : clé `1` → tableau de `User` ;
-  - `Grid` : clé = id de grille (`gridsID` de l'utilisateur ; `1` = grille par défaut) → `Grid` complète (images en base64 incluses) ;
-  - `Palette` et `Configuration` : clé = id de l'utilisateur.
-- **localStorage** : `logged` (id de l'utilisateur connecté), `name`, `image` (photo en base64).
-- Fichiers : `.augcom` (sauvegarde ou pages exportées), `.useraugcom` (utilisateur).
-- **[risque]** les modifications de l'« Utilisateur par défaut » (id `1`) ne sont jamais enregistrées : `update()` et `updateConfig()` l'excluent ; elles sont perdues au rechargement (lié à l'issue #475).
-- **[risque]** `BoardService.resetBoard()` réassigne l'objet `Board` importé, qui a pu être modifié en place : la réinitialisation peut ne rien réinitialiser (non vérifié).
-- **[risque]** plusieurs transactions sont lancées sans attendre leur fin ni gérer leurs erreurs ; la photo de l'utilisateur en `localStorage` peut dépasser le quota.
+## Commandes [2.0]
+**Vérification ordinaire** (n'écrivent que des artefacts : `dist/`, `.angular/`, `coverage/`) :
+- `npm run build` — build de production dans `dist/AugCom/browser`. Vérifié le 14/12/2026 (Node 22.17, npm 10.9) : 225 Ko initiaux (61 Ko transférés).
+- `npm run build:stable` — même build servi sous `/stable/` (archive de déploiement). Vérifié le 14/12/2026 : `<base href="/stable/">`. **[risque]** sous Git Bash, ne pas écrire `npx ng build --base-href /stable/` : le chemin est converti en `C:/Program Files/Git/stable/` ; passer par le script npm.
+- `npx ng test --watch=false` — Vitest dans le Google Chrome installé (Playwright, sans interface, 1024×768) ; `CHROME_BIN` pour un autre Chromium. Aucun navigateur téléchargé. Vérifié le 14/12/2026 : 12/12.
+- `npm run e2e` (après `npm run build`) — sert `dist/` en local, pilote Chrome/Edge (DevTools) et Firefox (WebDriver BiDi) avec des profils temporaires ; `node e2e/e2e-smoke.mjs chrome firefox` pour choisir (navigateur demandé introuvable = échec) ; `CHROME_BIN`/`EDGE_BIN`/`FIREFOX_BIN`. Vérifié le 14/12/2026 : 9/9 dans Chrome 159, Edge 159, Firefox 158 (chargement, 2 routes à 1280 et 320 px sans débordement, page introuvable, changement de langue, lien d'évitement au clavier, aucune requête externe, aucune erreur, aucune 404). Safari : vérification manuelle.
+- `npm audit --omit=dev` : 0 vulnérabilité (14/12/2026). `npm audit` complet : 15 alertes (14 modérées, 1 élevée) dans les outils de `@angular/cli` et `@angular/build` (`tar`, `glob`, `minimatch`, `css-what`), non corrigibles sans `--force` (qui casserait la CLI) ; non livrées dans l'application.
+- `npm start` (`ng serve`, http://localhost:4200/) ; `npm test` = mode watch ; `git status` / `git diff` / `git log`.
 
-## Problèmes connus [risque]
-- **Build impossible avec Node 22 sans option** : `ERR_OSSL_EVP_UNSUPPORTED` (webpack 4). Contournement vérifié : `NODE_OPTIONS=--openssl-legacy-provider`. Installation : `npm install --legacy-peer-deps` (README, issue #364).
-- CI obsolète : `.github/workflows/nodejs.yml` et `release.yml` sous **Node 10** ; `release.yml` publie une préversion à chaque push sur `master` (et `npm run build --prod` passe `--prod` à npm, pas à `ng`) ; `.travis.yml` mort.
-- Dépendances à retirer : `http` (`0.0.1-security`, paquet vide de remplacement d'un paquet malveillant), `boostrap` (faute de frappe, paquet tiers), `save`, `snackbar` ; `xlsx` 0.18.5 (vulnérabilités connues, SheetJS n'est plus publié sur npm) ; doublon `html2canvas` / `html-to-image`.
-- Fomantic UI chargé depuis un CDN : casse le hors ligne de la PWA et appelle un tiers. Autres appels distants : `kaiko.getalp.org` (DBnary), `api.github.com`, images hébergées chez shareicon et freeimages.
-- `src/index.html` : `<link rel="manifest">` pointe vers un PNG (installation PWA cassée), `lang="en"` alors que l'interface est en français par défaut.
-- Dépôt de **1,24 Go** à cause des pictogrammes ; bundle principal de développement ≈ 6 Mo (index JSON importés), budget relevé à 10 Mo.
-- Qualité (relevé du 14/12/2026, hors tests) : 52 `console.log` (dont le user-agent), 14 `alert()`, 13 accès DOM directs, 67 `: any`, 79 styles inline, 56 `(click)` sur `div/span/img` (inaccessibles au clavier), 41 attributs `aria-*`/`alt` seulement, 20 ternaires `=== 'FR' ?` au lieu de la traduction ; blocs AFSR et non-AFSR dupliqués dans les templates.
-- Tests : 150 tests, presque tous « should be created » ; aucune vérification de comportement, ni des imports/exports.
-- Licences des pictogrammes (ARASAAC CC BY-NC-SA, Sclera CC BY-NC, Mulberry CC BY-SA…) : attribution non affichée dans l'application (obligatoire pour ARASAAC : auteur, provenance, licence).
-- Issues ouvertes notables : #453 (mise à jour d'Angular), #475 (sauvegarde automatique), #403 (CSS), #297 (langue de la synthèse vocale), #483 (version AFSR, abandonnée), #476 (pictos anglais non trouvés, corrigé par la PR #485).
+**Opérations sensibles — accord explicite de l'utilisateur requis** : installation, suppression ou mise à jour de dépendances (`npm install`, `npm ci`, `npm audit fix`), suppression ou déplacement de fichiers (en particulier les pictogrammes de `legacy/src/assets/libs/`), commandes destructrices, manipulation des données du navigateur, migration IndexedDB, changement de branche, commit, push, toute commande touchant l'index Git ou l'historique.
 
-## Commandes
-**Vérification ordinaire** (n'écrivent que des artefacts : `dist/`, `coverage/`, ou un dossier temporaire) — avec Node 22, définir d'abord `NODE_OPTIONS=--openssl-legacy-provider` (Bash : `export NODE_OPTIONS=--openssl-legacy-provider` ; PowerShell : `$env:NODE_OPTIONS='--openssl-legacy-provider'`) :
-- `npx ng build` — build de développement. Vérifié le 14/12/2026 (Node 22.17, npm 10.9) : réussi (avertissements CSS seulement) ; sans `NODE_OPTIONS` : échec `ERR_OSSL_EVP_UNSUPPORTED`. Pour ne pas toucher `dist/` : `--output-path <dossier temporaire>`.
-- `npx ng test --watch=false --progress=false` — Karma, ChromeHeadless (Chrome installé). Vérifié le 14/12/2026 : **150/150** réussis (Chrome 159).
-- `npm start` (`ng serve`, http://localhost:4200/#/logging).
-- `npm run ligone` — build de production pour `/stable/` (non vérifié).
-- `ng e2e` (Protractor) : non vérifié, considéré comme hors service.
-- `git status` / `git diff` / `git log`.
-
-**Opérations sensibles — accord explicite de l'utilisateur requis** : installation, suppression ou mise à jour de dépendances (`npm install`, `npm ci`, `npm audit fix`), suppression ou déplacement de fichiers (en particulier `src/assets/libs/`), commandes destructrices, manipulation des données du navigateur, changement de branche, commit, push, toute commande touchant l'index Git ou l'historique.
-
-## Conventions
-**[actuel]** `.editorconfig` : 2 espaces, quotes simples en TS ; tslint (`ng lint`). Composants NgModule, services `providedIn: 'root'`, nommage anglais du code, JSDoc en anglais sur une partie des fonctions.
-
-**Pour tout nouveau code d'AugCom 2.0 [futur, à appliquer dès la migration]** — mêmes principes que GazePlay-Eval :
-- Composants standalone, `@if`/`@for`, signals ; pas de jQuery, pas d'accès DOM direct hors cas justifié, pas de `any` sans raison, pas de `console.log` ni d'`alert()` (messages dans l'interface).
-- Aucun texte affiché en dur : clé de traduction dans `fr` **et** `en`, parité vérifiée par un test.
-- Styles via des jetons (`--ac-*` ou équivalent) et des classes partagées, thèmes clair / sombre / contraste renforcé ; un seul système de style ; fonctionnement hors ligne : aucune ressource chargée depuis un CDN.
-- Accessibilité : vrais `button`/`a`, nom accessible pour les boutons icônes, alternative clavier à tout geste, cibles larges ; cible WCAG 2.2 AA (état à tenir dans `docs/ACCESSIBILITE.md`).
+## Conventions [2.0]
+- Composants standalone, `ChangeDetectionStrategy.OnPush`, signals ; `inject()` plutôt que l'injection par constructeur ; pas de zone.js (ne pas compter sur une détection automatique après un `setTimeout` ou un événement hors Angular : passer par un signal).
+- Aucun texte affiché en dur : passer par le pipe `t` ou `I18nService.t`, et ajouter la clé dans `fr.ts` **et** `en.ts` (le compilateur et `i18n.spec.ts` vérifient la parité). Ne jamais traduire les valeurs enregistrées ou exportées.
+- Styles en SCSS, couleurs et tailles uniquement via les jetons `--ac-*` ; aucune ressource chargée depuis un serveur externe (contrôlé par l'E2E).
+- Accessibilité (cible WCAG 2.2 AA, état à tenir dans `docs/ACCESSIBILITE.md` dès la phase 4) : vrais `button`/`a`, nom accessible pour les boutons icônes, alternative clavier à tout geste (glisser, survol, fixation), cibles d'au moins `--ac-target-min`, chaque page a un `h1` et un `title`.
+- Pas de `any` sans raison, pas de `console.log` ni d'`alert()` (messages dans l'interface), pas de jQuery ni d'accès DOM direct hors cas justifié.
 - Persistance par une couche unique (promesses, gestion d'erreur, migrations additives à partir de la base 2.0), testée sur une base temporaire.
-- Toute modification de comportement ajoute ou met à jour ses tests ; descriptions de tests en français.
+- Tests : Vitest (globales `describe`/`it`/`expect`/`vi`), descriptions en français ; `vi.spyOn` appelle la vraie méthode (préciser `.mockReturnValue`/`.mockImplementation`) ; minuteurs avec `vi.useFakeTimers()` ; `async`/`await` plutôt que `done` ; `toStrictEqual` pour les comparaisons d'objets. Toute modification de comportement ajoute ou met à jour ses tests ; une page ajoutée l'est aussi dans `ROUTES` de l'E2E.
+- `.editorconfig` : 2 espaces, quotes simples en TS. JSDoc sur les fonctions complexes, pas de commentaires paraphrasant le code.
+- Report d'une fonction de la v1 : lire son code dans `legacy/`, reprendre le comportement (pas le code), ne pas reproduire les bugs connus ci-dessus, noter le report dans `docs/suivi/MODERNISATION.md`.
 
 ## AugCom 2.0 — feuille de route [futur]
-Analyse du 14/12/2026 ; ordre proposé, chaque phase validée par l'utilisateur avant la suivante.
-0. **Socle de travail** : ce fichier, `docs/` (développeur, utilisateur, suivi), README. *Terminée le 14/12/2026.*
-1. **Outillage** : nouveau socle Angular 21 (standalone, signals), TypeScript 5.9, Node 22, Vitest dans un vrai navigateur, E2E, CI (build, tests, `npm audit`) ; portage des composants un par un ; remplacement des dépendances abandonnées (gridster, dragula, ng2-img-max, tslint, Protractor, xlsx…).
+Chaque phase est validée par l'utilisateur avant la suivante.
+0. **Socle de travail** : ce fichier, `docs/`, README. *Terminée le 14/12/2026 (commit f2958ee9).*
+1. **Outillage** : v1 déplacée dans `legacy/`, pictogrammes retirés du suivi Git, socle Angular 21 à la racine, Vitest, E2E, CI, archive de déploiement. *Socle en place le 14/12/2026.*
 2. **Données** : nouveau modèle typé (fusion `GridElement`/`GridElementGenerated`), couche IndexedDB unique, sauvegarde automatique (utilisateur par défaut compris), sauvegarde/restauration complète en fichier, nouveau format `.augcom` versionné.
-3. **Interface** : système de design par jetons, thèmes, priorité tablette, suppression de Bootstrap 4/jQuery/Tailwind/Fomantic et des thèmes Material en double.
+3. **Interface** : système de design par jetons, thèmes, priorité tablette, un seul système de style.
 4. **Accessibilité** : clavier, grandes cibles, sélection par fixation fiabilisée, éventuellement défilement pour contacteur.
-5. **Traduction** : dictionnaires `fr`/`en` typés, pipe, test de parité, fin des ternaires FR/EN, langue de la synthèse vocale suivant celle de l'interface.
-6. **Performance et PWA** : index de pictogrammes chargés à la demande, recherche dans un Web Worker, manifest corrigé, vrai hors ligne, pictogrammes hors du dépôt Git (LFS, paquet séparé ou téléchargement), mentions des licences.
-7. **Documentation utilisateur** : guide et lexique dans l'application (comme GazePlay-Eval).
+5. **Traduction** : préférence de langue enregistrée, langue de la synthèse vocale suivant celle de l'interface.
+6. **Performance et PWA** : paquet de pictogrammes, index chargés à la demande, recherche dans un Web Worker, manifest, service worker, mentions des licences.
+7. **Documentation utilisateur** : guide et lexique dans l'application, site de présentation.
+
+Le report des fonctions de la v1 (communication, édition, utilisateurs, imports, exports…) se fait au fil de ces phases.
 
 **Décisions du 14/12/2026** (détail dans `docs/suivi/MODERNISATION.md`) :
-- une seule application : variante AFSR/Ligone abandonnée, tout se fait sur cette branche ;
-- tous les navigateurs courants visés (Chrome, Edge, Firefox, Safari dont iPad) : plus de blocage par user-agent ; détecter les fonctions manquantes (synthèse ou reconnaissance vocale) et le signaler ;
-- **toutes** les bibliothèques de pictogrammes sortent du dépôt GitHub et sont distribuées dans un **paquet à télécharger** (archive figée, licences et mentions comprises) ; l'API publique ARASAAC (`https://api.arasaac.org/v1/…`, vérifiée le 14/12/2026 : recherche en français et image PNG par identifiant) peut servir à le construire ; ARASAAC est utilisable si l'on respecte CC BY-NC-SA (attribution visible : Sergio Palao, ARASAAC, Gouvernement d'Aragon, licence ; aucun usage commercial des pictogrammes ; pictogrammes modifiés et grilles qui les contiennent sous la même licence) — à confirmer auprès d'ARASAAC (formulaire de contact), leurs conditions officielles n'ayant pas pu être lues (page en JavaScript) ;
-- licence du code : **GNU GPL v3**, comme GazePlay-Eval (déjà celle d'AugCom) ; les pictogrammes gardent leur propre licence ;
-- déploiement : l'archive du build de production (aujourd'hui `AugComLigone.zip` de la release GitHub) est envoyée à la main sur le serveur de `lig-augcom.imag.fr`, puis décompressée à sa place ;
+- une seule application : variante AFSR abandonnée (pas de routes `:lang/…`, pas de `BoardService.AFSR`, pas d'appel à `AFSR/AugCom-AFSR`), tout se fait sur la branche `AddClaudeCodeAugcom` ;
+- tous les navigateurs courants visés (Chrome, Edge, Firefox, Safari dont iPad) : pas de blocage par user-agent ; détecter les fonctions manquantes (synthèse ou reconnaissance vocale) et le signaler ;
+- **toutes** les bibliothèques de pictogrammes hors du dépôt GitHub, distribuées dans un **paquet à télécharger** (archive figée, licences et mentions comprises) ; l'API publique ARASAAC (`https://api.arasaac.org/v1/…`) peut servir à le construire ; ARASAAC utilisable en respectant CC BY-NC-SA (attribution visible : Sergio Palao, ARASAAC, Gouvernement d'Aragon, licence ; pas d'usage commercial des pictogrammes ; pictogrammes modifiés et grilles qui les contiennent sous la même licence), à confirmer auprès d'ARASAAC ;
+- licence du code : **GNU GPL v3** (`package.json` : `GPL-3.0-only`) ; les pictogrammes gardent leur propre licence ;
+- déploiement manuel : l'archive `AugCom.zip` de la préversion GitHub est envoyée sur le serveur de `lig-augcom.imag.fr`, décompressée et placée sous `/stable/` ;
 - **toutes** les fonctions sont gardées : imports Speak For Yourself / TD Snap, LifeCompanion, Proloquo ; exports PDF, `.xlsx`, impression ;
-- services distants gardés si possible (DBnary pour la conjugaison, reconnaissance vocale), avec un fonctionnement dégradé propre hors ligne ;
-- hébergement inchangé (`lig-augcom.imag.fr/stable`) et site `gh-pages` maintenu (à mettre à jour pour la 2.0) ;
-- phase 1 par un **nouveau socle Angular 21** dans lequel les fonctions sont reportées une par une.
+- services distants gardés si possible (DBnary, reconnaissance vocale), avec un fonctionnement dégradé propre hors ligne ;
+- hébergement inchangé (`lig-augcom.imag.fr/stable`), site `gh-pages` maintenu ;
+- nouveau socle Angular 21 dans lequel les fonctions sont reportées une par une.
 
 ## Règles
 - Ne jamais supprimer, vider ou migrer de façon destructive des données utilisateur ou des fichiers du dépôt sans accord explicite (la perte de compatibilité des anciennes données est acceptée, pas la suppression silencieuse).

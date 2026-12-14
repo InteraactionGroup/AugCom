@@ -6,46 +6,46 @@ AugCom est une application web libre de **communication alternative et amélior�
 - Site de présentation et guide d'utilisation : <https://interaactiongroup.github.io/AugCom/>
 
 > [!NOTE]
-> AugCom est en **beta** et prépare une version **2.0** entièrement modernisée. Les données et les grilles de la version actuelle pourraient ne pas être reprises par la 2.0. Suivi : [docs/suivi/MODERNISATION.md](docs/suivi/MODERNISATION.md).
+> AugCom est en **beta** et se reconstruit en version **2.0** sur un socle neuf : les fonctions de la version 1 y reviennent une par une. Les données et les grilles de la version 1 pourraient ne pas être reprises. Suivi : [docs/suivi/MODERNISATION.md](docs/suivi/MODERNISATION.md).
 
-## Fonctionnalités
+## Fonctionnalités (version 1, en cours de report dans la 2.0)
 
 - Grilles de pictogrammes organisées en pages et en dossiers, barre de phrase et synthèse vocale.
 - Formes alternatives des mots (conjugaison, genre et nombre).
 - Sélection au clic, à l'appui long, au double clic ou par fixation, avec des durées réglables.
 - Plusieurs utilisateurs sur le même appareil, chacun avec ses grilles, ses palettes et ses réglages.
-- Bibliothèques de pictogrammes intégrées (ARASAAC, Mulberry, Sclera, ParlerPictos…) et images personnelles.
+- Bibliothèques de pictogrammes (ARASAAC, Mulberry, Sclera, ParlerPictos…) et images personnelles.
 - Générateur de grille à partir d'une liste de mots.
-- Import depuis Speak For Yourself / TD Snap (`.spb`, `.sps`) et LifeCompanion (`.lcc`) ; sauvegardes `.augcom` et `.useraugcom`.
+- Import depuis Speak For Yourself / TD Snap, LifeCompanion et Proloquo ; sauvegardes `.augcom`.
 - Export PDF, impression et export `.xlsx`.
 - Aucun serveur : toutes les données restent dans le navigateur.
 
 ## Démarrer
 
-Prérequis : [Node.js](https://nodejs.org/) (vérifié avec Node 22.17 et npm 10.9) et Google Chrome pour les tests.
+Prérequis : [Node.js](https://nodejs.org/) 22.12 ou plus récent (vérifié avec Node 22.17 et npm 10.9) ; Google Chrome pour les tests unitaires, Chrome, Edge ou Firefox pour les tests de bout en bout.
 
 ```bash
-npm install --legacy-peer-deps
-```
-
-La version actuelle repose sur Angular 9 (webpack 4). Avec Node 17 ou plus récent, définir cette variable avant toute commande `ng` :
-
-```bash
-# Bash
-export NODE_OPTIONS=--openssl-legacy-provider
-# PowerShell
-$env:NODE_OPTIONS='--openssl-legacy-provider'
+npm ci
+npm start          # http://localhost:4200/
 ```
 
 | Commande | Rôle |
 |---|---|
 | `npm start` | serveur de développement sur <http://localhost:4200/> |
-| `npx ng build` | build de développement dans `dist/AugCom` |
-| `npx ng build --prod` | build de production (service worker compris) |
-| `npm run ligone` | build de production servi sous `/stable/` |
-| `npx ng test --watch=false` | tests unitaires (Karma, Chrome sans interface) |
+| `npm run build` | build de production dans `dist/AugCom/browser` |
+| `npm run build:stable` | build de production servi sous `/stable/` (archive de déploiement) |
+| `npx ng test --watch=false` | tests unitaires (Vitest, dans le Google Chrome installé) |
+| `npm run e2e` | tests de bout en bout de l'application construite (Chrome, Edge, Firefox) |
 
-Le build de développement et les tests (150/150) ont été vérifiés le 14/12/2026 ; les autres commandes ne l'ont pas été.
+Pile : Angular 21 (composants autonomes, signals, sans zone.js), TypeScript 5.9, Vitest. La version 1 (Angular 9) est conservée en lecture dans [legacy/](legacy/README.md) le temps du report.
+
+## Déploiement
+
+À chaque mise à jour de `master`, GitHub Actions publie une préversion avec l'archive `AugCom.zip`, construite pour être servie sous `/stable/`. Pour la mettre en ligne : télécharger l'archive, l'envoyer sur le serveur et la décompresser à l'emplacement de l'application.
+
+## Pictogrammes
+
+Les pictogrammes ne sont pas dans ce dépôt : ils seront distribués dans un paquet à télécharger, avec la licence de chaque bibliothèque.
 
 ## Documentation
 
@@ -54,7 +54,7 @@ Le build de développement et les tests (150/150) ont été vérifiés le 14/12/
 
 ## Contribuer
 
-1. Créez une branche (ou un fork) à partir de `master` et proposez vos changements par une pull request.
+1. Créez une branche (ou un fork) à partir de `master` et proposez vos changements par une pull request ; la CI construit l'application et lance les tests unitaires et de bout en bout.
 2. Liez la pull request à son issue en écrivant `fix #<numéro de l'issue>` dans sa description ([documentation GitHub](https://docs.github.com/fr/issues/tracking-your-work-with-issues/linking-a-pull-request-to-an-issue)).
 3. Pour mettre un fork à jour : sur GitHub, branche `master`, **Sync fork** puis **Update branch**, puis `git pull` en local.
 
@@ -62,4 +62,4 @@ Le build de développement et les tests (150/150) ont été vérifiés le 14/12/
 
 Code : [GNU GPL v3](LICENSE).
 
-Les bibliothèques de pictogrammes ont leurs propres licences. Par exemple, les pictogrammes ARASAAC sont l'œuvre de Sergio Palao, proviennent d'[ARASAAC](https://arasaac.org), sont la propriété du Gouvernement d'Aragon et sont distribués sous licence [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr). Sclera est sous CC BY-NC, Mulberry sous CC BY-SA. Avec AugCom 2.0, les pictogrammes ne seront plus dans ce dépôt : ils seront à télécharger séparément.
+Les bibliothèques de pictogrammes ont leurs propres licences. Par exemple, les pictogrammes ARASAAC sont l'œuvre de Sergio Palao, proviennent d'[ARASAAC](https://arasaac.org), sont la propriété du Gouvernement d'Aragon et sont distribués sous licence [CC BY-NC-SA](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr). Sclera est sous CC BY-NC, Mulberry sous CC BY-SA.

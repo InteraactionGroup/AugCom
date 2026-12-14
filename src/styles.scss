@@ -1,0 +1,82 @@
+/*
+ * Styles globaux d'AugCom.
+ *
+ * Toutes les couleurs, tailles et espacements passent par des jetons `--ac-*` : le système de
+ * design complet (thèmes clair, sombre et contraste renforcé, composants) arrive en phase 3.
+ * Aucune ressource n'est chargée depuis un serveur externe (fonctionnement hors ligne).
+ */
+
+:root {
+  color-scheme: light dark;
+
+  --ac-color-text: #1b1d21;
+  --ac-color-text-muted: #4a4f57;
+  --ac-color-surface: #ffffff;
+  --ac-color-surface-alt: #f1f3f6;
+  --ac-color-border: #c4c9d1;
+  --ac-color-accent: #1f5fbf;
+  --ac-color-on-accent: #ffffff;
+  --ac-color-focus: #1f5fbf;
+
+  --ac-font: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --ac-space-1: 0.25rem;
+  --ac-space-2: 0.5rem;
+  --ac-space-3: 1rem;
+  --ac-space-4: 1.5rem;
+  --ac-radius: 0.5rem;
+  // Taille minimale d'une cible (WCAG 2.2 : 24 px au minimum, 44 px recommandés).
+  --ac-target-min: 2.75rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ac-color-text: #eceef2;
+    --ac-color-text-muted: #b5bac3;
+    --ac-color-surface: #16181c;
+    --ac-color-surface-alt: #22252b;
+    --ac-color-border: #4a4f57;
+    --ac-color-accent: #8ab4f8;
+    --ac-color-on-accent: #0b1730;
+    --ac-color-focus: #8ab4f8;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--ac-font);
+  line-height: 1.5;
+}
+
+body {
+  margin: 0;
+  background: var(--ac-color-surface);
+  color: var(--ac-color-text);
+}
+
+a {
+  color: var(--ac-color-accent);
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ac-color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

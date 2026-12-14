@@ -1,0 +1,26 @@
+<a class="skip-link" href="#main-content" (click)="$event.preventDefault(); main.focus()">{{ 'app.skipLink' | t }}</a>
+
+<header class="app-header">
+  <a class="app-header__brand" routerLink="/" [attr.aria-label]="'app.homeLink' | t">
+    <img src="images/logo-augcom.png" alt="" width="40" height="31">
+    <span>{{ 'common.app' | t }}</span>
+  </a>
+
+  <div class="app-header__languages" role="group" [attr.aria-label]="'app.language.label' | t">
+    @for (language of languages; track language) {
+      <button type="button" [attr.lang]="language" [attr.aria-pressed]="i18n.language() === language"
+              (click)="selectLanguage(language)">
+        {{ languageKey(language) | t }}
+      </button>
+    }
+  </div>
+</header>
+
+<main id="main-content" class="app-main" tabindex="-1" #main>
+  <router-outlet/>
+</main>
+
+<footer class="app-footer">
+  <p>{{ 'app.footer.privacy' | t }}</p>
+  <p><a href="https://github.com/InteraactionGroup/AugCom" target="_blank" rel="noopener">{{ 'app.footer.source' | t }}</a></p>
+</footer>

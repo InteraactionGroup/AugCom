@@ -1,6 +1,6 @@
 # Database (version 1)
 
-> Describes the **current** database, handled by `src/app/services/indexeddbaccess.service.ts`. AugCom 2.0 will replace it with a new database; old data will not be carried over (decision of 14/12/2026). The French version, [BASE-DE-DONNEES-FR.md](BASE-DE-DONNEES-FR.md), is the reference.
+> Describes the **current** database, handled by `legacy/src/app/services/indexeddbaccess.service.ts`. AugCom 2.0 will replace it with a new database; old data will not be carried over (decision of 14/12/2026). The French version, [BASE-DE-DONNEES-FR.md](BASE-DE-DONNEES-FR.md), is the reference.
 
 AugCom has no server: everything is stored in the browser, in an **IndexedDB** database named `saveAugcom` (version 1).
 
@@ -8,11 +8,11 @@ AugCom has no server: everything is stored in the browser, in an **IndexedDB** d
 
 In Google Chrome: right click then "Inspect" (or F12), **Application** tab.
 
-![Application tab](../../src/assets/tuto/Appli.png)
+![Application tab](../../legacy/src/assets/tuto/Appli.png)
 
 Under **Storage**, expand **IndexedDB**: you will find the `saveAugcom` database, its tables and their data.
 
-![Storage](../../src/assets/tuto/Stockage.png)
+![Storage](../../legacy/src/assets/tuto/Stockage.png)
 
 ## Content
 
