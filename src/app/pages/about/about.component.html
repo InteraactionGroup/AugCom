@@ -1,0 +1,96 @@
+<div class="ac-page">
+  <h1 tabindex="-1">{{ 'about.title' | t }}</h1>
+  <p class="ac-lead">{{ 'about.intro' | t }}</p>
+
+  <section class="ac-card" aria-labelledby="about-app">
+    <h2 id="about-app">{{ 'about.app.title' | t }}</h2>
+    <ul class="ac-list">
+      <li data-testid="version">{{ 'about.app.version' | t: {version} }}</li>
+      <li>
+        {{ 'about.app.license' | t }}
+        <a href="https://www.gnu.org/licenses/gpl-3.0.html" target="_blank" rel="noopener" lang="en">GNU GPL v3</a>
+      </li>
+      <li>{{ 'about.app.privacy' | t }}</li>
+    </ul>
+  </section>
+
+  <section class="ac-card" aria-labelledby="about-offline">
+    <h2 id="about-offline">{{ 'about.offline.title' | t }}</h2>
+    <p data-testid="offline-state" [attr.data-state]="offline.state()" aria-live="polite">{{ offlineKey() | t }}</p>
+    @if (offline.state() === 'error') {
+      <p class="ac-message ac-message--error">{{ 'data.detail' | t: {detail: errorText(offline.error())} }}</p>
+    }
+    <p class="ac-field__hint">{{ 'about.offline.install' | t }}</p>
+  </section>
+
+  <section class="ac-card" aria-labelledby="about-pictograms">
+    <h2 id="about-pictograms">{{ 'about.pictograms.title' | t }}</h2>
+    @switch (pictograms.state()) {
+      @case ('installed') {
+        <p>{{ 'about.pictograms.installed' | t: {count: pictograms.catalog()!.libraries.length} }}</p>
+        <ul class="libraries" data-testid="libraries">
+          @for (library of pictograms.catalog()!.libraries; track library.id) {
+            <li class="library">
+              <h3 class="library__name">{{ library.name }}</h3>
+              <p>{{ 'about.pictograms.count' | t: {count: count(library.count)} }}</p>
+              <p>
+                {{ 'about.pictograms.license' | t }}
+                <a [href]="library.license.url" target="_blank" rel="noopener">{{ library.license.name }}</a>
+                @if (!library.commercialUse) {
+                  — {{ 'about.pictograms.nonCommercial' | t }}
+                }
+              </p>
+              <p class="library__attribution">{{ library.attribution }}</p>
+              <p><a [href]="library.url" target="_blank" rel="noopener">{{ 'about.pictograms.site' | t: {name: library.name} }}</a></p>
+            </li>
+          }
+        </ul>
+      }
+      @case ('missing') {
+        <p data-testid="pictograms-missing">{{ 'about.pictograms.missing' | t }}</p>
+      }
+      @case ('error') {
+        <p class="ac-message ac-message--error">{{ 'about.pictograms.error' | t }}
+          <span class="ac-message__detail">{{ 'data.detail' | t: {detail: errorText(pictograms.error())} }}</span>
+        </p>
+      }
+      @default {
+        <p>{{ 'about.pictograms.loading' | t }}</p>
+      }
+    }
+  </section>
+
+  @if (pictograms.state() === 'installed') {
+    <section class="ac-card" aria-labelledby="about-search">
+      <h2 id="about-search">{{ 'about.search.title' | t }}</h2>
+      <form class="search" role="search" (submit)="search($event)">
+        <div class="ac-field">
+          <label for="picto-query">{{ 'about.search.label' | t }}</label>
+          <input id="picto-query" type="search" data-testid="picto-query" autocomplete="off"
+                 [value]="query()" (input)="setQuery($event)">
+        </div>
+        <button type="submit" class="ac-button ac-button--primary" [attr.aria-disabled]="searching()">{{ 'about.search.submit' | t }}</button>
+      </form>
+      <div role="status" class="search__status">
+        @if (searching()) {
+          {{ 'about.search.searching' | t }}
+        } @else if (searchError()) {
+          {{ 'about.search.error' | t }} {{ 'data.detail' | t: {detail: errorText(searchError())} }}
+        } @else if (results(); as list) {
+          {{ 'about.search.count' | t: {count: list.length} }}
+        }
+      </div>
+      @if (results(); as list) {
+        <ul class="results" data-testid="picto-results">
+          @for (match of list; track match.library + '/' + match.path) {
+            <li class="result">
+              <img [src]="imageUrl(match)" alt="" loading="lazy" width="96" height="96">
+              <span class="result__word">{{ match.keyword }}</span>
+              <span class="result__library">{{ libraryName(match.library) }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</div>

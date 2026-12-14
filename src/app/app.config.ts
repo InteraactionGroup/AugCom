@@ -11,6 +11,8 @@ import {routes} from './app.routes';
 import {AppTitleStrategy} from './core/a11y/app-title.strategy';
 import {I18nService} from './core/i18n/i18n.service';
 import {LanguagePreferenceService} from './core/i18n/language-preference.service';
+import {OfflineService} from './core/pwa/offline.service';
+import {PictogramPrefetchService} from './core/pwa/pictogram-prefetch.service';
 import {WorkspaceService} from './core/storage/workspace.service';
 import {ThemeService} from './core/theme/theme.service';
 
@@ -29,6 +31,10 @@ export const appConfig: ApplicationConfig = {
       i18n.setLanguage(inject(LanguagePreferenceService).initialLanguage());
       void inject(WorkspaceService).start(i18n.language());
       inject(ThemeService);
+      // Fonctionnement hors ligne (service worker, sauf en développement) ; pictogrammes de la
+      // grille ouverte mis en cache en arrière-plan.
+      void inject(OfflineService).register();
+      inject(PictogramPrefetchService);
     }),
   ],
 };

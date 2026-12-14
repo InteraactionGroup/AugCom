@@ -10,8 +10,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
-    "build:stable": "ng build --base-href /stable/",
+    "build": "ng build && node scripts/generate-service-worker.mjs",
+    "build:stable": "ng build --base-href /stable/ && node scripts/generate-service-worker.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "e2e": "node e2e/e2e-smoke.mjs"

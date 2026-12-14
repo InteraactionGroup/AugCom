@@ -8,6 +8,9 @@
 
 Les règles de travail et l'état détaillé du projet sont dans [`CLAUDE.md`](../CLAUDE.md), à la racine du dépôt.
 
+## Pictogrammes et hors ligne
+- [developpeur/PICTOGRAMMES.md](developpeur/PICTOGRAMMES.md) : paquet de pictogrammes (format, construction, licences), recherche, service worker et installation.
+
 ## Accessibilité
 - [ACCESSIBILITE.md](ACCESSIBILITE.md) : état d'AugCom 2.0 au regard du WCAG 2.2 AA, critère par critère, contrôles automatiques et tests manuels à faire.
 

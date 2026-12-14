@@ -6,11 +6,11 @@ Légende : **Auto** = vérifié par un test automatique (unitaire ou E2E, dans C
 
 ## Contrôles automatiques (`e2e/e2e-smoke.mjs`)
 
-Sur chaque page (`#/`, `#/reglages`, `#/donnees`, page introuvable) :
+Sur chaque page (`#/`, `#/reglages`, `#/donnees`, `#/a-propos`, page introuvable) :
 - un seul `h1` visible, niveaux de titres sans saut, zones `header`, `nav`, `main`, attribut `lang` ;
 - nom accessible pour chaque bouton, lien, champ et liste (texte, `aria-label`, `aria-labelledby`, `label`) ;
 - `alt` sur chaque image, identifiants uniques ;
-- cibles d'au moins 44 × 44 px (liens dans un paragraphe exceptés, comme le permet le critère 2.5.8) ;
+- cibles d'au moins 44 × 44 px (liens dans une phrase — paragraphe ou élément de liste — exceptés, comme le permet le critère 2.5.8) ;
 - aucun débordement horizontal à 320 px de large (équivalent d'un zoom à 400 %) et à 1280 px ;
 - contrastes des couleurs du système de design dans les thèmes clair, sombre et contrasté ;
 - parcours au clavier avec de vraies touches : lien d'évitement au premier Tab, flèches dans la grille, Entrée sur un dossier, focus visible sur la première case de la page ouverte.

@@ -32,6 +32,10 @@
 @if (!fullBleed()) {
   <footer class="app-footer">
     <p>{{ 'app.footer.privacy' | t }}</p>
-    <p><a href="https://github.com/InteraactionGroup/AugCom" target="_blank" rel="noopener">{{ 'app.footer.source' | t }}</a></p>
+    <p>
+      <a routerLink="/a-propos">{{ 'app.footer.about' | t }}</a>
+      ·
+      <a href="https://github.com/InteraactionGroup/AugCom" target="_blank" rel="noopener">{{ 'app.footer.source' | t }}</a>
+    </p>
   </footer>
 }

@@ -67,7 +67,11 @@ function findBrowser(name) {
 // ─── Serveur statique de l'application construite ────────────────────────────
 
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json'};
+  '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json'};
+
+/** Mini-paquet de pictogrammes servi sous /pictogrammes/ quand le build n'en contient pas (CI). */
+const FIXTURE_PICTOGRAMS = path.join(path.dirname(fileURLToPath(import.meta.url)), 'fixtures', 'pictogrammes');
 
 /** Touches utilisables par `pressKey` : code DevTools et valeur WebDriver. */
 const KEYS = {
@@ -84,10 +88,21 @@ const KEYS = {
 
 async function startServer() {
   const missing = [];
+  const state = {offline: false};
   const server = http.createServer((req, res) => {
+    // « Hors ligne » : connexion coupée sans réponse, comme un réseau absent.
+    if (state.offline) {
+      req.socket.destroy();
+      return;
+    }
     const url = decodeURIComponent(req.url.split('?')[0]);
-    const file = path.join(DIST, url === '/' ? 'index.html' : url);
-    if (!file.startsWith(DIST) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+    let root = DIST;
+    let file = path.join(DIST, url === '/' ? 'index.html' : url);
+    if (url.startsWith('/pictogrammes/') && !fs.existsSync(path.join(DIST, 'pictogrammes', 'catalogue.json'))) {
+      root = FIXTURE_PICTOGRAMS;
+      file = path.join(FIXTURE_PICTOGRAMS, url.slice('/pictogrammes/'.length));
+    }
+    if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
       // Le paquet de pictogrammes est distribué à part : son absence (CI) n'est pas une erreur.
       if (!url.startsWith('/pictogrammes/')) missing.push(url);
       res.writeHead(404);
@@ -98,7 +113,7 @@ async function startServer() {
     fs.createReadStream(file).pipe(res);
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-  return {base: `http://127.0.0.1:${server.address().port}/`, missing, close: () => server.close()};
+  return {base: `http://127.0.0.1:${server.address().port}/`, missing, state, close: () => server.close()};
 }
 
 // ─── Pilotes (DevTools pour Chrome/Edge, WebDriver BiDi pour Firefox) ─────────
@@ -282,11 +297,11 @@ const until=async(f,t=8000)=>{const s=Date.now();let last;while(Date.now()-s<t){
 const run = (page, body) => page.eval(`(async()=>{${PAGE_HELPERS}\n${body}})()`);
 
 /** Routes vérifiées (l'adresse inconnue doit mener à la page « introuvable »). */
-const ROUTES = ['', 'reglages', 'donnees', 'adresse-inconnue'];
+const ROUTES = ['', 'reglages', 'donnees', 'a-propos', 'adresse-inconnue'];
 
 // ─── Scénarios ───────────────────────────────────────────────────────────────
 
-async function scenarios(browser, base, missing, check) {
+async function scenarios(browser, base, missing, check, server) {
   const a = await browser.newPage();
   await a.viewport(1280, 900);
   await a.navigate(base + '#/');
@@ -466,7 +481,7 @@ async function scenarios(browser, base, missing, check) {
       const controls=[...document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea')].filter(visible);
       for(const c of controls)if(!name(c))out.push('sans nom : '+c.outerHTML.slice(0,80));
       for(const c of controls){
-        if(c.classList.contains('skip-link')||c.closest('p,li.ac-list-item')&&c.tagName==='A')continue;
+        if(c.classList.contains('skip-link')||c.closest('p,li')&&c.tagName==='A')continue;
         const target=c.matches('input[type=radio],input[type=checkbox]')?c.closest('label')??c:c;
         const r=target.getBoundingClientRect();if(r.width<43.5||r.height<43.5)out.push('cible '+Math.round(r.width)+'×'+Math.round(r.height)+' : '+name(c).slice(0,40));
       }
@@ -476,6 +491,59 @@ async function scenarios(browser, base, missing, check) {
   check(`${ROUTES.length} pages : un h1, titres sans saut, zones header/nav/main, noms accessibles, alt, id uniques, cibles ≥ 44 px`,
     audit.length === 0, audit.join(' | '));
   await a.viewport(1280, 900);
+
+  // Application installable : manifeste valide, icônes présentes.
+  const manifest = JSON.parse(await run(a, `const link=document.querySelector('link[rel=manifest]');
+    const m=await (await fetch(link.href)).json();
+    const icons=await Promise.all(m.icons.map(async i=>(await fetch(new URL(i.src,link.href))).ok));
+    return JSON.stringify({name:m.short_name,display:m.display,start:m.start_url,icons,maskable:m.icons.some(i=>i.purpose==='maskable')});`));
+  check('manifeste d\'application (nom, affichage autonome, icônes 192/512 et maskable présentes)',
+    manifest.name === 'AugCom' && manifest.display === 'standalone' && manifest.icons.length === 3 && manifest.icons.every(Boolean) && manifest.maskable,
+    JSON.stringify(manifest));
+
+  // Pictogrammes : catalogue lu, licences affichées, recherche (Web Worker) avec faute de frappe.
+  const pictograms = JSON.parse(await run(a, `location.hash='#/a-propos';
+    await until(()=>document.querySelector('[data-testid=libraries], [data-testid=pictograms-missing]'));
+    const libraries=[...document.querySelectorAll('[data-testid=libraries] h3')].map(h=>h.textContent.trim());
+    const input=document.querySelector('[data-testid=picto-query]');
+    input.value='solei';input.dispatchEvent(new Event('input'));
+    input.closest('form').requestSubmit();
+    await until(()=>document.querySelector('[data-testid=picto-results] img'));
+    const img=document.querySelector('[data-testid=picto-results] img');
+    await until(()=>img.complete&&img.naturalWidth>0);
+    return JSON.stringify({libraries,words:[...document.querySelectorAll('.result__word')].map(w=>w.textContent.trim()),
+      worker:performance.getEntriesByType('resource').some(e=>/worker-[A-Z0-9]+\.js$/.test(e.name)),image:img.naturalWidth>0});`));
+  check('pictogrammes : bibliothèques et licences affichées, recherche « solei » → « soleil » dans un Web Worker, image affichée',
+    pictograms.libraries.length >= 1 && pictograms.words[0] === 'soleil' && pictograms.worker && pictograms.image, JSON.stringify(pictograms));
+
+  // Hors ligne : service worker actif, puis rechargement sans réseau.
+  const sw = JSON.parse(await run(a, `const reg=await navigator.serviceWorker.ready;
+    await until(()=>document.querySelector('[data-testid=offline-state]')?.dataset.state==='ready');
+    const keys=await caches.keys();return JSON.stringify({active:!!reg.active,keys});`));
+  await a.reload();
+  const controlled = JSON.parse(await run(a, `await until(()=>document.querySelector('main h1'));return JSON.stringify(!!navigator.serviceWorker.controller);`));
+  server.offline = true;
+  let offline;
+  try {
+    await a.navigate(base + '#/');
+    offline = JSON.parse(await run(a, `await until(()=>document.querySelectorAll('app-tile button').length===5);
+      document.querySelector('app-tile button').click();await sleep(100);
+      const words=[...document.querySelectorAll('app-sentence-bar li button')].map(b=>b.textContent.trim());
+      location.hash='#/a-propos';
+      await until(()=>document.querySelector('[data-testid=libraries]'));
+      const input=document.querySelector('[data-testid=picto-query]');
+      input.value='soleil';input.dispatchEvent(new Event('input'));input.closest('form').requestSubmit();
+      const img=await until(()=>document.querySelector('[data-testid=picto-results] img'));
+      await until(()=>img.complete);await sleep(200);
+      return JSON.stringify({words,image:img.naturalWidth>0,
+        failed:(await fetch('index.html').then(()=>false).catch(()=>true))});`));
+  } finally {
+    server.offline = false;
+  }
+  await run(a, `document.querySelector('app-sentence-bar [data-testid=clear]')?.click();location.hash='#/';await sleep(100);return 1;`);
+  check('hors ligne : service worker actif, application, page chargée à la demande et pictogramme déjà vu disponibles sans réseau',
+    sw.active && sw.keys.some(k => k.startsWith('augcom-app-')) && controlled && offline.words.length === 1 && offline.image,
+    JSON.stringify({sw, controlled, offline}));
 
   // Aucune requête hors de l'application (fonctionnement hors ligne).
   const external = JSON.parse(await run(a, `return JSON.stringify(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>!n.startsWith(location.origin)));`));
@@ -499,7 +567,7 @@ async function runBrowser(name, exe) {
   try {
     browser = name === 'firefox' ? await launchFirefox(exe, profile) : await launchChromium(exe, profile);
     console.log(`\n${browser.version}`);
-    await scenarios(browser, server.base, server.missing, check);
+    await scenarios(browser, server.base, server.missing, check, server.state);
   } catch (error) {
     check('exécution des scénarios', false, error?.stack ?? String(error));
   } finally {

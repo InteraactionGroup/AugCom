@@ -1,0 +1,148 @@
+import {TestBed} from '@angular/core/testing';
+import {isSafeRelativePath, parseCatalog, parseIndex, PictogramCatalogError, PictogramIndex} from './pictogram-catalog';
+import {editDistance, keywordScore, normalizeWord, searchPictograms} from './pictogram-search';
+import {PICTOGRAM_SEARCH_WORKER, PictogramService} from './pictogram.service';
+import {OfflineService} from '../pwa/offline.service';
+
+const catalogJson = {
+  format: 'augcom-pictogrammes', version: 1, createdAt: '2026-12-14T00:00:00.000Z',
+  libraries: [{
+    id: 'essai', name: 'Essai', attribution: 'Auteur', license: {name: 'CC0 1.0', url: 'https://example.org/cc0'},
+    url: 'https://example.org', languages: ['fr', 'en'], count: 3, commercialUse: true,
+  }],
+};
+
+const index: PictogramIndex = {
+  library: 'essai',
+  entries: [
+    {path: 'soleil.svg', keywords: {fr: ['soleil', 'été'], en: ['sun']}},
+    {path: 'eleve.svg', keywords: {fr: ['Élève', 'école']}},
+    {path: 'tournesol.svg', keywords: {fr: ['tournesol', 'fleur de soleil']}},
+    {path: 'sole.svg', keywords: {fr: ['sole', 'poisson']}},
+  ],
+};
+
+describe('Recherche de pictogrammes', () => {
+  it('normalisation : minuscules, sans accents, espaces pour les soulignés', () => {
+    expect(normalizeWord('  Éléphant_Rose ')).toBe('elephant rose');
+  });
+
+  it('distance d\'édition bornée', () => {
+    expect(editDistance('soleil', 'soleil', 2)).toBe(0);
+    expect(editDistance('solei', 'soleil', 2)).toBe(1);
+    expect(editDistance('chat', 'chien', 1)).toBe(2);
+    expect(editDistance('soliel', 'soleil', 2)).toBe(1);
+  });
+
+  it('ordre de pertinence : identique, début, début d\'un mot, contient, faute de frappe', () => {
+    expect(keywordScore('soleil', 'soleil')).toBe(0);
+    expect(keywordScore('sol', 'soleil')).toBeLessThan(2);
+    expect(keywordScore('soleil', 'fleur de soleil')).toBe(2);
+    expect(keywordScore('nesol', 'tournesol')).toBe(3);
+    expect(keywordScore('soliel', 'soleil')).toBe(11);
+    expect(keywordScore('xyz', 'soleil')).toBeNull();
+  });
+
+  it('cherche dans la langue demandée, sans accents, une fois par image, du plus au moins pertinent', () => {
+    expect(searchPictograms([index], 'soleil', 'fr').map(match => match.path)).toStrictEqual(['soleil.svg', 'tournesol.svg']);
+    expect(searchPictograms([index], 'eleve', 'fr').map(match => match.keyword)).toStrictEqual(['Élève']);
+    expect(searchPictograms([index], 'sun', 'en').map(match => match.path)).toStrictEqual(['soleil.svg']);
+    expect(searchPictograms([index], 'sole', 'fr')[0].path).toBe('sole.svg');
+  });
+
+  it('bibliothèque sans la langue demandée : tous ses mots-clés servent ; limite respectée ; recherche vide', () => {
+    expect(searchPictograms([index], 'ecole', 'en').map(match => match.path)).toStrictEqual(['eleve.svg']);
+    expect(searchPictograms([index], 's', 'fr', 2)).toHaveLength(2);
+    expect(searchPictograms([index], '   ', 'fr')).toStrictEqual([]);
+  });
+});
+
+describe('Catalogue du paquet de pictogrammes', () => {
+  it('catalogue valide lu tel quel', () => {
+    expect(parseCatalog(catalogJson)).toStrictEqual(catalogJson);
+  });
+
+  it('refuse un autre format, une version plus récente, un dossier dangereux', () => {
+    expect(() => parseCatalog({...catalogJson, format: 'autre'})).toThrow(PictogramCatalogError);
+    expect(() => parseCatalog({...catalogJson, version: 2})).toThrow('plus récente');
+    expect(() => parseCatalog({...catalogJson, libraries: [{...catalogJson.libraries[0], id: '../secret'}]})).toThrow('nom de dossier');
+  });
+
+  it('chemins sûrs uniquement', () => {
+    expect(isSafeRelativePath('EN-symbols/a.svg')).toBe(true);
+    for (const path of ['', '/etc/passwd', '../a.png', 'a/../../b.png', 'https://x.org/a.png', 'a\\b.png', 'a//b.png']) {
+      expect(isSafeRelativePath(path), path).toBe(false);
+    }
+  });
+
+  it('index : entrées mal formées ignorées, mots vides retirés', () => {
+    const parsed = parseIndex({entries: [
+      {path: 'a.png', keywords: {fr: ['a', '', 3]}},
+      {path: '../b.png', keywords: {fr: ['b']}},
+      {path: 'c.png'},
+      'texte',
+    ]}, 'essai');
+    expect(parsed).toStrictEqual({library: 'essai', entries: [{path: 'a.png', keywords: {fr: ['a']}}]});
+  });
+});
+
+describe('PictogramService (sans worker)', () => {
+  let fetchMock: ReturnType<typeof vi.fn<typeof fetch>>;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({providers: [{provide: PICTOGRAM_SEARCH_WORKER, useValue: () => null}]});
+    fetchMock = vi.fn<typeof fetch>();
+    vi.spyOn(window, 'fetch').mockImplementation(fetchMock);
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('sans paquet installé : état « missing », recherche vide', async () => {
+    fetchMock.mockResolvedValue(new Response('', {status: 404}));
+    const service = TestBed.inject(PictogramService);
+    await service.load();
+    expect(service.state()).toBe('missing');
+    expect(await service.search('soleil', 'fr')).toStrictEqual([]);
+  });
+
+  it('paquet installé : catalogue lu une fois, index chargé à la première recherche seulement', async () => {
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('/pictogrammes/catalogue.json')) return Response.json(catalogJson);
+      if (url.endsWith('/pictogrammes/essai/index.json')) return Response.json(index);
+      return new Response('', {status: 404});
+    });
+    const service = TestBed.inject(PictogramService);
+    await service.load();
+    await service.load();
+    expect(service.state()).toBe('installed');
+    expect(service.catalog()?.libraries.map(library => library.id)).toStrictEqual(['essai']);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    const matches = await service.search('soleil', 'fr');
+    expect(matches.map(match => match.path)).toStrictEqual(['soleil.svg', 'tournesol.svg']);
+    await service.search('sole', 'fr');
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(service.url('essai/soleil.svg')).toBe(new URL('pictogrammes/essai/soleil.svg', document.baseURI).href);
+  });
+
+  it('catalogue abîmé : état « error »', async () => {
+    fetchMock.mockResolvedValue(Response.json({format: 'autre'}));
+    const service = TestBed.inject(PictogramService);
+    await service.load();
+    expect(service.state()).toBe('error');
+    expect(service.error()).toBeInstanceOf(PictogramCatalogError);
+  });
+});
+
+describe('OfflineService', () => {
+  it('désactivé en développement et dans les tests : aucun service worker enregistré', async () => {
+    const register = vi.spyOn(navigator.serviceWorker, 'register');
+    const offline = TestBed.inject(OfflineService);
+    await offline.register(false);
+    expect(offline.state()).toBe('disabled');
+    expect(register).not.toHaveBeenCalled();
+    expect(await offline.cachePictograms(['https://example.org/a.png'])).toBe(0);
+    vi.restoreAllMocks();
+  });
+});

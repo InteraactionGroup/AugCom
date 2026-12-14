@@ -119,7 +119,7 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 
 **Reste à faire** : tests manuels avec NVDA, VoiceOver (iPad) et TalkBack ; zoom 200/400 % et espacement du texte ; axe-core à proposer (nouvelle dépendance de développement).
 
-## 3 quinquies. Phase 5 — Traduction (en place le 14/12/2026, à valider)
+## 3 quinquies. Phase 5 — Traduction (commitée le 14/12/2026, 96f328a0)
 
 **Objectif.** Langue enregistrée, synthèse vocale dans la langue de l'interface, aucun texte affiché en dur.
 
@@ -133,6 +133,25 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 
 **Reste à faire** : grilles de départ dans d'autres langues si de nouvelles langues sont ajoutées ; traduction des textes des futures fonctions au fil des reports.
 
+## 3 sexies. Phase 6 — Performance et PWA (en place le 14/12/2026, à valider)
+
+**Objectif.** Paquet de pictogrammes séparé, index chargés à la demande, recherche dans un Web Worker, application installable et utilisable hors ligne, mentions des licences. Détail : [`docs/developpeur/PICTOGRAMMES.md`](../developpeur/PICTOGRAMMES.md).
+
+**Fait :**
+- **Paquet de pictogrammes** : `scripts/pictogrammes/build-pack.mjs` construit `pictogrammes/` (catalogue, `LICENCES.md`, un `index.json` par bibliothèque, images) depuis les bibliothèques et index de la v1 ; 8 bibliothèques, 52 856 images, 1,5 Go. Mulberry SVG : mots-clés français repris de l'index LifeCompanion.
+- **Recherche** dans un Web Worker, index chargés à la première recherche ; pertinence avec tolérance aux fautes de frappe (Damerau) ; sans accents ; dans la langue de l'interface.
+- **Page « À propos »** (`#/a-propos`, lien en pied de page) : version, licence GPL v3, état hors ligne, bibliothèques installées avec licence, mention obligatoire et usage commercial, recherche.
+- **PWA** : manifeste et icônes (tirées du logo), service worker généré au build (précache de l'application, pictogrammes en cache au premier affichage, ceux de la grille ouverte en arrière-plan), enregistrement hors développement.
+- **Performance** : pages Réglages, Données et À propos chargées à la demande ; paquet initial 334 Ko (91 Ko transférés), contre 345 Ko.
+- Tests : 110/110 (11 fichiers) ; E2E 18/18 dans Chrome 159, Edge 159, Firefox 158 (nouveaux : manifeste, recherche dans le worker, rechargement sans réseau) ; aussi 18/18 dans Chrome avec le vrai paquet partiel (Mulberry, Parler Pictos, Font Awesome).
+
+**Reste à faire / à décider :**
+- confirmer les licences marquées `toConfirm` (ARASAAC, Sclera, Parler Pictos, Font Awesome) avant de publier le paquet ; `LICENSE.txt` de Mulberry vide dans la v1 ;
+- où publier le paquet (1,5 Go : préversion GitHub, serveur `lig-augcom.imag.fr`…) ;
+- icônes : le logo source fait 319 px, un logo vectoriel donnerait des icônes plus nettes ;
+- mots-clés français LifeCompanion de qualité inégale (traductions automatiques) ;
+- service worker à vérifier sur iPad (Safari) et sur le serveur réel (HTTPS, sous `/stable/`).
+
 ## 4. Phases suivantes (à valider une par une)
 
 | Phase | Contenu | État |
@@ -141,8 +160,8 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 | 2. Données | nouveau modèle typé, couche IndexedDB unique, sauvegarde automatique, nouveau `.augcom` versionné | commitée (voir §3 bis) |
 | 3. Interface | système de design par jetons, thèmes, priorité tablette, un seul système de style ; écran de communication | commitée (voir §3 ter) |
 | 4. Accessibilité | clavier complet, focus, grandes cibles, contrôles automatiques, `docs/ACCESSIBILITE.md` | commitée (voir §3 quater) |
-| 5. Traduction | langue enregistrée dans le profil, langue du navigateur au premier lancement, voix par langue, erreurs traduites | en place, à valider (voir §3 quinquies) |
-| 6. Performance et PWA | index chargés à la demande, Web Worker, manifest, hors ligne, pictogrammes hors du dépôt, licences | à faire |
+| 5. Traduction | langue enregistrée dans le profil, langue du navigateur au premier lancement, voix par langue, erreurs traduites | commitée (voir §3 quinquies) |
+| 6. Performance et PWA | index chargés à la demande, Web Worker, manifest, hors ligne, pictogrammes hors du dépôt, licences | en place, à valider (voir §3 sexies) |
 | 7. Documentation utilisateur | guide et lexique dans l'application, site de présentation | à faire |
 
 ## 5. Questions ouvertes

@@ -1,19 +1,21 @@
 import {Routes} from '@angular/router';
-import {DataComponent} from './pages/data/data.component';
 import {CommunicationPage} from './features/communication/communication.page';
 import {NotFoundComponent} from './pages/not-found/not-found.component';
-import {SettingsComponent} from './pages/settings/settings.component';
 
 /**
  * Routes de l'application (routage par hash : `/#/…`, l'application étant servie comme
  * fichiers statiques sous `/stable/`).
  * Chaque route déclare un `title` : clé de traduction du titre du document (voir AppTitleStrategy).
+ *
+ * L'écran de communication est dans le paquet initial (premier affichage le plus rapide) ;
+ * les autres pages sont chargées à la demande (et mises en cache par le service worker).
  */
 export const routes: Routes = [
   // Écran principal : la grille de communication, en pleine hauteur.
   {path: '', component: CommunicationPage, title: 'title.communication', data: {fullBleed: true}},
-  {path: 'reglages', component: SettingsComponent, title: 'title.settings'},
-  {path: 'donnees', component: DataComponent, title: 'title.data'},
+  {path: 'reglages', loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent), title: 'title.settings'},
+  {path: 'donnees', loadComponent: () => import('./pages/data/data.component').then(m => m.DataComponent), title: 'title.data'},
+  {path: 'a-propos', loadComponent: () => import('./pages/about/about.component').then(m => m.AboutComponent), title: 'title.about'},
   // Toute adresse inconnue mène à la page « introuvable » plutôt qu'à une page blanche.
   {path: '**', component: NotFoundComponent, title: 'title.notFound'},
 ];
