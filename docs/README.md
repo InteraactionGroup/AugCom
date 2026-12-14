@@ -1,0 +1,26 @@
+# Documentation d'AugCom
+
+| Dossier | Pour qui | Contenu |
+|---|---|---|
+| [`developpeur/`](developpeur/) | personnes qui modifient le code | architecture, base de données, site de présentation |
+| [`utilisateur/`](utilisateur/) | personnes qui utilisent l'application | tutoriels d'utilisation |
+| [`suivi/`](suivi/) | équipe du projet | suivi de la modernisation (AugCom 2.0), décisions, questions ouvertes |
+
+Les règles de travail et l'état détaillé du projet sont dans [`CLAUDE.md`](../CLAUDE.md), à la racine du dépôt.
+
+## Développeur
+- [ARCHITECTURE.md](developpeur/ARCHITECTURE.md) : plan du code de la version 1 (démarrage, navigation, cases, stockage, imports et exports).
+- [BASE-DE-DONNEES-FR.md](developpeur/BASE-DE-DONNEES-FR.md) · [DATABASE-EN.md](developpeur/DATABASE-EN.md) : la base IndexedDB de la version 1.
+- [SITE-WEB-FR.md](developpeur/SITE-WEB-FR.md) · [WEBSITE-EN.md](developpeur/WEBSITE-EN.md) : le site de présentation (branche `gh-pages`).
+
+## Utilisateur
+- [GENERER-UNE-GRILLE-FR.md](utilisateur/GENERER-UNE-GRILLE-FR.md) · [GRID-GENERATOR-EN.md](utilisateur/GRID-GENERATOR-EN.md) : générer une grille à partir d'une liste de mots.
+- Le guide d'utilisation complet est sur le site de présentation : <https://interaactiongroup.github.io/AugCom/> (pages « Guide utilisateur » / « User guide »).
+
+## Suivi
+- [MODERNISATION.md](suivi/MODERNISATION.md) : état de référence, phases d'AugCom 2.0, ce qui est fait, vérifié et reste à décider.
+
+## Conventions
+- Documentation en français. Les tutoriels repris de la version 1 gardent leur version anglaise (suffixe `-EN`).
+- Les captures d'écran des tutoriels sont dans `src/assets/tuto/` (certaines servent aussi à l'aide de l'application, `dialog-help`).
+- Les documents qui décrivent la version 1 le disent en tête : ils seront réécrits au fil d'AugCom 2.0.
