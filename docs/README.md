@@ -10,6 +10,7 @@ Les règles de travail et l'état détaillé du projet sont dans [`CLAUDE.md`](.
 
 ## Développeur
 - [ARCHITECTURE.md](developpeur/ARCHITECTURE.md) : plan du code de la version 1 (dossier `legacy/`) (démarrage, navigation, cases, stockage, imports et exports).
+- [DESIGN.md](developpeur/DESIGN.md) : système de design d'AugCom 2.0 (jetons, thèmes, classes partagées, priorité tablette).
 - [DONNEES-2.0.md](developpeur/DONNEES-2.0.md) : modèle, base IndexedDB et fichier `.augcom` d'AugCom 2.0.
 - [BASE-DE-DONNEES-FR.md](developpeur/BASE-DE-DONNEES-FR.md) · [DATABASE-EN.md](developpeur/DATABASE-EN.md) : la base IndexedDB de la version 1.
 - [SITE-WEB-FR.md](developpeur/SITE-WEB-FR.md) · [WEBSITE-EN.md](developpeur/WEBSITE-EN.md) : le site de présentation (branche `gh-pages`).

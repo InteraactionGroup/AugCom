@@ -2,7 +2,7 @@ import {inject, Pipe, PipeTransform} from '@angular/core';
 import {I18nService, TranslationKey, TranslationParams} from './i18n.service';
 
 /**
- * `{{ 'home.title' | t }}` : texte traduit dans la langue courante.
+ * `{{ 'settings.title' | t }}` : texte traduit dans la langue courante.
  *
  * Impur pour suivre le changement de langue, y compris dans les composants OnPush : la
  * lecture du signal de langue pendant le rendu inscrit le template comme dépendant.

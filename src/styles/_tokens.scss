@@ -1,0 +1,217 @@
+// =============================================================================
+// Jetons du système de design d'AugCom
+// -----------------------------------------------------------------------------
+// Toutes les couleurs, tailles, espacements, rayons, ombres et durées de
+// l'interface viennent de ces variables `--ac-*`. Aucune valeur en dur ailleurs.
+//
+// Thèmes (attribut `data-theme` posé sur <html> par ThemeService, et dès le
+// premier affichage par le script de `index.html`) :
+//   - absent  : thème du système (clair ou sombre selon `prefers-color-scheme`,
+//               contraste renforcé si `prefers-contrast: more`) ;
+//   - `light`, `dark`, `contrast` : choix du profil.
+//
+// Contrastes visés (WCAG 2.2 AA) : texte ≥ 4,5:1 sur ses surfaces, bordures de
+// champs et éléments d'interface ≥ 3:1 ; thème `contrast` : texte ≥ 7:1.
+// Contrastes vérifiés par calcul de luminance sur le CSS construit (E2E, « contrastes des thèmes »).
+// =============================================================================
+
+@mixin light {
+  --ac-color-bg: #eef1f6;
+  --ac-color-surface: #ffffff;
+  --ac-color-surface-alt: #f1f3f6;
+  --ac-color-surface-raised: #ffffff;
+  --ac-color-overlay: rgb(15 18 32 / 0.55);
+
+  --ac-color-text: #1b1d21;
+  --ac-color-text-muted: #4a4f57;
+
+  --ac-color-border: #c4c9d1;
+  --ac-color-border-strong: #6b7280;
+
+  --ac-color-accent: #1f5fbf;
+  --ac-color-accent-hover: #194f9f;
+  --ac-color-on-accent: #ffffff;
+  --ac-color-accent-subtle: #e6eefb;
+
+  --ac-color-success: #13703f;
+  --ac-color-success-subtle: #e4f5eb;
+  --ac-color-danger: #b3261e;
+  --ac-color-on-danger: #ffffff;
+  --ac-color-danger-subtle: #fdecea;
+  --ac-color-info-subtle: #e6eefb;
+
+  --ac-color-focus: #1f5fbf;
+  --ac-color-focus-halo: #ffffff;
+
+  // Barre de phrase et grille
+  --ac-color-sentence-bg: #ffffff;
+  --ac-color-board-bg: #e3e7ee;
+  --ac-color-tile-selected: #1f5fbf;
+  --ac-color-tile-bg: #ffffff;
+  --ac-color-tile-border: #4a4f57;
+  --ac-color-tile-text: #1b1d21;
+
+  --ac-shadow-sm: 0 1px 2px rgb(16 24 40 / 0.08), 0 1px 3px rgb(16 24 40 / 0.1);
+  --ac-shadow-md: 0 4px 12px rgb(16 24 40 / 0.12), 0 2px 4px rgb(16 24 40 / 0.06);
+  --ac-shadow-lg: 0 18px 40px rgb(16 24 40 / 0.2);
+
+  color-scheme: light;
+}
+
+@mixin dark {
+  --ac-color-bg: #0f1115;
+  --ac-color-surface: #16181c;
+  --ac-color-surface-alt: #22252b;
+  --ac-color-surface-raised: #1d2025;
+  --ac-color-overlay: rgb(0 0 0 / 0.65);
+
+  --ac-color-text: #eceef2;
+  --ac-color-text-muted: #b5bac3;
+
+  --ac-color-border: #3b4048;
+  --ac-color-border-strong: #8a919c;
+
+  --ac-color-accent: #8ab4f8;
+  --ac-color-accent-hover: #a8c7fa;
+  --ac-color-on-accent: #0b1730;
+  --ac-color-accent-subtle: #1c2a44;
+
+  --ac-color-success: #6ad8a0;
+  --ac-color-success-subtle: #10291e;
+  --ac-color-danger: #f2b8b5;
+  --ac-color-on-danger: #370b08;
+  --ac-color-danger-subtle: #3a1513;
+  --ac-color-info-subtle: #1c2a44;
+
+  --ac-color-focus: #8ab4f8;
+  --ac-color-focus-halo: #0f1115;
+
+  --ac-color-sentence-bg: #1d2025;
+  --ac-color-board-bg: #0f1115;
+  --ac-color-tile-selected: #8ab4f8;
+  --ac-color-tile-bg: #2a2e35;
+  --ac-color-tile-border: #8a919c;
+  --ac-color-tile-text: #eceef2;
+
+  --ac-shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --ac-shadow-md: 0 4px 12px rgb(0 0 0 / 0.45);
+  --ac-shadow-lg: 0 18px 40px rgb(0 0 0 / 0.6);
+
+  color-scheme: dark;
+}
+
+// Contraste renforcé : fond noir, texte blanc, accent jaune (basse vision).
+@mixin contrast {
+  --ac-color-bg: #000000;
+  --ac-color-surface: #000000;
+  --ac-color-surface-alt: #141414;
+  --ac-color-surface-raised: #000000;
+  --ac-color-overlay: rgb(0 0 0 / 0.85);
+
+  --ac-color-text: #ffffff;
+  --ac-color-text-muted: #e6e6e6;
+
+  --ac-color-border: #ffffff;
+  --ac-color-border-strong: #ffffff;
+
+  --ac-color-accent: #ffe14d;
+  --ac-color-accent-hover: #fff09e;
+  --ac-color-on-accent: #000000;
+  --ac-color-accent-subtle: #262000;
+
+  --ac-color-success: #7dff9a;
+  --ac-color-success-subtle: #002b0c;
+  --ac-color-danger: #ff9e9e;
+  --ac-color-on-danger: #000000;
+  --ac-color-danger-subtle: #2b0000;
+  --ac-color-info-subtle: #141414;
+
+  --ac-color-focus: #ffe14d;
+  --ac-color-focus-halo: #000000;
+
+  --ac-color-sentence-bg: #000000;
+  --ac-color-board-bg: #000000;
+  --ac-color-tile-selected: #ffe14d;
+  --ac-color-tile-bg: #000000;
+  --ac-color-tile-border: #ffffff;
+  --ac-color-tile-text: #ffffff;
+
+  --ac-shadow-sm: none;
+  --ac-shadow-md: none;
+  --ac-shadow-lg: none;
+
+  color-scheme: dark;
+}
+
+:root {
+  // --- Typographie ------------------------------------------------------------
+  --ac-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --ac-line-height: 1.5;
+  --ac-text-sm: 0.875rem;
+  --ac-text-md: 1rem;
+  --ac-text-lg: 1.125rem;
+  --ac-text-xl: 1.375rem;
+  --ac-text-2xl: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+
+  // --- Espacements --------------------------------------------------------------
+  --ac-space-1: 0.25rem;
+  --ac-space-2: 0.5rem;
+  --ac-space-3: 1rem;
+  --ac-space-4: 1.5rem;
+  --ac-space-5: 2rem;
+  --ac-space-6: 3rem;
+
+  // --- Rayons, bordures ---------------------------------------------------------
+  --ac-radius-sm: 0.375rem;
+  --ac-radius: 0.5rem;
+  --ac-radius-lg: 0.875rem;
+  --ac-radius-pill: 999px;
+  --ac-border-width: 1px;
+  --ac-tile-border-width: 3px;
+
+  // --- Tailles ------------------------------------------------------------------
+  // Cible minimale (WCAG 2.2 : 24 px exigés, 44 px recommandés ; AugCom vise 44 px partout).
+  --ac-target-min: 2.75rem;
+  // Boutons de la barre de phrase (usage tactile, souvent moteur fin difficile).
+  --ac-target-large: 4rem;
+  --ac-content-narrow: 48rem;
+  --ac-content-wide: 72rem;
+
+  // --- Mouvement ------------------------------------------------------------------
+  --ac-transition-fast: 120ms ease;
+  --ac-transition: 200ms ease;
+
+  // --- Superposition --------------------------------------------------------------
+  // Fond des pictogrammes : toujours clair, les pictogrammes étant dessinés pour un fond blanc.
+  --ac-color-picto-bg: #ffffff;
+
+  --ac-z-header: 10;
+  --ac-z-dialog: 100;
+  --ac-z-skip-link: 1000;
+
+  @include light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    @include dark;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-theme]) {
+    @include contrast;
+  }
+}
+
+:root[data-theme='light'] {
+  @include light;
+}
+
+:root[data-theme='dark'] {
+  @include dark;
+}
+
+:root[data-theme='contrast'] {
+  @include contrast;
+}

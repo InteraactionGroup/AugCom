@@ -1,0 +1,72 @@
+@switch (workspace.state()) {
+  @case ('loading') {
+    <div class="ac-page">
+      <h1 tabindex="-1">{{ 'title.communication' | t }}</h1>
+      <p role="status">{{ 'comm.loading' | t }}</p>
+    </div>
+  }
+  @case ('error') {
+    <div class="ac-page">
+      <h1 tabindex="-1">{{ 'title.communication' | t }}</h1>
+      <div class="ac-message ac-message--error" role="alert">
+        <p>{{ 'comm.loadError' | t }}</p>
+        <p class="ac-message__detail">{{ 'data.detail' | t: {detail: errorText(workspace.error())} }}</p>
+      </div>
+      <p><a routerLink="/donnees">{{ 'comm.loadErrorLink' | t }}</a></p>
+    </div>
+  }
+  @case ('ready') {
+    <app-sentence-bar/>
+
+    <nav class="board-nav" [attr.aria-label]="'comm.nav.label' | t">
+      <button type="button" class="ac-button ac-button--icon" data-testid="nav-back"
+              [attr.aria-label]="'comm.nav.back' | t" [title]="'comm.nav.back' | t"
+              [disabled]="state.atHome()" (click)="state.back()">
+        <app-icon name="back"/>
+      </button>
+      <button type="button" class="ac-button ac-button--icon" data-testid="nav-home"
+              [attr.aria-label]="'comm.nav.home' | t" [title]="'comm.nav.home' | t"
+              [disabled]="state.atHome()" (click)="state.home()">
+        <app-icon name="home"/>
+      </button>
+      <h1 class="board-nav__title" tabindex="-1">{{ state.page()?.name }}</h1>
+    </nav>
+
+    @if (state.page(); as page) {
+      <div class="board" data-testid="board" role="group" [attr.aria-label]="'comm.board.label' | t: {page: page.name}"
+           [style.grid-template-columns]="'repeat(' + page.columns + ', minmax(0, 1fr))'"
+           [style.grid-template-rows]="'repeat(' + page.rows + ', minmax(var(--ac-target-min), 1fr))'"
+           [style.gap.px]="page.gap"
+           [style.background-color]="page.background">
+        @for (tile of tiles(); track tile.id) {
+          <app-tile [tile]="tile" [settings]="workspace.settings()" [style.grid-area]="tileArea(tile)"
+                    (activate)="activate(tile, $event)"/>
+        }
+      </div>
+    }
+
+    <dialog #formsDialog class="forms-dialog" aria-labelledby="forms-title" (close)="closeForms()">
+      @if (state.formsTile(); as tile) {
+        <h2 id="forms-title">{{ 'comm.forms.title' | t: {word: tile.forms[0].text} }}</h2>
+        <ul class="forms-dialog__list">
+          @for (form of tile.forms; track $index) {
+            <li>
+              <button type="button" class="ac-button ac-button--large" (click)="state.chooseForm(tile, form)">
+                @if (images.url(form.image); as url) {
+                  <img [src]="url" alt="" (error)="images.markFailed(url)">
+                }
+                {{ form.text }}
+              </button>
+            </li>
+          }
+        </ul>
+        <div class="ac-actions">
+          <button type="button" class="ac-button" (click)="closeForms()">
+            <app-icon name="close"/>
+            <span>{{ 'comm.forms.close' | t }}</span>
+          </button>
+        </div>
+      }
+    </dialog>
+  }
+}

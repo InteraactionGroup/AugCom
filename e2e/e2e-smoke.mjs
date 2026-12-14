@@ -75,7 +75,8 @@ async function startServer() {
     const url = decodeURIComponent(req.url.split('?')[0]);
     const file = path.join(DIST, url === '/' ? 'index.html' : url);
     if (!file.startsWith(DIST) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
-      missing.push(url);
+      // Le paquet de pictogrammes est distribué à part : son absence (CI) n'est pas une erreur.
+      if (!url.startsWith('/pictogrammes/')) missing.push(url);
       res.writeHead(404);
       res.end();
       return;
@@ -154,7 +155,9 @@ async function launchChromium(exe, profile) {
       if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') {
         errors.push('console.error : ' + msg.params.args.map(a => a.value ?? a.description).join(' '));
       }
-      if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error') {
+      // Pictogramme absent (paquet distribué à part, non installé en CI) : attendu, voir startServer.
+      if (msg.method === 'Log.entryAdded' && msg.params.entry.level === 'error'
+        && !new URL(msg.params.entry.url ?? 'http://x/', 'http://x/').pathname.startsWith('/pictogrammes/')) {
         errors.push(`journal : ${msg.params.entry.text} ${msg.params.entry.url ?? ''}`);
       }
       if (msg.method === 'Page.loadEventFired') loads++;
@@ -244,7 +247,7 @@ const until=async(f,t=8000)=>{const s=Date.now();let last;while(Date.now()-s<t){
 const run = (page, body) => page.eval(`(async()=>{${PAGE_HELPERS}\n${body}})()`);
 
 /** Routes vérifiées (l'adresse inconnue doit mener à la page « introuvable »). */
-const ROUTES = ['', 'donnees', 'adresse-inconnue'];
+const ROUTES = ['', 'reglages', 'donnees', 'adresse-inconnue'];
 
 // ─── Scénarios ───────────────────────────────────────────────────────────────
 
@@ -273,7 +276,7 @@ async function scenarios(browser, base, missing, check) {
     await until(()=>document.querySelector('main a[href]'));const link=document.querySelector('main a[href]');
     link.click();await until(()=>location.hash==='#/');
     return JSON.stringify({hash:location.hash,title:document.title});`));
-  check('page introuvable : le lien ramène à l\'accueil', notFound.title === 'Accueil — AugCom', JSON.stringify(notFound));
+  check('page introuvable : le lien ramène à l\'écran de communication', notFound.title === 'Communiquer — AugCom', JSON.stringify(notFound));
 
   const language = JSON.parse(await run(a, `const buttons=[...document.querySelectorAll('header [role=group] button')];
     buttons[1].click();await sleep(200);
@@ -281,14 +284,14 @@ async function scenarios(browser, base, missing, check) {
     buttons[0].click();await sleep(200);
     return JSON.stringify({en,back:document.documentElement.lang});`));
   check('changement de langue : anglais (lang, titre, bouton enfoncé) puis retour au français',
-    language.en.lang === 'en' && language.en.title === 'Home — AugCom' && language.en.pressed === 'true' && language.back === 'fr',
+    language.en.lang === 'en' && language.en.title === 'Communicate — AugCom' && language.en.pressed === 'true' && language.back === 'fr',
     JSON.stringify(language));
 
   // Clavier : le premier Tab atteint le lien d'évitement, visible ; il mène au contenu principal.
   await a.reload();
   await run(a, `await until(()=>document.querySelector('main h1'));return 1;`);
   await a.pressTab();
-  const skip = JSON.parse(await run(a, `await sleep(100);const el=document.activeElement;
+  const skip = JSON.parse(await run(a, `await sleep(300);const el=document.activeElement;
     const rect=el.getBoundingClientRect();
     const visible=el.classList.contains('skip-link')&&rect.top>=0&&el.matches(':focus-visible');
     el.click();await sleep(100);
@@ -325,6 +328,63 @@ async function scenarios(browser, base, missing, check) {
   check('données : profil créé au premier lancement, export puis réimport d\'une grille, conservés après rechargement',
     data.profile === 'Profil ouvert : Mon profil' && data.format === 'augcom' && persisted.startsWith('Grilles de ce profil : 2'),
     JSON.stringify({data, persisted}));
+
+  // Communication (tablette paysage) : la grille tient dans l'écran, cases d'au moins 44 px ;
+  // toucher des cases compose la phrase ; un dossier s'ouvre, le retour ramène à l'accueil.
+  await a.viewport(1024, 768);
+  const comm = JSON.parse(await run(a, `location.hash='#/';
+    await until(()=>document.querySelectorAll('app-tile button').length===5);
+    const tiles=()=>[...document.querySelectorAll('app-tile button')];
+    const sizes=tiles().map(t=>t.getBoundingClientRect()).map(r=>Math.min(r.width,r.height));
+    const fits=document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth;
+    const words=()=>[...document.querySelectorAll('app-sentence-bar li button')].map(b=>b.textContent.trim());
+    tiles()[0].click();await until(()=>words().length===1);
+    tiles()[2].click();await until(()=>words().length===2);
+    const sentence=words();
+    tiles().find(t=>t.textContent.includes('fruits')).click();
+    await until(()=>document.querySelector('.board-nav__title').textContent.trim()==='Fruits');
+    const fruitTiles=tiles().length;
+    document.querySelector('[data-testid=nav-back]').click();
+    await until(()=>document.querySelector('.board-nav__title').textContent.trim()==='Accueil');
+    document.querySelector('[data-testid=backspace]').click();await until(()=>words().length===2);
+    document.querySelector('[data-testid=clear]').click();await until(()=>words().length===0);
+    return JSON.stringify({fits,minSize:Math.min(...sizes),sentence,fruitTiles});`));
+  check('communication à 1024 × 768 : grille sans défilement, cases ≥ 44 px, phrase composée, dossier ouvert puis refermé, phrase effacée',
+    comm.fits && comm.minSize >= 44 && comm.sentence.join(' ') === 'moi vous' && comm.fruitTiles === 2, JSON.stringify(comm));
+
+  // Thèmes : contrastes calculés sur le CSS construit (WCAG 2.2 AA ; 7:1 pour le texte en contraste renforcé).
+  const contrast = JSON.parse(await run(a, `const lum=c=>{const m=c.match(/\\d+(\\.\\d+)?/g).slice(0,3).map(Number).map(v=>v/255).map(v=>v<=0.03928?v/12.92:((v+0.055)/1.055)**2.4);return 0.2126*m[0]+0.7152*m[1]+0.0722*m[2];};
+    const probe=document.createElement('span');document.body.append(probe);
+    const color=name=>{probe.style.color='var('+name+')';return getComputedStyle(probe).color;};
+    const ratio=(x,y)=>{const [p,q]=[lum(color(x)),lum(color(y))].sort((m,n)=>n-m);return (p+0.05)/(q+0.05);};
+    const pairs=[['--ac-color-text','--ac-color-bg',4.5],['--ac-color-text','--ac-color-surface',4.5],['--ac-color-text','--ac-color-surface-alt',4.5],
+      ['--ac-color-text-muted','--ac-color-surface',4.5],['--ac-color-on-accent','--ac-color-accent',4.5],['--ac-color-accent','--ac-color-surface',4.5],
+      ['--ac-color-on-danger','--ac-color-danger',4.5],['--ac-color-text','--ac-color-danger-subtle',4.5],['--ac-color-text','--ac-color-success-subtle',4.5],
+      ['--ac-color-tile-text','--ac-color-tile-bg',4.5],['--ac-color-border-strong','--ac-color-surface',3],['--ac-color-focus','--ac-color-surface',3],
+      ['--ac-color-focus','--ac-color-bg',3]];
+    const failures=[];
+    for(const theme of ['light','dark','contrast']){
+      document.documentElement.setAttribute('data-theme',theme);
+      for(const [x,y,min] of pairs){const need=theme==='contrast'&&min===4.5?7:min;const r=ratio(x,y);if(r<need)failures.push(theme+' '+x+'/'+y+' '+r.toFixed(2));}
+    }
+    probe.remove();
+    return JSON.stringify(failures);`));
+  check('contrastes des thèmes clair, sombre et contrasté (texte ≥ 4,5:1 ou 7:1, bordures et focus ≥ 3:1)', contrast.length === 0, contrast.join(' ; '));
+
+  // Thème choisi dans les réglages : appliqué tout de suite, retrouvé dès le premier affichage après rechargement.
+  const theme = JSON.parse(await run(a, `location.hash='#/reglages';
+    await until(()=>document.querySelector('[data-testid=theme] input[value=contrast]'));
+    document.querySelector('[data-testid=theme] input[value=contrast]').click();
+    await until(()=>document.documentElement.getAttribute('data-theme')==='contrast');
+    await sleep(800);
+    return JSON.stringify(document.documentElement.getAttribute('data-theme'));`));
+  await a.reload();
+  const themeAfter = JSON.parse(await run(a, `return JSON.stringify(document.documentElement.getAttribute('data-theme'));`));
+  await run(a, `await until(()=>document.querySelector('[data-testid=theme] input[value=system]'));
+    document.querySelector('[data-testid=theme] input[value=system]').click();
+    await until(()=>!document.documentElement.hasAttribute('data-theme'));await sleep(800);return 1;`);
+  check('thème « contraste renforcé » choisi dans les réglages, appliqué puis conservé au rechargement', theme === 'contrast' && themeAfter === 'contrast',
+    JSON.stringify({theme, themeAfter}));
 
   // Aucune requête hors de l'application (fonctionnement hors ligne).
   const external = JSON.parse(await run(a, `return JSON.stringify(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>!n.startsWith(location.origin)));`));

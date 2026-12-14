@@ -1,0 +1,168 @@
+import {signal} from '@angular/core';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {createId} from '../../core/model/ids';
+import {SpeechService} from '../../core/speech/speech.service';
+import {APP_DB_NAME, AppDatabase} from '../../core/storage/app-database';
+import {WorkspaceService} from '../../core/storage/workspace.service';
+import {CommunicationPage} from './communication.page';
+
+describe('Écran de communication', () => {
+  let speak: ReturnType<typeof vi.fn>;
+  let fixture: ComponentFixture<CommunicationPage>;
+  let el: HTMLElement;
+
+  beforeEach(async () => {
+    speak = vi.fn().mockReturnValue(true);
+    TestBed.configureTestingModule({
+      imports: [CommunicationPage],
+      providers: [
+        {provide: APP_DB_NAME, useValue: `AugComDB-test-${createId()}`},
+        {provide: SpeechService, useValue: {supported: true, voices: signal([]), speaking: signal(false), speak, stop: vi.fn()}},
+      ],
+    });
+    fixture = TestBed.createComponent(CommunicationPage);
+    await TestBed.inject(WorkspaceService).start();
+    await fixture.whenStable();
+    el = fixture.nativeElement;
+  });
+
+  afterEach(async () => {
+    fixture.destroy();
+    await TestBed.inject(AppDatabase).deleteForTests();
+  });
+
+  const tiles = () => Array.from(el.querySelectorAll<HTMLButtonElement>('app-tile button'));
+  const tile = (text: string) => tiles().find(button => button.textContent?.includes(text))!;
+  const words = () => Array.from(el.querySelectorAll('app-sentence-bar li button')).map(button => button.textContent?.trim());
+  const title = () => el.querySelector('.board-nav__title')?.textContent?.trim();
+  const settle = () => fixture.whenStable();
+
+  it('affiche la page d\'accueil de la grille : titre h1 et 5 cases', () => {
+    expect(title()).toBe('Accueil');
+    expect(tiles().map(button => button.querySelector('.tile__text')?.textContent)).toStrictEqual(['moi', 'fruits', 'vous', 'lieux', 'non']);
+    expect(el.querySelector<HTMLButtonElement>('[data-testid=nav-back]')?.disabled).toBe(true);
+  });
+
+  it('un clic ajoute le mot à la phrase et le prononce', async () => {
+    tile('moi').click();
+    await settle();
+    expect(words()).toStrictEqual(['moi']);
+    expect(speak).toHaveBeenCalledWith('moi', expect.objectContaining({volume: 1}), 'fr', false);
+  });
+
+  it('un dossier s\'ouvre ; retour et accueil ramènent à la page d\'accueil', async () => {
+    tile('lieux').click();
+    await settle();
+    expect(title()).toBe('Lieux');
+    tile('dedans').click();
+    await settle();
+    expect(title()).toBe('Dedans');
+    el.querySelector<HTMLButtonElement>('[data-testid=nav-back]')!.click();
+    await settle();
+    expect(title()).toBe('Lieux');
+    el.querySelector<HTMLButtonElement>('[data-testid=nav-home]')!.click();
+    await settle();
+    expect(title()).toBe('Accueil');
+    expect(words()).toStrictEqual(['lieux', 'dedans']);
+  });
+
+  it('barre de phrase : lire la phrase, effacer le dernier mot, tout effacer', async () => {
+    tile('moi').click();
+    tile('non').click();
+    await settle();
+    speak.mockClear();
+    el.querySelector<HTMLButtonElement>('[data-testid=speak-sentence]')!.click();
+    expect(speak).toHaveBeenCalledWith('moi non', expect.anything(), 'fr', false);
+    el.querySelector<HTMLButtonElement>('[data-testid=backspace]')!.click();
+    await settle();
+    expect(words()).toStrictEqual(['moi']);
+    el.querySelector<HTMLButtonElement>('[data-testid=clear]')!.click();
+    await settle();
+    expect(words()).toStrictEqual([]);
+    expect(el.querySelector<HTMLButtonElement>('[data-testid=speak-sentence]')!.disabled).toBe(true);
+  });
+
+  it('appui long au clavier (Maj + Entrée) : fenêtre des autres formes, la forme choisie va dans la phrase', async () => {
+    TestBed.inject(WorkspaceService).updateBoard(board => {
+      board.pages[0].tiles[0].forms.push({text: 'je', spokenText: null, image: null, grammar: {person: 'first'}});
+    });
+    await settle();
+    tile('moi').dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', shiftKey: true, bubbles: true}));
+    await settle();
+    const dialog = el.querySelector<HTMLDialogElement>('dialog')!;
+    expect(dialog.open).toBe(true);
+    expect(dialog.querySelector('h2')?.textContent).toContain('Autres formes de « moi »');
+    const je = Array.from(dialog.querySelectorAll('button')).find(button => button.textContent?.trim() === 'je')!;
+    je.click();
+    await settle();
+    expect(dialog.open).toBe(false);
+    expect(words()).toStrictEqual(['je']);
+  });
+
+  it('double appui : seules les actions du double appui sont exécutées', async () => {
+    const workspace = TestBed.inject(WorkspaceService);
+    workspace.updateSettings(settings => {
+      settings.selection.doubleClickMs = 150;
+    });
+    workspace.updateBoard(board => {
+      board.pages[0].tiles[4].interactions.doubleClick = ['speak'];
+    });
+    await settle();
+    speak.mockClear();
+    tile('non').click();
+    tile('non').click();
+    await new Promise(resolve => setTimeout(resolve, 250));
+    await settle();
+    expect(words()).toStrictEqual([]);
+    expect(speak).toHaveBeenCalledTimes(1);
+
+    tile('non').click();
+    await new Promise(resolve => setTimeout(resolve, 250));
+    await settle();
+    expect(words()).toStrictEqual(['non']);
+  });
+
+  it('appui maintenu : déclenche l\'appui long sans clic au relâchement', async () => {
+    vi.useFakeTimers();
+    try {
+      TestBed.inject(WorkspaceService).updateBoard(board => {
+        board.pages[0].tiles[0].forms.push({text: 'je', spokenText: null, image: null, grammar: {}});
+      });
+      await vi.advanceTimersByTimeAsync(0);
+      const button = tile('moi');
+      button.dispatchEvent(new PointerEvent('pointerdown', {button: 0, bubbles: true}));
+      await vi.advanceTimersByTimeAsync(1000);
+      button.dispatchEvent(new PointerEvent('pointerup', {button: 0, bubbles: true}));
+      button.click();
+      await vi.advanceTimersByTimeAsync(0);
+      TestBed.tick();
+      expect(el.querySelector<HTMLDialogElement>('dialog')!.open).toBe(true);
+      expect(words()).toStrictEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('les cases masquées ne sont pas affichées', async () => {
+    TestBed.inject(WorkspaceService).updateBoard(board => {
+      board.pages[0].tiles[4].hidden = true;
+    });
+    await settle();
+    expect(tiles().length).toBe(4);
+  });
+
+  it('suit les réglages d\'affichage : texte seul, puis image seule avec le texte gardé pour les lecteurs d\'écran', async () => {
+    const workspace = TestBed.inject(WorkspaceService);
+    workspace.updateSettings(settings => {
+      settings.display.tileContent = 'textOnly';
+    });
+    await settle();
+    expect(tile('moi').querySelector('img')).toBeNull();
+    workspace.updateSettings(settings => {
+      settings.display.tileContent = 'imageOnly';
+    });
+    await settle();
+    expect(tile('moi').querySelector('img')).not.toBeNull();
+    expect(tile('moi').querySelector('.tile__text')?.classList.contains('ac-sr-only')).toBe(true);
+  });
+});

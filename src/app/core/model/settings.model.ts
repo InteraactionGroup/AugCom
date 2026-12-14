@@ -10,6 +10,9 @@ import {LANGUAGES, Language} from '../i18n/i18n.service';
 
 export const TILE_CONTENTS = ['imageAndText', 'imageOnly', 'textOnly'] as const;
 export const IMAGE_POSITIONS = ['top', 'bottom', 'left', 'right'] as const;
+/** Thème de l'interface : `system` suit le système (clair, sombre, contraste renforcé). */
+export const THEMES = ['system', 'light', 'dark', 'contrast'] as const;
+export type Theme = typeof THEMES[number];
 
 /** Une palette de couleurs proposée lors du choix d'une couleur. `null` = emplacement vide. */
 export interface Palette {
@@ -38,14 +41,15 @@ export interface ProfileSettings {
     pitch: number;
   };
   display: {
+    theme: Theme;
     tileContent: typeof TILE_CONTENTS[number];
     imagePosition: typeof IMAGE_POSITIONS[number];
     /** Taille du texte des cases, en pixels. */
     fontSizePx: number;
-    /** Couleurs par défaut des cases. */
-    tileBackground: string;
-    tileBorder: string;
-    tileText: string;
+    /** Couleurs par défaut des cases ; `null` = couleurs du thème. */
+    tileBackground: string | null;
+    tileBorder: string | null;
+    tileText: string | null;
   };
   palettes: Palette[];
 }
@@ -99,12 +103,13 @@ export function defaultSettings(language: Language = 'fr'): ProfileSettings {
     selection: {longPressMs: 1000, doubleClickMs: 300, dwellEnabled: false, dwellMs: 2000},
     speech: {voiceUri: null, volume: 1, rate: 1, pitch: 1},
     display: {
+      theme: 'system',
       tileContent: 'imageAndText',
       imagePosition: 'top',
       fontSizePx: 16,
-      tileBackground: '#d3d3d3',
-      tileBorder: '#000000',
-      tileText: '#000000',
+      tileBackground: null,
+      tileBorder: null,
+      tileText: null,
     },
     palettes: DEFAULT_PALETTES.map(palette => ({name: palette.name, colors: [...palette.colors]})),
   };
@@ -135,12 +140,13 @@ export function normalizeSettings(value: unknown): ProfileSettings {
       pitch: clamp(speech['pitch'], limits.pitch, defaults.speech.pitch),
     },
     display: {
+      theme: oneOf(display['theme'], THEMES, defaults.display.theme),
       tileContent: oneOf(display['tileContent'], TILE_CONTENTS, defaults.display.tileContent),
       imagePosition: oneOf(display['imagePosition'], IMAGE_POSITIONS, defaults.display.imagePosition),
       fontSizePx: clamp(display['fontSizePx'], limits.fontSizePx, defaults.display.fontSizePx),
-      tileBackground: color(display['tileBackground'], defaults.display.tileBackground),
-      tileBorder: color(display['tileBorder'], defaults.display.tileBorder),
-      tileText: color(display['tileText'], defaults.display.tileText),
+      tileBackground: isColor(display['tileBackground']) ? display['tileBackground'] : null,
+      tileBorder: isColor(display['tileBorder']) ? display['tileBorder'] : null,
+      tileText: isColor(display['tileText']) ? display['tileText'] : null,
     },
     palettes: normalizePalettes(source['palettes'], defaults.palettes),
   };
@@ -177,8 +183,4 @@ function clamp(value: unknown, limits: {min: number; max: number}, fallback: num
 /** Couleur CSS acceptée : `#rgb`, `#rrggbb`, `#rrggbbaa` ou un nom de couleur simple. */
 export function isColor(value: unknown): value is string {
   return typeof value === 'string' && /^(#[0-9a-f]{3}|#[0-9a-f]{6}|#[0-9a-f]{8}|[a-z]{3,20})$/i.test(value);
-}
-
-function color(value: unknown, fallback: string): string {
-  return isColor(value) ? value : fallback;
 }

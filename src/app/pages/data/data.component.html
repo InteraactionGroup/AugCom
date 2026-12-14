@@ -1,100 +1,102 @@
-<h1 tabindex="-1">{{ 'data.title' | t }}</h1>
-<p class="lead">{{ 'data.intro' | t }}</p>
+<div class="ac-page">
+  <h1 tabindex="-1">{{ 'data.title' | t }}</h1>
+  <p class="ac-lead">{{ 'data.intro' | t }}</p>
 
-<div class="messages" role="status">
-  @if (message(); as current) {
-    <p class="message" [class.message--error]="current.kind === 'error'">
-      {{ current.key | t: current.params }}
-      @if (current.detail) {
-        <span class="message__detail">{{ 'data.detail' | t: {detail: current.detail} }}</span>
-      }
-    </p>
-  }
-</div>
-
-<section aria-labelledby="data-current">
-  <h2 id="data-current">{{ 'data.current.title' | t }}</h2>
-  @switch (workspace.state()) {
-    @case ('loading') {
-      <p>{{ 'data.loading' | t }}</p>
-    }
-    @case ('error') {
-      <div class="message message--error" role="alert">
-        <p>{{ 'data.loadError' | t }}</p>
-        <p class="message__detail">{{ 'data.detail' | t: {detail: errorText(workspace.error())} }}</p>
-      </div>
-      <button type="button" class="button" (click)="retry()">{{ 'data.retry' | t }}</button>
-    }
-    @case ('ready') {
-      <ul class="facts">
-        <li data-testid="profile">{{ 'data.current.profile' | t: {name: workspace.profile()?.name} }}</li>
-        <li>{{ 'data.current.board' | t: {name: workspace.board()?.name} }}</li>
-        <li data-testid="counts">
-          {{ 'data.current.counts' | t: {boards: workspace.boards().length, profiles: workspace.profiles().length} }}
-        </li>
-      </ul>
-      <p class="save-status" [class.message--error]="workspace.saveStatus() === 'error'" aria-live="polite">
-        {{ saveKey() | t }}
+  <div class="messages" role="status">
+    @if (message(); as current) {
+      <p class="ac-message" [class.ac-message--success]="current.kind === 'success'" [class.ac-message--error]="current.kind === 'error'">
+        {{ current.key | t: current.params }}
+        @if (current.detail) {
+          <span class="ac-message__detail">{{ 'data.detail' | t: {detail: current.detail} }}</span>
+        }
       </p>
     }
-  }
-</section>
+  </div>
 
-@if (workspace.state() === 'ready') {
-  <section aria-labelledby="data-export">
-    <h2 id="data-export">{{ 'data.export.title' | t }}</h2>
-    <p>{{ 'data.export.help' | t }}</p>
-    <div class="actions">
-      <button type="button" class="button button--primary" data-testid="export-backup" [disabled]="busy()"
-              (click)="downloadBackup()">
-        {{ 'data.export.backup' | t }}
-      </button>
-      <button type="button" class="button" data-testid="export-board" [disabled]="busy()" (click)="downloadBoard()">
-        {{ 'data.export.board' | t }}
-      </button>
-    </div>
-  </section>
-
-  <section aria-labelledby="data-import">
-    <h2 id="data-import">{{ 'data.import.title' | t }}</h2>
-    <p id="data-import-help">{{ 'data.import.help' | t }}</p>
-    <label class="file-picker">
-      <span>{{ 'data.import.label' | t }}</span>
-      <input type="file" data-testid="import-file" [accept]="accept" aria-describedby="data-import-help"
-             [disabled]="busy()" (change)="fileChosen($event)">
-    </label>
-    @if (candidateSummary(); as summary) {
-      <div class="candidate">
-        <p data-testid="import-summary">{{ summary }}</p>
-        <div class="actions">
-          <button type="button" class="button button--primary" data-testid="import-confirm" [disabled]="busy()"
-                  (click)="confirmImport()">
-            {{ 'data.import.confirm' | t }}
-          </button>
-          <button type="button" class="button" [disabled]="busy()" (click)="cancelImport()">
-            {{ 'data.import.cancel' | t }}
-          </button>
+  <section class="ac-card" aria-labelledby="data-current">
+    <h2 id="data-current">{{ 'data.current.title' | t }}</h2>
+    @switch (workspace.state()) {
+      @case ('loading') {
+        <p>{{ 'data.loading' | t }}</p>
+      }
+      @case ('error') {
+        <div class="ac-message ac-message--error" role="alert">
+          <p>{{ 'data.loadError' | t }}</p>
+          <p class="ac-message__detail">{{ 'data.detail' | t: {detail: errorText(workspace.error())} }}</p>
         </div>
-      </div>
+        <button type="button" class="ac-button" (click)="retry()">{{ 'data.retry' | t }}</button>
+      }
+      @case ('ready') {
+        <ul class="ac-list">
+          <li data-testid="profile">{{ 'data.current.profile' | t: {name: workspace.profile()?.name} }}</li>
+          <li>{{ 'data.current.board' | t: {name: workspace.board()?.name} }}</li>
+          <li data-testid="counts">
+            {{ 'data.current.counts' | t: {boards: workspace.boards().length, profiles: workspace.profiles().length} }}
+          </li>
+        </ul>
+        <p class="save-status" [class.ac-message--error]="workspace.saveStatus() === 'error'" aria-live="polite">
+          {{ saveKey() | t }}
+        </p>
+      }
     }
   </section>
-}
 
-<section aria-labelledby="data-storage">
-  <h2 id="data-storage">{{ 'data.storage.title' | t }}</h2>
-  @switch (protection()) {
-    @case ('persisted') {
-      <p>{{ 'data.storage.persisted' | t }}</p>
-    }
-    @case ('notPersisted') {
-      <p>{{ 'data.storage.notPersisted' | t }}</p>
-      <button type="button" class="button" (click)="requestProtection()">{{ 'data.storage.persist' | t }}</button>
-    }
-    @default {
-      <p>{{ 'data.storage.unknown' | t }}</p>
-    }
+  @if (workspace.state() === 'ready') {
+    <section class="ac-card" aria-labelledby="data-export">
+      <h2 id="data-export">{{ 'data.export.title' | t }}</h2>
+      <p>{{ 'data.export.help' | t }}</p>
+      <div class="ac-actions">
+        <button type="button" class="ac-button ac-button--primary" data-testid="export-backup" [disabled]="busy()"
+                (click)="downloadBackup()">
+          {{ 'data.export.backup' | t }}
+        </button>
+        <button type="button" class="ac-button" data-testid="export-board" [disabled]="busy()" (click)="downloadBoard()">
+          {{ 'data.export.board' | t }}
+        </button>
+      </div>
+    </section>
+
+    <section class="ac-card" aria-labelledby="data-import">
+      <h2 id="data-import">{{ 'data.import.title' | t }}</h2>
+      <p id="data-import-help">{{ 'data.import.help' | t }}</p>
+      <div class="ac-field">
+        <label for="import-file">{{ 'data.import.label' | t }}</label>
+        <input id="import-file" type="file" data-testid="import-file" [accept]="accept" aria-describedby="data-import-help"
+               [disabled]="busy()" (change)="fileChosen($event)">
+      </div>
+      @if (candidateSummary(); as summary) {
+        <div class="ac-message">
+          <p data-testid="import-summary">{{ summary }}</p>
+          <div class="ac-actions">
+            <button type="button" class="ac-button ac-button--primary" data-testid="import-confirm" [disabled]="busy()"
+                    (click)="confirmImport()">
+              {{ 'data.import.confirm' | t }}
+            </button>
+            <button type="button" class="ac-button" [disabled]="busy()" (click)="cancelImport()">
+              {{ 'data.import.cancel' | t }}
+            </button>
+          </div>
+        </div>
+      }
+    </section>
   }
-  @if (usageMb(); as used) {
-    <p>{{ 'data.storage.usage' | t: {used} }}</p>
-  }
-</section>
+
+  <section class="ac-card" aria-labelledby="data-storage">
+    <h2 id="data-storage">{{ 'data.storage.title' | t }}</h2>
+    @switch (protection()) {
+      @case ('persisted') {
+        <p>{{ 'data.storage.persisted' | t }}</p>
+      }
+      @case ('notPersisted') {
+        <p>{{ 'data.storage.notPersisted' | t }}</p>
+        <button type="button" class="ac-button" (click)="requestProtection()">{{ 'data.storage.persist' | t }}</button>
+      }
+      @default {
+        <p>{{ 'data.storage.unknown' | t }}</p>
+      }
+    }
+    @if (usageMb(); as used) {
+      <p>{{ 'data.storage.usage' | t: {used} }}</p>
+    }
+  </section>
+</div>

@@ -66,7 +66,7 @@ Convention : **Fait** (constaté dans le code ou par exécution) / **Hypothèse*
 
 Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 
-## 3 bis. Phase 2 — Données (en place le 14/12/2026, à valider)
+## 3 bis. Phase 2 — Données (commitée le 14/12/2026, 7ce6c745)
 
 **Objectif.** Un modèle typé, une couche IndexedDB unique et testée, un enregistrement automatique fiable pour tous les profils, une sauvegarde complète en fichier. Détail technique : [`docs/developpeur/DONNEES-2.0.md`](../developpeur/DONNEES-2.0.md).
 
@@ -84,13 +84,34 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 
 **Non fait (phases suivantes)** : affichage et édition des grilles (report de la communication et de l'édition de la v1), gestion des profils à l'écran (création, renommage, suppression), langue de l'interface enregistrée dans les réglages (phase 5).
 
+## 3 ter. Phase 3 — Interface (en place le 14/12/2026, à valider)
+
+**Objectif.** Un système de design unique par jetons, des thèmes, une interface pensée d'abord pour la tablette, et le premier vrai écran : la communication. Détail : [`docs/developpeur/DESIGN.md`](../developpeur/DESIGN.md).
+
+**Fait :**
+- Styles réorganisés dans `src/styles/` (jetons, base, composants partagés `ac-*`, accessibilité) ; plus aucun style de bouton ou de message propre à une page.
+- **Décision** : quatre thèmes — comme l'appareil (défaut, suit aussi `prefers-contrast: more`), clair, sombre, contraste renforcé (noir, blanc, jaune). Choix enregistré dans les réglages du profil (`display.theme`), appliqué avant le premier affichage grâce à une copie dans `localStorage`. Contrastes vérifiés par l'E2E dans les trois thèmes.
+- **Décision** : les couleurs par défaut des cases suivent le thème (`tileBackground`, `tileBorder`, `tileText` à `null`) ; une couleur choisie pour le profil ou la case reste prioritaire. Les pictogrammes gardent toujours un fond blanc (illisibles sinon sur fond sombre).
+- **Report de la v1 — écran de communication** (`#/`, écran principal, pleine hauteur) : barre de phrase (mots avec image, toucher un mot le prononce, lire, effacer le dernier mot, tout effacer ; le dernier mot reste visible), navigation dans les dossiers (page précédente, accueil de la grille ; vraie pile, sans le bug `window.length`), grille sur un quadrillage CSS (positions et tailles des cases, espacement, fond de page), cases masquées non affichées, actions `display`, `speak`, `showForms` (fenêtre des autres formes), `back`, `home`, `volumeUp`, `volumeDown`, `mute` ; gestes clic, appui long, double appui avec les délais du profil ; alternatives au clavier (Entrée/Espace, Maj + Entrée ou touche Menu pour l'appui long).
+- Synthèse vocale (`SpeechService`) : voix, volume, débit et hauteur du profil ; absence de synthèse détectée et signalée à l'écran.
+- Page « Réglages » (`#/reglages`) : thème, contenu des cases, position de l'image, taille du texte, voix (avec essai), délais d'appui long et de double appui.
+- Images : `pictogrammes/<bibliothèque>/<chemin>` (paquet à part) ou image personnelle (`blob:`) ; une image absente laisse la case en texte seul. Les 13 pictogrammes de la grille d'exemple ont été copiés en local dans `public/pictogrammes/` (ignoré par Git) pour vérifier l'affichage.
+- En-tête : navigation Communiquer / Réglages / Données ; sur téléphone, deux lignes et langues abrégées (nom complet pour les lecteurs d'écran).
+- Tests : 72/72 (écran de communication : clic, dossiers, barre de phrase, appui long au clavier et maintenu, double appui, cases masquées, réglages d'affichage ; réglages et thème). E2E 13/13 dans Chrome 159, Edge 159, Firefox 158, avec et sans pictogrammes (communication à 1024 × 768 sans défilement et cases ≥ 44 px, contrastes des thèmes, thème conservé au rechargement). Build : 338 Ko initiaux (88 Ko transférés).
+
+**Non fait** : édition des grilles, accord et conjugaison selon le pronom (`pronomChangeInfo`, `backFromVariant`), sélection par fixation (phase 4), saisie libre de texte dans la barre de phrase, gestion des profils à l'écran.
+
+**Risque** : `npm run build` copie `public/pictogrammes/` dans `dist/` : avec le paquet complet installé en local, le build (et une archive faite à la main) le contiendrait. La CI n'a pas de pictogrammes. À régler avec le paquet (phase 6).
+
+**Décision (14/12/2026)** : la page d'accueil provisoire (`pages/home/`) est supprimée avec ses textes (`home.*`, `title.home`) : l'écran principal est la communication.
+
 ## 4. Phases suivantes (à valider une par une)
 
 | Phase | Contenu | État |
 |---|---|---|
 | 1. Outillage | socle Angular 21, Vitest, E2E, CI, archive de déploiement, v1 dans `legacy/` | terminée (voir §3) |
-| 2. Données | nouveau modèle typé, couche IndexedDB unique, sauvegarde automatique, nouveau `.augcom` versionné | en place, à valider (voir §3 bis) |
-| 3. Interface | système de design par jetons, thèmes, priorité tablette, un seul système de style | à faire |
+| 2. Données | nouveau modèle typé, couche IndexedDB unique, sauvegarde automatique, nouveau `.augcom` versionné | commitée (voir §3 bis) |
+| 3. Interface | système de design par jetons, thèmes, priorité tablette, un seul système de style ; écran de communication | en place, à valider (voir §3 ter) |
 | 4. Accessibilité | clavier, grandes cibles, fixation fiabilisée, `docs/ACCESSIBILITE.md` | à faire |
 | 5. Traduction | dictionnaires `fr`/`en` typés, test de parité, langue de la synthèse vocale | à faire |
 | 6. Performance et PWA | index chargés à la demande, Web Worker, manifest, hors ligne, pictogrammes hors du dépôt, licences | à faire |

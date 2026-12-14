@@ -4,10 +4,19 @@
   <meta charset="utf-8">
   <title>AugCom</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="AugCom : application libre de communication alternative et améliorée (CAA), utilisable hors ligne.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/png" href="favicon.png">
+  <script>
+    // Thème du dernier affichage, posé avant le rendu pour éviter un éclair (voir ThemeService).
+    try {
+      var theme = localStorage.getItem('augcom.theme');
+      if (theme === 'light' || theme === 'dark' || theme === 'contrast') {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <app-root></app-root>

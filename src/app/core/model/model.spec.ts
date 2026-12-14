@@ -204,8 +204,15 @@ describe('Réglages', () => {
     expect(settings.speech).toStrictEqual({voiceUri: null, volume: 1, rate: 0.1, pitch: 1});
     expect(settings.display.tileContent).toBe('imageAndText');
     expect(settings.display.fontSizePx).toBe(8);
-    expect(settings.display.tileBackground).toBe('#d3d3d3');
+    expect(settings.display.tileBackground).toBeNull();
     expect(settings.palettes).toStrictEqual([{name: 'Ma palette', colors: ['#ff0000', null, null]}]);
+  });
+
+  it('thème : valeur connue gardée, inconnue remplacée par « system » ; couleurs de case invalides → couleurs du thème', () => {
+    expect(normalizeSettings({display: {theme: 'contrast'}}).display.theme).toBe('contrast');
+    expect(normalizeSettings({display: {theme: 'rose'}}).display.theme).toBe('system');
+    expect(normalizeSettings({display: {tileBorder: '#ff0000', tileText: 'expression(1)'}}).display)
+      .toStrictEqual({...defaultSettings().display, tileBorder: '#ff0000', tileText: null});
   });
 
   it('les palettes par défaut sont des copies indépendantes', () => {

@@ -21,8 +21,64 @@ export const FR = {
   'app.footer.source': 'Code source sur GitHub',
 
   // Titres des pages (onglet du navigateur)
-  'title.home': 'Accueil',
   'title.notFound': 'Page introuvable',
+
+  'title.communication': 'Communiquer',
+  'title.settings': 'Réglages',
+  'app.nav.communication': 'Communiquer',
+  'app.nav.settings': 'Réglages',
+
+  // Écran de communication
+  'comm.loading': 'Chargement de la grille…',
+  'comm.loadError': 'La grille n\'a pas pu être chargée.',
+  'comm.loadErrorLink': 'Ouvrir la page Données et sauvegarde',
+  'comm.sentence.label': 'Phrase en cours',
+  'comm.sentence.empty': 'Touchez des cases pour composer une phrase.',
+  'comm.sentence.hint': 'Touchez un mot de la phrase pour l\'entendre.',
+  'comm.sentence.speak': 'Lire',
+  'comm.sentence.backspace': 'Effacer le dernier mot',
+  'comm.sentence.clear': 'Effacer toute la phrase',
+  'comm.nav.label': 'Navigation dans la grille',
+  'comm.nav.back': 'Page précédente',
+  'comm.nav.home': 'Page d\'accueil de la grille',
+  'comm.board.label': 'Cases de la page {page}',
+  'comm.tile.folder': '(dossier)',
+  'comm.speechUnsupported': 'Ce navigateur ne propose pas de synthèse vocale : les mots s\'affichent sans être lus.',
+  'comm.muted': 'Son coupé.',
+  'comm.forms.title': 'Autres formes de « {word} »',
+  'comm.forms.close': 'Fermer',
+
+  // Réglages
+  'settings.title': 'Réglages',
+  'settings.intro': 'Ces réglages concernent le profil ouvert. Ils s\'appliquent tout de suite et sont enregistrés automatiquement.',
+  'settings.appearance': 'Apparence',
+  'settings.theme': 'Thème',
+  'settings.theme.system': 'Comme l\'appareil',
+  'settings.theme.light': 'Clair',
+  'settings.theme.dark': 'Sombre',
+  'settings.theme.contrast': 'Contraste renforcé',
+  'settings.tileContent': 'Contenu des cases',
+  'settings.tileContent.imageAndText': 'Image et texte',
+  'settings.tileContent.imageOnly': 'Image seule',
+  'settings.tileContent.textOnly': 'Texte seul',
+  'settings.imagePosition': 'Position de l\'image',
+  'settings.imagePosition.top': 'Au-dessus du texte',
+  'settings.imagePosition.bottom': 'Sous le texte',
+  'settings.imagePosition.left': 'À gauche du texte',
+  'settings.imagePosition.right': 'À droite du texte',
+  'settings.fontSize': 'Taille du texte des cases : {size} px',
+  'settings.speech': 'Voix',
+  'settings.voice': 'Voix de la synthèse',
+  'settings.voice.default': 'Voix par défaut de la langue',
+  'settings.volume': 'Volume : {value} %',
+  'settings.rate': 'Débit : {value}',
+  'settings.pitch': 'Hauteur : {value}',
+  'settings.testVoice': 'Essayer la voix',
+  'settings.testSentence': 'Bonjour, je suis la voix d\'AugCom.',
+  'settings.selection': 'Sélection des cases',
+  'settings.longPress': 'Durée de l\'appui long : {value} ms',
+  'settings.doubleClick': 'Délai du double appui : {value} ms',
+  'settings.selectionHint': 'Au clavier : Entrée ou Espace sélectionne une case ; Maj + Entrée ou la touche Menu équivaut à l\'appui long.',
 
   // Navigation
   'app.nav.label': 'Navigation principale',
@@ -79,10 +135,6 @@ export const FR = {
   'file.error.tooRecent': 'Ce fichier vient d\'une version plus récente d\'AugCom : mettez l\'application à jour.',
   'file.error.invalid': 'Ce fichier AugCom est abîmé ou incomplet.',
 
-  // Accueil
-  'home.title': 'AugCom',
-  'home.lead': 'Application libre de communication alternative et améliorée.',
-  'home.building': 'AugCom 2.0 est en cours de reconstruction : les fonctions de la version précédente arrivent une par une.',
 
   // Page introuvable
   'notFound.title': 'Page introuvable',

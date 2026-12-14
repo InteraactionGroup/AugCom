@@ -1,0 +1,227 @@
+// =============================================================================
+// Composants partagés : seul système de style de l'application.
+// Les composants Angular n'ajoutent que leur mise en page propre ; boutons,
+// champs, cartes et messages utilisent ces classes `ac-*`.
+// =============================================================================
+
+// --- Boutons ------------------------------------------------------------------
+.ac-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ac-space-2);
+  min-width: var(--ac-target-min);
+  min-height: var(--ac-target-min);
+  padding: 0 var(--ac-space-3);
+  border: var(--ac-border-width) solid var(--ac-color-border-strong);
+  border-radius: var(--ac-radius);
+  background: var(--ac-color-surface);
+  color: var(--ac-color-text);
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--ac-transition-fast), border-color var(--ac-transition-fast);
+
+  &:hover:not(:disabled) {
+    background: var(--ac-color-surface-alt);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  &--primary {
+    border-color: var(--ac-color-accent);
+    background: var(--ac-color-accent);
+    color: var(--ac-color-on-accent);
+
+    &:hover:not(:disabled) {
+      border-color: var(--ac-color-accent-hover);
+      background: var(--ac-color-accent-hover);
+    }
+  }
+
+  &--danger {
+    border-color: var(--ac-color-danger);
+    background: var(--ac-color-danger);
+    color: var(--ac-color-on-danger);
+
+    &:hover:not(:disabled) {
+      background: var(--ac-color-danger);
+      filter: brightness(1.1);
+    }
+  }
+
+  &--ghost {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  // Bouton d'icône seule : nom accessible obligatoire (aria-label).
+  &--icon {
+    padding: 0;
+  }
+
+  &--large {
+    min-width: var(--ac-target-large);
+    min-height: var(--ac-target-large);
+    font-size: var(--ac-text-lg);
+  }
+
+  &[aria-pressed='true'] {
+    border-color: var(--ac-color-accent);
+    background: var(--ac-color-accent);
+    color: var(--ac-color-on-accent);
+  }
+}
+
+.ac-icon {
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+}
+
+// --- Champs -------------------------------------------------------------------
+.ac-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ac-space-1);
+  margin-block-end: var(--ac-space-3);
+
+  > label,
+  > .ac-field__label {
+    font-weight: 600;
+  }
+
+  select,
+  input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']) {
+    min-height: var(--ac-target-min);
+    max-width: 100%;
+    padding: 0 var(--ac-space-2);
+    border: var(--ac-border-width) solid var(--ac-color-border-strong);
+    border-radius: var(--ac-radius);
+    background: var(--ac-color-surface);
+  }
+
+  input[type='range'] {
+    min-height: var(--ac-target-min);
+    max-width: 24rem;
+    accent-color: var(--ac-color-accent);
+  }
+
+  input[type='file'] {
+    min-height: var(--ac-target-min);
+    max-width: 100%;
+  }
+}
+
+.ac-field__hint {
+  color: var(--ac-color-text-muted);
+  font-size: var(--ac-text-sm);
+}
+
+// Groupe d'options (boutons radio) présentées comme de grandes cibles.
+.ac-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-space-2);
+  margin-block-end: var(--ac-space-3);
+
+  legend {
+    width: 100%;
+    margin-block-end: var(--ac-space-1);
+    font-weight: 600;
+  }
+
+  label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ac-space-2);
+    min-height: var(--ac-target-min);
+    padding: 0 var(--ac-space-3);
+    border: var(--ac-border-width) solid var(--ac-color-border-strong);
+    border-radius: var(--ac-radius);
+    background: var(--ac-color-surface);
+    cursor: pointer;
+
+    &:has(input:checked) {
+      border-color: var(--ac-color-accent);
+      border-width: 2px;
+      background: var(--ac-color-accent-subtle);
+    }
+  }
+
+  input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--ac-color-accent);
+  }
+}
+
+// --- Cartes et sections ---------------------------------------------------------
+.ac-card {
+  margin-block-end: var(--ac-space-4);
+  padding: var(--ac-space-4);
+  border: var(--ac-border-width) solid var(--ac-color-border);
+  border-radius: var(--ac-radius-lg);
+  background: var(--ac-color-surface);
+  box-shadow: var(--ac-shadow-sm);
+
+  > :last-child {
+    margin-block-end: 0;
+  }
+}
+
+// --- Messages -------------------------------------------------------------------
+.ac-message {
+  margin-block-end: var(--ac-space-3);
+  padding: var(--ac-space-2) var(--ac-space-3);
+  border-inline-start: 4px solid var(--ac-color-accent);
+  border-radius: var(--ac-radius-sm);
+  background: var(--ac-color-info-subtle);
+
+  > :last-child {
+    margin-block-end: 0;
+  }
+
+  &--success {
+    border-inline-start-color: var(--ac-color-success);
+    background: var(--ac-color-success-subtle);
+  }
+
+  &--error {
+    border-inline-start-color: var(--ac-color-danger);
+    background: var(--ac-color-danger-subtle);
+  }
+}
+
+.ac-message__detail {
+  display: block;
+  font-size: var(--ac-text-sm);
+  overflow-wrap: anywhere;
+}
+
+// --- Mise en page -------------------------------------------------------------------
+.ac-page {
+  width: 100%;
+  max-width: var(--ac-content-narrow);
+  margin-inline: auto;
+  padding: var(--ac-space-3);
+}
+
+.ac-lead {
+  font-size: var(--ac-text-lg);
+}
+
+.ac-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-space-2);
+}
+
+.ac-list {
+  padding-inline-start: var(--ac-space-4);
+}

@@ -3,18 +3,23 @@
 <header class="app-header">
   <a class="app-header__brand" routerLink="/" [attr.aria-label]="'app.homeLink' | t">
     <img src="images/logo-augcom.png" alt="" width="40" height="31">
-    <span>{{ 'common.app' | t }}</span>
+    <span class="app-header__name">{{ 'common.app' | t }}</span>
   </a>
 
   <nav class="app-header__nav" [attr.aria-label]="'app.nav.label' | t">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" ariaCurrentWhenActive="page">
+      {{ 'app.nav.communication' | t }}
+    </a>
+    <a routerLink="/reglages" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'app.nav.settings' | t }}</a>
     <a routerLink="/donnees" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'app.nav.data' | t }}</a>
   </nav>
 
   <div class="app-header__languages" role="group" [attr.aria-label]="'app.language.label' | t">
     @for (language of languages; track language) {
-      <button type="button" [attr.lang]="language" [attr.aria-pressed]="i18n.language() === language"
-              (click)="selectLanguage(language)">
-        {{ languageKey(language) | t }}
+      <button type="button" class="ac-button" [attr.lang]="language" [attr.aria-pressed]="i18n.language() === language"
+              [attr.aria-label]="languageKey(language) | t" (click)="selectLanguage(language)">
+        <span class="language-full" aria-hidden="true">{{ languageKey(language) | t }}</span>
+        <span class="language-short" aria-hidden="true">{{ language.toUpperCase() }}</span>
       </button>
     }
   </div>
@@ -24,7 +29,9 @@
   <router-outlet/>
 </main>
 
-<footer class="app-footer">
-  <p>{{ 'app.footer.privacy' | t }}</p>
-  <p><a href="https://github.com/InteraactionGroup/AugCom" target="_blank" rel="noopener">{{ 'app.footer.source' | t }}</a></p>
-</footer>
+@if (!fullBleed()) {
+  <footer class="app-footer">
+    <p>{{ 'app.footer.privacy' | t }}</p>
+    <p><a href="https://github.com/InteraactionGroup/AugCom" target="_blank" rel="noopener">{{ 'app.footer.source' | t }}</a></p>
+  </footer>
+}

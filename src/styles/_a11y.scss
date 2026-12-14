@@ -1,0 +1,60 @@
+// =============================================================================
+// Accessibilité transversale (chargée en dernier pour primer).
+// =============================================================================
+
+// Focus visible : anneau épais doublé d'un halo, lisible sur toutes les surfaces,
+// uniquement pour la navigation au clavier (:focus-visible).
+:where(a, button, input, select, textarea, summary, [tabindex]):focus {
+  outline: none;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--ac-color-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--ac-color-focus-halo);
+}
+
+// Les champs de saisie gardent un indicateur au clic (on y tape au clavier).
+:where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select, textarea):focus {
+  outline: 3px solid var(--ac-color-focus);
+  outline-offset: 1px;
+}
+
+// Texte réservé aux technologies d'assistance.
+.ac-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+// Thème contrasté : bordures partout, soulignement des liens renforcé.
+:root[data-theme='contrast'] {
+  a {
+    text-decoration-thickness: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+// Mode « couleurs forcées » de Windows : les bordures remplacent les fonds.
+@media (forced-colors: active) {
+  .ac-button,
+  .ac-card {
+    border: 1px solid ButtonText;
+  }
+}

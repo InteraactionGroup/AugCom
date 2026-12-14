@@ -24,13 +24,13 @@ describe('I18nService', () => {
 
   it('français par défaut', () => {
     expect(i18n.language()).toBe('fr');
-    expect(i18n.t('title.home')).toBe('Accueil');
+    expect(i18n.t('title.settings')).toBe('Réglages');
   });
 
   it('setLanguage(\'en\') → textes anglais', () => {
     i18n.setLanguage('en');
     expect(i18n.language()).toBe('en');
-    expect(i18n.t('title.home')).toBe('Home');
+    expect(i18n.t('title.settings')).toBe('Settings');
   });
 
   it('l\'attribut lang du document suit la langue', () => {
@@ -65,7 +65,7 @@ describe('Dictionnaires de traduction', () => {
 });
 
 @Component({
-  template: `<p class="t">{{ 'title.home' | t }}</p>`,
+  template: `<p class="t">{{ 'title.settings' | t }}</p>`,
   imports: [TranslatePipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -77,11 +77,11 @@ describe('TranslatePipe', () => {
     const fixture = TestBed.createComponent(HostComponent);
     await fixture.whenStable();
     const el: HTMLElement = fixture.nativeElement;
-    expect(el.querySelector('.t')?.textContent).toBe('Accueil');
+    expect(el.querySelector('.t')?.textContent).toBe('Réglages');
 
     TestBed.inject(I18nService).setLanguage('en');
     await fixture.whenStable();
-    expect(el.querySelector('.t')?.textContent).toBe('Home');
+    expect(el.querySelector('.t')?.textContent).toBe('Settings');
 
     TestBed.inject(I18nService).setLanguage('fr');
     await fixture.whenStable();

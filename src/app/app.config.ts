@@ -11,6 +11,7 @@ import {routes} from './app.routes';
 import {AppTitleStrategy} from './core/a11y/app-title.strategy';
 import {I18nService} from './core/i18n/i18n.service';
 import {WorkspaceService} from './core/storage/workspace.service';
+import {ThemeService} from './core/theme/theme.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -22,6 +23,7 @@ export const appConfig: ApplicationConfig = {
     // Chargement des données lancé dès le démarrage, sans le bloquer (l'état est suivi par signal).
     provideAppInitializer(() => {
       void inject(WorkspaceService).start(inject(I18nService).language());
+      inject(ThemeService);
     }),
   ],
 };

@@ -20,8 +20,64 @@ export const EN: Record<TranslationKey, string> = {
   'app.footer.source': 'Source code on GitHub',
 
   // Page titles (browser tab)
-  'title.home': 'Home',
   'title.notFound': 'Page not found',
+
+  'title.communication': 'Communicate',
+  'title.settings': 'Settings',
+  'app.nav.communication': 'Communicate',
+  'app.nav.settings': 'Settings',
+
+  // Communication screen
+  'comm.loading': 'Loading the board…',
+  'comm.loadError': 'The board could not be loaded.',
+  'comm.loadErrorLink': 'Open the Data and backup page',
+  'comm.sentence.label': 'Current sentence',
+  'comm.sentence.empty': 'Touch tiles to build a sentence.',
+  'comm.sentence.hint': 'Touch a word of the sentence to hear it.',
+  'comm.sentence.speak': 'Speak',
+  'comm.sentence.backspace': 'Delete the last word',
+  'comm.sentence.clear': 'Clear the whole sentence',
+  'comm.nav.label': 'Board navigation',
+  'comm.nav.back': 'Previous page',
+  'comm.nav.home': 'Board home page',
+  'comm.board.label': 'Tiles of the {page} page',
+  'comm.tile.folder': '(folder)',
+  'comm.speechUnsupported': 'This browser has no speech synthesis: words are shown without being spoken.',
+  'comm.muted': 'Sound off.',
+  'comm.forms.title': 'Other forms of “{word}”',
+  'comm.forms.close': 'Close',
+
+  // Settings
+  'settings.title': 'Settings',
+  'settings.intro': 'These settings belong to the open profile. They apply immediately and are saved automatically.',
+  'settings.appearance': 'Appearance',
+  'settings.theme': 'Theme',
+  'settings.theme.system': 'Same as device',
+  'settings.theme.light': 'Light',
+  'settings.theme.dark': 'Dark',
+  'settings.theme.contrast': 'High contrast',
+  'settings.tileContent': 'Tile content',
+  'settings.tileContent.imageAndText': 'Image and text',
+  'settings.tileContent.imageOnly': 'Image only',
+  'settings.tileContent.textOnly': 'Text only',
+  'settings.imagePosition': 'Image position',
+  'settings.imagePosition.top': 'Above the text',
+  'settings.imagePosition.bottom': 'Below the text',
+  'settings.imagePosition.left': 'Left of the text',
+  'settings.imagePosition.right': 'Right of the text',
+  'settings.fontSize': 'Tile text size: {size} px',
+  'settings.speech': 'Voice',
+  'settings.voice': 'Speech voice',
+  'settings.voice.default': 'Default voice for the language',
+  'settings.volume': 'Volume: {value}%',
+  'settings.rate': 'Rate: {value}',
+  'settings.pitch': 'Pitch: {value}',
+  'settings.testVoice': 'Try the voice',
+  'settings.testSentence': 'Hello, I am the voice of AugCom.',
+  'settings.selection': 'Tile selection',
+  'settings.longPress': 'Long press duration: {value} ms',
+  'settings.doubleClick': 'Double tap delay: {value} ms',
+  'settings.selectionHint': 'Keyboard: Enter or Space selects a tile; Shift + Enter or the Menu key acts as a long press.',
 
   // Navigation
   'app.nav.label': 'Main navigation',
@@ -78,10 +134,6 @@ export const EN: Record<TranslationKey, string> = {
   'file.error.tooRecent': 'This file comes from a newer version of AugCom: please update the application.',
   'file.error.invalid': 'This AugCom file is damaged or incomplete.',
 
-  // Home
-  'home.title': 'AugCom',
-  'home.lead': 'Free augmentative and alternative communication application.',
-  'home.building': 'AugCom 2.0 is being rebuilt: the features of the previous version are coming back one by one.',
 
   // Not found
   'notFound.title': 'Page not found',

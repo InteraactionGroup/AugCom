@@ -1,0 +1,74 @@
+// L'écran occupe toute la hauteur laissée par l'en-tête : la grille s'étire, sans défilement
+// de la page sur tablette (défilement interne seulement si les cases atteindraient moins de 44 px).
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.board-nav {
+  display: flex;
+  gap: var(--ac-space-2);
+  align-items: center;
+  padding: var(--ac-space-1) var(--ac-space-2);
+  background: var(--ac-color-surface);
+  border-block-end: var(--ac-border-width) solid var(--ac-color-border);
+}
+
+.board-nav__title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--ac-text-xl);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.board {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  padding: var(--ac-space-2);
+  overflow: auto;
+  background: var(--ac-color-board-bg);
+}
+
+.forms-dialog {
+  max-width: min(40rem, calc(100vw - 2 * var(--ac-space-3)));
+  padding: var(--ac-space-4);
+  border: var(--ac-border-width) solid var(--ac-color-border-strong);
+  border-radius: var(--ac-radius-lg);
+  background: var(--ac-color-surface-raised);
+  color: var(--ac-color-text);
+  box-shadow: var(--ac-shadow-lg);
+
+  &::backdrop {
+    background: var(--ac-color-overlay);
+  }
+}
+
+.forms-dialog__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-space-2);
+  margin: 0 0 var(--ac-space-3);
+  padding: 0;
+  list-style: none;
+
+  .ac-button {
+    flex-direction: column;
+    min-width: 6rem;
+    padding: var(--ac-space-2);
+  }
+
+  img {
+    height: 3rem;
+    width: auto;
+    border-radius: 2px;
+    background: var(--ac-color-picto-bg);
+  }
+}
