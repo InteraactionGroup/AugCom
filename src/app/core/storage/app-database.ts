@@ -1,3 +1,4 @@
+import {TranslatableError} from '../i18n/translatable-error';
 import {inject, Injectable, InjectionToken, signal} from '@angular/core';
 
 /**
@@ -54,7 +55,7 @@ export function upgradeAppDatabase(db: IDBDatabase, oldVersion: number): void {
 export function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error ?? new Error('Requête IndexedDB en échec.'));
+    request.onerror = () => reject(request.error ?? new TranslatableError('error.db.request'));
   });
 }
 
@@ -62,8 +63,8 @@ export function requestResult<T>(request: IDBRequest<T>): Promise<T> {
 export function transactionDone(tx: IDBTransaction): Promise<void> {
   return new Promise((resolve, reject) => {
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error ?? new Error('Transaction IndexedDB en échec.'));
-    tx.onabort = () => reject(tx.error ?? new Error('Transaction IndexedDB annulée.'));
+    tx.onerror = () => reject(tx.error ?? new TranslatableError('error.db.transaction'));
+    tx.onabort = () => reject(tx.error ?? new TranslatableError('error.db.aborted'));
   });
 }
 
@@ -89,7 +90,7 @@ export class AppDatabase {
     }
     this.connection = new Promise<IDBDatabase>((resolve, reject) => {
       if (typeof indexedDB === 'undefined') {
-        reject(new Error('IndexedDB n\'est pas disponible dans ce navigateur.'));
+        reject(new TranslatableError('error.db.unavailable'));
         return;
       }
       const request = indexedDB.open(this.name, APP_DB_VERSION);
@@ -104,7 +105,7 @@ export class AppDatabase {
         };
         resolve(db);
       };
-      request.onerror = () => reject(request.error ?? new Error('Ouverture d\'IndexedDB impossible.'));
+      request.onerror = () => reject(request.error ?? new TranslatableError('error.db.open'));
     }).catch(error => {
       // L'échec n'est pas mémorisé : l'opération suivante retentera l'ouverture.
       this.connection = null;

@@ -129,7 +129,7 @@ export class CommunicationPage {
   }
 
   protected errorText(error: unknown): string {
-    return error instanceof Error ? error.message : String(error);
+    return this.i18n.describeError(error);
   }
 
   private tileOf(target: EventTarget | null): Tile | undefined {

@@ -27,13 +27,9 @@ export class SettingsComponent {
   protected readonly settings = this.workspace.settings;
   protected readonly saveKey = computed<TranslationKey>(() => `save.${this.workspace.saveStatus()}`);
 
-  /** Voix de la langue de l'interface d'abord, puis les autres. */
-  protected readonly voices = computed(() => {
-    const prefix = this.i18n.language();
-    return [...this.speech.voices()].sort((a, b) =>
-      Number(!b.lang.toLowerCase().startsWith(prefix)) - Number(!a.lang.toLowerCase().startsWith(prefix))
-      || a.name.localeCompare(b.name));
-  });
+  /** Voix installées pour la langue de l'interface (la synthèse parle cette langue). */
+  protected readonly voices = computed(() => this.speech.voicesFor(this.i18n.language()));
+  protected readonly selectedVoice = computed(() => this.settings().speech.voices[this.i18n.language()]);
 
   constructor() {
     void this.workspace.start(this.i18n.language());
@@ -59,6 +55,19 @@ export class SettingsComponent {
     this.workspace.updateSettings(settings => {
       settings.selection[name] = value;
     });
+  }
+
+  /** Voix choisie pour la langue de l'interface (`null` = voix par défaut de la langue). */
+  protected setVoice(uri: string | null): void {
+    const language = this.i18n.language();
+    this.workspace.updateSettings(settings => {
+      settings.speech.voices[language] = uri;
+    });
+  }
+
+  /** Nombre écrit à la façon de la langue de l'interface (« 1,5 » en français). */
+  protected decimal(value: number): string {
+    return new Intl.NumberFormat(this.i18n.language(), {maximumFractionDigits: 1}).format(value);
   }
 
   protected numberOf(event: Event): number {

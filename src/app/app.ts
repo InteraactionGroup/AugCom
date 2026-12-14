@@ -3,6 +3,7 @@ import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
 import {filter, map} from 'rxjs';
 import {I18nService, Language, LANGUAGES, TranslationKey} from './core/i18n/i18n.service';
+import {LanguagePreferenceService} from './core/i18n/language-preference.service';
 import {TranslatePipe} from './core/i18n/translate.pipe';
 
 /**
@@ -25,6 +26,7 @@ export class App {
   protected readonly i18n = inject(I18nService);
   protected readonly languages = LANGUAGES;
   private readonly router = inject(Router);
+  private readonly languagePreference = inject(LanguagePreferenceService);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
 
@@ -57,6 +59,6 @@ export class App {
   }
 
   protected selectLanguage(language: Language): void {
-    this.i18n.setLanguage(language);
+    this.languagePreference.choose(language);
   }
 }

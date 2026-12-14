@@ -1,3 +1,4 @@
+import {TranslatableError} from '../i18n/translatable-error';
 import {Board, ImageRef} from '../model/board.model';
 import {BoardFormatError, parseBoard} from '../model/board-validation';
 import {createId, nowIso} from '../model/ids';
@@ -57,10 +58,13 @@ export interface BoardFile extends FileHeader {
 
 export type AugcomFile = BackupFile | BoardFile;
 
-/** Fichier refusé ; `reason` est une clé de traduction, `detail` le complément technique éventuel. */
+/**
+ * Fichier refusé ; `reason` est une clé de traduction, `detail` le complément éventuel :
+ * emplacement de la valeur fautive, ou erreur traduisible (grille invalide, image…).
+ */
 export class AugcomFileError extends Error {
-  constructor(readonly reason: AugcomFileErrorReason, readonly detail = '') {
-    super(detail ? `${reason} : ${detail}` : reason);
+  constructor(readonly reason: AugcomFileErrorReason, readonly detail: string | TranslatableError = '') {
+    super(detail ? `${reason} : ${detail instanceof Error ? detail.message : detail}` : reason);
     this.name = 'AugcomFileError';
   }
 }
@@ -142,7 +146,7 @@ export function parseAugcomFile(text: string): AugcomFile {
     }
   } catch (error) {
     if (error instanceof AugcomFileError) throw error;
-    if (error instanceof BoardFormatError) throw new AugcomFileError('file.error.invalid', error.message);
+    if (error instanceof BoardFormatError) throw new AugcomFileError('file.error.invalid', error);
     throw error;
   }
   throw new AugcomFileError('file.error.invalid', 'kind');
@@ -192,7 +196,7 @@ function parseExportedMedia(value: unknown, path: string): ExportedMedia {
     throw new AugcomFileError('file.error.invalid', path);
   }
   if (source['data'].length / 4 * 3 > MAX_MEDIA_BYTES) {
-    throw new AugcomFileError('file.error.invalid', `${path} : image trop lourde`);
+    throw new AugcomFileError('file.error.invalid', new TranslatableError('validation.mediaTooLarge', {}, path));
   }
   return {id: source['id'] as string, name: source['name'], type: source['type'], data: source['data']};
 }
@@ -203,7 +207,7 @@ function checkMediaReferences(boards: Board[], media: ExportedMedia[], path: str
   for (const board of boards) {
     for (const id of mediaIdsOf(board)) {
       if (!available.has(id)) {
-        throw new AugcomFileError('file.error.invalid', `${path} : image ${id} absente du fichier`);
+        throw new AugcomFileError('file.error.invalid', new TranslatableError('validation.mediaMissing', {id}, path));
       }
     }
   }
@@ -269,7 +273,7 @@ function remapBoardMedia(board: Board, ids: Map<string, string>): Board {
       for (const form of tile.forms) {
         if (form.image?.kind === 'media') {
           const id = ids.get(form.image.mediaId);
-          if (!id) throw new AugcomFileError('file.error.invalid', `image ${form.image.mediaId} absente du fichier`);
+          if (!id) throw new AugcomFileError('file.error.invalid', new TranslatableError('validation.mediaMissing', {id: form.image.mediaId}));
           form.image = {kind: 'media', mediaId: id} satisfies ImageRef;
         }
       }

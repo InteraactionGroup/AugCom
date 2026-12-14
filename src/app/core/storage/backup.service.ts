@@ -1,3 +1,4 @@
+import {TranslatableError} from '../i18n/translatable-error';
 import {inject, Injectable} from '@angular/core';
 import {APP_VERSION} from '../app-version';
 import {AugcomRepository} from './augcom-repository';
@@ -51,7 +52,7 @@ export class BackupService {
     await this.workspace.flush();
     const board = await this.repository.getBoard(boardId);
     if (!board) {
-      throw new Error(`Grille inconnue : ${boardId}.`);
+      throw new TranslatableError('error.unknownBoard', {id: boardId});
     }
     const media = await this.repository.listMedia(board.profileId);
     return createBoardFile(APP_VERSION, board, await Promise.all(media.map(exportMedia)));
@@ -73,7 +74,7 @@ export class BackupService {
     } else {
       const profile = this.workspace.profile();
       if (!profile) {
-        throw new Error('Aucun profil ouvert.');
+        throw new TranslatableError('error.noProfile');
       }
       const {board, media} = prepareBoardImport(file, profile.id);
       await this.repository.addBoardWithMedia(board, media);

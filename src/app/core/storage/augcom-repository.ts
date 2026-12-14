@@ -1,3 +1,4 @@
+import {TranslatableError} from '../i18n/translatable-error';
 import {inject, Injectable} from '@angular/core';
 import {Board} from '../model/board.model';
 import {parseBoard} from '../model/board-validation';
@@ -54,7 +55,7 @@ export class AugcomRepository {
     const checked = boards.map(board => this.checkBoard(board, profile.id));
     for (const record of media) {
       if (record.profileId !== profile.id) {
-        throw new Error(`Le média ${record.id} n'appartient pas au profil ${profile.id}.`);
+        throw new TranslatableError('error.mediaNotOwned', {media: record.id, profile: profile.id});
       }
     }
     return this.db.transaction([STORES.profiles, STORES.settings, STORES.boards, STORES.media], 'readwrite', async tx => {
@@ -132,7 +133,7 @@ export class AugcomRepository {
     return this.db.transaction([STORES.profiles, STORES.boards], 'readwrite', async tx => {
       const owner = await requestResult(tx.objectStore(STORES.profiles).getKey(checked.profileId));
       if (owner === undefined) {
-        throw new Error(`Profil inconnu : ${checked.profileId}.`);
+        throw new TranslatableError('error.unknownProfile', {id: checked.profileId});
       }
       await requestResult(tx.objectStore(STORES.boards).put(checked));
     });
@@ -142,12 +143,12 @@ export class AugcomRepository {
   async addBoardWithMedia(board: Board, media: MediaRecord[]): Promise<void> {
     const checked = this.checkBoard(board, board.profileId);
     if (media.some(record => record.profileId !== checked.profileId)) {
-      throw new Error(`Un média n'appartient pas au profil ${checked.profileId}.`);
+      throw new TranslatableError('error.mediaNotOwned', {media: '?', profile: checked.profileId});
     }
     return this.db.transaction([STORES.profiles, STORES.boards, STORES.media], 'readwrite', async tx => {
       const owner = await requestResult(tx.objectStore(STORES.profiles).getKey(checked.profileId));
       if (owner === undefined) {
-        throw new Error(`Profil inconnu : ${checked.profileId}.`);
+        throw new TranslatableError('error.unknownProfile', {id: checked.profileId});
       }
       media.forEach(record => tx.objectStore(STORES.media).put(record));
       tx.objectStore(STORES.boards).put(checked);
@@ -188,7 +189,7 @@ export class AugcomRepository {
   private checkBoard(board: Board, profileId: string): Board {
     const checked = parseBoard(board);
     if (checked.profileId !== profileId) {
-      throw new Error(`La grille ${checked.id} n'appartient pas au profil ${profileId}.`);
+      throw new TranslatableError('error.boardNotOwned', {board: checked.id, profile: profileId});
     }
     return checked;
   }

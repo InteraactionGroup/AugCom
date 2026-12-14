@@ -29,8 +29,11 @@ export interface ProfileSettings {
     doubleClickMs: number;
   };
   speech: {
-    /** Identifiant (`voiceURI`) de la voix choisie, ou `null` pour la voix par défaut de la langue. */
-    voiceUri: string | null;
+    /**
+     * Voix choisie pour chaque langue (`voiceURI`), ou `null` pour la voix par défaut de la
+     * langue. La synthèse parle la langue de l'interface, avec la voix choisie pour elle.
+     */
+    voices: Record<Language, string | null>;
     /** 0 à 1. */
     volume: number;
     /** 0,1 à 10 (1 = normal). */
@@ -98,7 +101,7 @@ export function defaultSettings(language: Language = 'fr'): ProfileSettings {
     language,
     activeBoardId: null,
     selection: {longPressMs: 1000, doubleClickMs: 300},
-    speech: {voiceUri: null, volume: 1, rate: 1, pitch: 1},
+    speech: {voices: {fr: null, en: null}, volume: 1, rate: 1, pitch: 1},
     display: {
       theme: 'system',
       tileContent: 'imageAndText',
@@ -129,7 +132,7 @@ export function normalizeSettings(value: unknown): ProfileSettings {
       doubleClickMs: clamp(selection['doubleClickMs'], limits.doubleClickMs, defaults.selection.doubleClickMs),
     },
     speech: {
-      voiceUri: typeof speech['voiceUri'] === 'string' && speech['voiceUri'] ? speech['voiceUri'] : null,
+      voices: normalizeVoices(speech['voices']),
       volume: clamp(speech['volume'], limits.volume, defaults.speech.volume),
       rate: clamp(speech['rate'], limits.rate, defaults.speech.rate),
       pitch: clamp(speech['pitch'], limits.pitch, defaults.speech.pitch),
@@ -145,6 +148,16 @@ export function normalizeSettings(value: unknown): ProfileSettings {
     },
     palettes: normalizePalettes(source['palettes'], defaults.palettes),
   };
+}
+
+function normalizeVoices(value: unknown): Record<Language, string | null> {
+  const source = asRecord(value);
+  const voices = {} as Record<Language, string | null>;
+  for (const language of LANGUAGES) {
+    const uri = source[language];
+    voices[language] = typeof uri === 'string' && uri ? uri : null;
+  }
+  return voices;
 }
 
 function normalizePalettes(value: unknown, fallback: Palette[]): Palette[] {

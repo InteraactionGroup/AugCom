@@ -44,8 +44,10 @@ export class SpeechService {
   }
 
   /**
-   * Prononce `text` avec les réglages de voix du profil. `muted` force le silence (action
-   * « couper le son » de la session). Renvoie `false` si rien n'a été prononcé.
+   * Prononce `text` dans `language` (la langue de l'interface), avec la voix choisie pour
+   * cette langue si elle existe encore, sinon la voix par défaut du navigateur pour la langue.
+   * `muted` force le silence (action « couper le son » de la session). Renvoie `false` si
+   * rien n'a été prononcé.
    */
   speak(text: string, speech: ProfileSettings['speech'], language: Language, muted = false): boolean {
     const content = text.trim();
@@ -54,7 +56,8 @@ export class SpeechService {
     }
     this.synth.cancel();
     const utterance = new SpeechSynthesisUtterance(content);
-    const voice = speech.voiceUri ? this.synth.getVoices().find(item => item.voiceURI === speech.voiceUri) : undefined;
+    const uri = speech.voices[language];
+    const voice = uri ? this.synth.getVoices().find(item => item.voiceURI === uri) : undefined;
     if (voice) {
       utterance.voice = voice;
       utterance.lang = voice.lang;
@@ -68,6 +71,12 @@ export class SpeechService {
     utterance.onend = utterance.onerror = () => this.speaking.set(false);
     this.synth.speak(utterance);
     return true;
+  }
+
+  /** Voix installées pour une langue de l'application (`fr` → `fr-FR`, `fr-CA`…). */
+  voicesFor(language: Language): VoiceOption[] {
+    return this.voices().filter(voice => voice.lang.toLowerCase().replace('_', '-').split('-')[0] === language)
+      .sort((a, b) => a.name.localeCompare(b.name));
   }
 
   stop(): void {

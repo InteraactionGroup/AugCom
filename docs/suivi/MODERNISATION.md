@@ -106,7 +106,7 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 
 **Décision (14/12/2026)** : la page d'accueil provisoire (`pages/home/`) est supprimée avec ses textes (`home.*`, `title.home`) : l'écran principal est la communication.
 
-## 3 quater. Phase 4 — Accessibilité (en place le 14/12/2026, à valider)
+## 3 quater. Phase 4 — Accessibilité (commitée le 14/12/2026, 0aeb2b7e)
 
 **Objectif.** Utilisation complète au clavier, focus maîtrisé, grandes cibles, contrôles automatiques, état tenu critère par critère. Détail : [`docs/ACCESSIBILITE.md`](../ACCESSIBILITE.md).
 
@@ -119,6 +119,20 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 
 **Reste à faire** : tests manuels avec NVDA, VoiceOver (iPad) et TalkBack ; zoom 200/400 % et espacement du texte ; axe-core à proposer (nouvelle dépendance de développement).
 
+## 3 quinquies. Phase 5 — Traduction (en place le 14/12/2026, à valider)
+
+**Objectif.** Langue enregistrée, synthèse vocale dans la langue de l'interface, aucun texte affiché en dur.
+
+**Fait :**
+- **Langue du profil** (`settings.language`, `LanguagePreferenceService`) : le choix dans l'en-tête traduit l'interface tout de suite et s'enregistre dans le profil ; un profil chargé impose sa langue. Pour le premier affichage, la dernière langue est gardée dans `localStorage` (`augcom.language`) et posée sur `<html lang>` par le script d'`index.html`.
+- **Premier lancement** : langue du navigateur (`navigator.languages`, première langue prise en charge, sinon le français) ; le premier profil et sa grille de départ sont créés dans cette langue. Vérifié : navigateur `en-US` → interface et grille en anglais ; `de-DE` → français.
+- **Synthèse vocale** : elle parle la langue de l'interface. Une voix par langue (`speech.voices: {fr, en}` au lieu de `voiceUri`), la liste des réglages ne propose que les voix de la langue affichée, avec un message si aucune n'est installée ; voix disparue → voix par défaut de la langue.
+- **Textes en dur** : relevé des gabarits (aucun texte ni `aria-label`/`title`/`alt` en dur). Les erreurs (validation des grilles, fichiers, base) portent une clé de traduction (`TranslatableError`) : `message` en français pour les journaux et les tests, texte affiché dans la langue courante (`I18nService.describeError`), y compris le détail d'un fichier refusé ; nombres décimaux des réglages au format de la langue (« 1,5 » / « 1.5 »).
+- **Contenu non traduit** (décision du projet) : noms de profil et de grille, mots des cases ; changer de langue ne traduit pas la grille.
+- Tests : 95/95 (9 fichiers) ; E2E 15/15 dans Chrome 159, Edge 159, Firefox 158 (navigateurs de test réglés en français ; langue conservée au rechargement).
+
+**Reste à faire** : grilles de départ dans d'autres langues si de nouvelles langues sont ajoutées ; traduction des textes des futures fonctions au fil des reports.
+
 ## 4. Phases suivantes (à valider une par une)
 
 | Phase | Contenu | État |
@@ -126,8 +140,8 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 | 1. Outillage | socle Angular 21, Vitest, E2E, CI, archive de déploiement, v1 dans `legacy/` | terminée (voir §3) |
 | 2. Données | nouveau modèle typé, couche IndexedDB unique, sauvegarde automatique, nouveau `.augcom` versionné | commitée (voir §3 bis) |
 | 3. Interface | système de design par jetons, thèmes, priorité tablette, un seul système de style ; écran de communication | commitée (voir §3 ter) |
-| 4. Accessibilité | clavier complet, focus, grandes cibles, contrôles automatiques, `docs/ACCESSIBILITE.md` | en place, à valider (voir §3 quater) |
-| 5. Traduction | dictionnaires `fr`/`en` typés, test de parité, langue de la synthèse vocale | à faire |
+| 4. Accessibilité | clavier complet, focus, grandes cibles, contrôles automatiques, `docs/ACCESSIBILITE.md` | commitée (voir §3 quater) |
+| 5. Traduction | langue enregistrée dans le profil, langue du navigateur au premier lancement, voix par langue, erreurs traduites | en place, à valider (voir §3 quinquies) |
 | 6. Performance et PWA | index chargés à la demande, Web Worker, manifest, hors ligne, pictogrammes hors du dépôt, licences | à faire |
 | 7. Documentation utilisateur | guide et lexique dans l'application, site de présentation | à faire |
 

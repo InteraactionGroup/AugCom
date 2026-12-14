@@ -144,6 +144,8 @@ async function connect(url) {
 
 async function launchChromium(exe, profile) {
   const proc = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
+    // Navigateur en français : au premier lancement, AugCom prend la langue du navigateur.
+    '--lang=fr-FR', '--accept-lang=fr-FR,fr',
     '--no-first-run', '--no-default-browser-check', 'about:blank'], {stdio: 'ignore'});
   const portFile = path.join(profile, 'DevToolsActivePort');
   for (let i = 0; i < 150 && !fs.existsSync(portFile); i++) await sleep(100);
@@ -221,6 +223,8 @@ async function launchFirefox(exe, profile) {
     'user_pref("browser.download.useDownloadDir", true);',
     'user_pref("browser.download.always_ask_before_handling_new_types", false);',
     'user_pref("browser.download.alwaysOpenPanel", false);',
+    // Navigateur en français : au premier lancement, AugCom prend la langue du navigateur.
+    'user_pref("intl.accept_languages", "fr-FR, fr");',
   ].join('\n'));
   const proc = spawn(exe, ['-headless', '-no-remote', '-profile', profile, '--remote-debugging-port', String(port)], {stdio: 'ignore'});
   const c = rpc(await connect(`ws://127.0.0.1:${port}/session`));
@@ -312,11 +316,18 @@ async function scenarios(browser, base, missing, check) {
   const language = JSON.parse(await run(a, `const buttons=[...document.querySelectorAll('header [role=group] button')];
     buttons[1].click();await sleep(200);
     const en={lang:document.documentElement.lang,title:document.title,pressed:buttons[1].getAttribute('aria-pressed')};
-    buttons[0].click();await sleep(200);
-    return JSON.stringify({en,back:document.documentElement.lang});`));
-  check('changement de langue : anglais (lang, titre, bouton enfoncé) puis retour au français',
-    language.en.lang === 'en' && language.en.title === 'Communicate — AugCom' && language.en.pressed === 'true' && language.back === 'fr',
-    JSON.stringify(language));
+    await sleep(800);return JSON.stringify({en});`));
+  // La langue choisie est enregistrée dans le profil : retrouvée après rechargement, dès le premier affichage.
+  await a.reload();
+  const reloaded = JSON.parse(await run(a, `const first=document.documentElement.lang;
+    await until(()=>document.querySelector('main h1'));await sleep(300);
+    const after={first,lang:document.documentElement.lang,title:document.title};
+    document.querySelectorAll('header [role=group] button')[0].click();await sleep(800);
+    return JSON.stringify({...after,back:document.documentElement.lang});`));
+  check('changement de langue : anglais (lang, titre, bouton enfoncé), conservé au rechargement, puis retour au français',
+    language.en.lang === 'en' && language.en.title === 'Communicate — AugCom' && language.en.pressed === 'true'
+    && reloaded.first === 'en' && reloaded.lang === 'en' && reloaded.title === 'Communicate — AugCom' && reloaded.back === 'fr',
+    JSON.stringify({language, reloaded}));
 
   // Clavier : le premier Tab atteint le lien d'évitement, visible ; il mène au contenu principal.
   await a.reload();

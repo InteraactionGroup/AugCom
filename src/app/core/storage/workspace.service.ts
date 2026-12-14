@@ -1,3 +1,4 @@
+import {TranslatableError} from '../i18n/translatable-error';
 import {computed, DestroyRef, DOCUMENT, inject, Injectable, signal} from '@angular/core';
 import {Language} from '../i18n/i18n.service';
 import {Board} from '../model/board.model';
@@ -102,7 +103,7 @@ export class WorkspaceService {
   async selectBoard(boardId: string): Promise<void> {
     const board = this.boardsSignal().find(item => item.id === boardId);
     if (!board) {
-      throw new Error(`Grille inconnue : ${boardId}.`);
+      throw new TranslatableError('error.unknownBoard', {id: boardId});
     }
     await this.boardSaver.flush();
     this.boardSignal.set(board);
@@ -118,7 +119,7 @@ export class WorkspaceService {
   updateBoard(change: (draft: Board) => void): Board {
     const current = this.boardSignal();
     if (!current) {
-      throw new Error('Aucune grille ouverte.');
+      throw new TranslatableError('error.noBoard');
     }
     const draft = structuredClone(current);
     change(draft);
@@ -134,7 +135,7 @@ export class WorkspaceService {
   updateSettings(change: (draft: ProfileSettings) => void): ProfileSettings {
     const profile = this.profileSignal();
     if (!profile) {
-      throw new Error('Aucun profil ouvert.');
+      throw new TranslatableError('error.noProfile');
     }
     const draft = structuredClone(this.settingsSignal());
     change(draft);

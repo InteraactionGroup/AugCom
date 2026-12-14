@@ -7,7 +7,7 @@
       <p class="ac-message" [class.ac-message--success]="current.kind === 'success'" [class.ac-message--error]="current.kind === 'error'">
         {{ current.key | t: current.params }}
         @if (current.detail) {
-          <span class="ac-message__detail">{{ 'data.detail' | t: {detail: current.detail} }}</span>
+          <span class="ac-message__detail">{{ 'data.detail' | t: {detail: errorText(current.detail)} }}</span>
         }
       </p>
     }

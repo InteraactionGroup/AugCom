@@ -10,7 +10,8 @@ interface Message {
   kind: 'success' | 'error';
   key: TranslationKey;
   params?: TranslationParams;
-  detail?: string;
+  /** Complément : emplacement fautif ou erreur, traduit à l'affichage (suit la langue). */
+  detail?: unknown;
 }
 
 type StorageProtection = 'persisted' | 'notPersisted' | 'unknown';
@@ -105,7 +106,7 @@ export class DataComponent implements OnInit {
       if (error instanceof AugcomFileError) {
         this.message.set({kind: 'error', key: error.reason, detail: error.detail || undefined});
       } else {
-        this.message.set({kind: 'error', key: 'file.error.invalid', detail: String(error)});
+        this.message.set({kind: 'error', key: 'file.error.invalid', detail: error});
       }
     }
   }
@@ -134,7 +135,7 @@ export class DataComponent implements OnInit {
   }
 
   protected errorText(error: unknown): string {
-    return error instanceof Error ? error.message : String(error);
+    return this.i18n.describeError(error);
   }
 
   private async run(action: () => Promise<void>, errorKey: TranslationKey): Promise<void> {
@@ -143,7 +144,7 @@ export class DataComponent implements OnInit {
     try {
       await action();
     } catch (error) {
-      this.message.set({kind: 'error', key: errorKey, detail: this.errorText(error)});
+      this.message.set({kind: 'error', key: errorKey, detail: error});
     } finally {
       this.busy.set(false);
     }

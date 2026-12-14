@@ -10,6 +10,7 @@ import {provideRouter, TitleStrategy, withHashLocation, withInMemoryScrolling} f
 import {routes} from './app.routes';
 import {AppTitleStrategy} from './core/a11y/app-title.strategy';
 import {I18nService} from './core/i18n/i18n.service';
+import {LanguagePreferenceService} from './core/i18n/language-preference.service';
 import {WorkspaceService} from './core/storage/workspace.service';
 import {ThemeService} from './core/theme/theme.service';
 
@@ -22,7 +23,11 @@ export const appConfig: ApplicationConfig = {
     {provide: TitleStrategy, useClass: AppTitleStrategy},
     // Chargement des données lancé dès le démarrage, sans le bloquer (l'état est suivi par signal).
     provideAppInitializer(() => {
-      void inject(WorkspaceService).start(inject(I18nService).language());
+      // Langue connue avant le profil (dernière affichée, sinon celle du navigateur) ; c'est aussi
+      // la langue du profil créé au premier lancement. Le profil chargé l'emporte ensuite.
+      const i18n = inject(I18nService);
+      i18n.setLanguage(inject(LanguagePreferenceService).initialLanguage());
+      void inject(WorkspaceService).start(i18n.language());
       inject(ThemeService);
     }),
   ],

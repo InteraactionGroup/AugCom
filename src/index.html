@@ -9,8 +9,13 @@
   <meta name="color-scheme" content="light dark">
   <link rel="icon" type="image/png" href="favicon.png">
   <script>
-    // Thème du dernier affichage, posé avant le rendu pour éviter un éclair (voir ThemeService).
+    // Thème et langue du dernier affichage, posés avant le rendu pour éviter un éclair
+    // (voir ThemeService et LanguagePreferenceService).
     try {
+      var language = localStorage.getItem('augcom.language');
+      if (language === 'fr' || language === 'en') {
+        document.documentElement.setAttribute('lang', language);
+      }
       var theme = localStorage.getItem('augcom.theme');
       if (theme === 'light' || theme === 'dark' || theme === 'contrast') {
         document.documentElement.setAttribute('data-theme', theme);

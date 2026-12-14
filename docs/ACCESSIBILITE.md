@@ -49,7 +49,7 @@ Le contrôle a été validé le 14/12/2026 en lui faisant examiner une page avec
 | 2.5.3 Étiquette dans le nom | Auto | le nom accessible des cases et des boutons contient le texte visible |
 | 2.5.7 Mouvements de glissement | Code | aucun glissement (l'édition par glisser-déposer, à venir, devra avoir une alternative) |
 | 2.5.8 Taille de la cible (minimum) | Auto | 44 px partout (24 px exigés) |
-| 3.1.1 Langue de la page | Auto | `lang` suit la langue de l'interface |
+| 3.1.1 Langue de la page | Auto | `lang` suit la langue de l'interface, posé dès le premier affichage (langue enregistrée) ; la synthèse vocale parle la même langue |
 | 3.1.2 Langue d'un passage | Code | noms des langues balisés (`lang` sur chaque bouton de langue) |
 | 3.2.1 / 3.2.2 Au focus, à la saisie | Code | aucun changement de contexte au focus ; un réglage s'applique sans changer de page |
 | 3.2.3 / 3.2.4 Navigation et identification cohérentes | Code | même en-tête sur toutes les pages |

@@ -53,29 +53,33 @@
       @if (!speech.supported) {
         <p class="ac-message ac-message--error" role="note">{{ 'comm.speechUnsupported' | t }}</p>
       } @else {
+        <p class="ac-field__hint">{{ 'settings.speechLanguage' | t }}</p>
         <div class="ac-field">
           <label for="voice">{{ 'settings.voice' | t }}</label>
-          <select id="voice" (change)="setSpeech('voiceUri', valueOf($event) || null)">
-            <option value="" [selected]="settings().speech.voiceUri === null">{{ 'settings.voice.default' | t }}</option>
+          <select id="voice" data-testid="voice" (change)="setVoice(valueOf($event) || null)">
+            <option value="" [selected]="selectedVoice() === null">{{ 'settings.voice.default' | t }}</option>
             @for (voice of voices(); track voice.uri) {
-              <option [value]="voice.uri" [selected]="settings().speech.voiceUri === voice.uri">
+              <option [value]="voice.uri" [selected]="selectedVoice() === voice.uri" translate="no">
                 {{ voice.name }} ({{ voice.lang }})
               </option>
             }
           </select>
         </div>
+        @if (speech.voices().length > 0 && voices().length === 0) {
+          <p class="ac-message ac-message--error" role="note">{{ 'settings.voice.none' | t }}</p>
+        }
         <div class="ac-field">
           <label for="volume">{{ 'settings.volume' | t: {value: percent(settings().speech.volume)} }}</label>
           <input id="volume" type="range" min="0" max="100" step="5" [value]="percent(settings().speech.volume)"
                  (input)="setSpeech('volume', numberOf($event) / 100)">
         </div>
         <div class="ac-field">
-          <label for="rate">{{ 'settings.rate' | t: {value: settings().speech.rate} }}</label>
+          <label for="rate">{{ 'settings.rate' | t: {value: decimal(settings().speech.rate)} }}</label>
           <input id="rate" type="range" min="0.5" max="2" step="0.1" [value]="settings().speech.rate"
                  (input)="setSpeech('rate', numberOf($event))">
         </div>
         <div class="ac-field">
-          <label for="pitch">{{ 'settings.pitch' | t: {value: settings().speech.pitch} }}</label>
+          <label for="pitch">{{ 'settings.pitch' | t: {value: decimal(settings().speech.pitch)} }}</label>
           <input id="pitch" type="range" min="0" max="2" step="0.1" [value]="settings().speech.pitch"
                  (input)="setSpeech('pitch', numberOf($event))">
         </div>

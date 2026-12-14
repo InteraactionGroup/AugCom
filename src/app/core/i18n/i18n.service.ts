@@ -1,15 +1,15 @@
 import {DOCUMENT, effect, inject, Injectable, signal} from '@angular/core';
 import {FR, TranslationKey} from './locales/fr';
 import {EN} from './locales/en';
+import {interpolate, TranslationParams} from './interpolate';
+import {TranslatableError} from './translatable-error';
 
 export type {TranslationKey} from './locales/fr';
+export type {TranslationParams} from './interpolate';
 
 /** Langues de l'interface. */
 export const LANGUAGES = ['fr', 'en'] as const;
 export type Language = typeof LANGUAGES[number];
-
-/** Valeurs insérées dans un texte traduit à la place de `{nom}` (`null`/`undefined` → texte vide). */
-export type TranslationParams = Record<string, string | number | null | undefined>;
 
 const DICTIONARIES: Record<Language, Record<TranslationKey, string>> = {fr: FR, en: EN};
 
@@ -48,9 +48,19 @@ export class I18nService {
     const text = DICTIONARIES[this.current()][key] ?? FR[key] ?? key;
     return params ? interpolate(text, params) : text;
   }
-}
 
-function interpolate(text: string, params: TranslationParams): string {
-  return text.replace(/\{(\w+)\}/g, (match, name: string) =>
-    Object.prototype.hasOwnProperty.call(params, name) ? String(params[name] ?? '') : match);
+  /**
+   * Texte d'une erreur à afficher : traduit pour une {@link TranslatableError} (ou une erreur
+   * dont la cause en est une), sinon le message d'origine (erreurs du navigateur, déjà dans
+   * la langue du système).
+   */
+  describeError(error: unknown): string {
+    if (error instanceof TranslatableError) {
+      return (error.path ? `${error.path} : ` : '') + this.t(error.key, error.params);
+    }
+    if (error instanceof Error && error.cause !== undefined) {
+      return this.describeError(error.cause);
+    }
+    return error instanceof Error ? error.message : String(error);
+  }
 }

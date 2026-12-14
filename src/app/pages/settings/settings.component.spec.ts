@@ -4,6 +4,8 @@ import {APP_DB_NAME, AppDatabase} from '../../core/storage/app-database';
 import {AugcomRepository} from '../../core/storage/augcom-repository';
 import {WorkspaceService} from '../../core/storage/workspace.service';
 import {THEME_CACHE_KEY, ThemeService} from '../../core/theme/theme.service';
+import {I18nService} from '../../core/i18n/i18n.service';
+import {SpeechService} from '../../core/speech/speech.service';
 import {SettingsComponent} from './settings.component';
 
 describe('Réglages et thème', () => {
@@ -60,5 +62,51 @@ describe('Réglages et thème', () => {
     expect(workspace.settings().speech.volume).toBe(0.4);
     expect(workspace.settings().selection.longPressMs).toBe(1500);
     expect(el.querySelector('label[for=volume]')?.textContent).toContain('Volume : 40 %');
+  });
+
+  it('la voix se choisit pour la langue de l\'interface : chaque langue garde la sienne', async () => {
+    const speech = TestBed.inject(SpeechService);
+    const fixture = TestBed.createComponent(SettingsComponent);
+    const workspace = TestBed.inject(WorkspaceService);
+    const i18n = TestBed.inject(I18nService);
+    await workspace.start();
+    speech.voices.set([{uri: 'fr-1', name: 'Zoé', lang: 'fr-FR'}, {uri: 'en-1', name: 'Daniel', lang: 'en-GB'}]);
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    const options = () => [...el.querySelectorAll<HTMLOptionElement>('[data-testid=voice] option')].map(option => option.value);
+
+    expect(el.querySelector('label[for=voice]')?.textContent?.trim()).toBe('Voix française');
+    expect(options()).toStrictEqual(['', 'fr-1']);
+    const select = el.querySelector<HTMLSelectElement>('[data-testid=voice]')!;
+    select.value = 'fr-1';
+    select.dispatchEvent(new Event('change'));
+
+    i18n.setLanguage('en');
+    await fixture.whenStable();
+    expect(el.querySelector('label[for=voice]')?.textContent?.trim()).toBe('English voice');
+    expect(options()).toStrictEqual(['', 'en-1']);
+    expect(select.value).toBe('');
+    expect(workspace.settings().speech.voices).toStrictEqual({fr: 'fr-1', en: null});
+
+    speech.voices.set([{uri: 'fr-1', name: 'Zoé', lang: 'fr-FR'}]);
+    await fixture.whenStable();
+    expect(el.querySelector('[role=note]')?.textContent).toContain('No English voice');
+    i18n.setLanguage('fr');
+  });
+
+  it('les nombres décimaux s\'écrivent à la façon de la langue', async () => {
+    const fixture = TestBed.createComponent(SettingsComponent);
+    const workspace = TestBed.inject(WorkspaceService);
+    await workspace.start();
+    workspace.updateSettings(settings => {
+      settings.speech.rate = 1.5;
+    });
+    await fixture.whenStable();
+    const label = () => fixture.nativeElement.querySelector('label[for=rate]')?.textContent ?? '';
+    expect(label()).toContain('1,5');
+    TestBed.inject(I18nService).setLanguage('en');
+    await fixture.whenStable();
+    expect(label()).toContain('1.5');
+    TestBed.inject(I18nService).setLanguage('fr');
   });
 });
