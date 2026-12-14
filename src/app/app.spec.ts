@@ -38,7 +38,7 @@ describe('App', () => {
   it('affiche la structure : lien d\'évitement, en-tête, navigation, contenu principal, pied de page', async () => {
     const el = await render('/donnees');
     expect(Array.from(el.querySelectorAll('header nav a')).map(a => a.getAttribute('href')))
-      .toStrictEqual(['/', '/reglages', '/donnees']);
+      .toStrictEqual(['/', '/reglages', '/donnees', '/aide']);
     expect(el.querySelector('header nav a[aria-current=page]')?.getAttribute('href')).toBe('/donnees');
     const skip = el.querySelector<HTMLAnchorElement>('a.skip-link');
     expect(skip?.getAttribute('href')).toBe('#main-content');
@@ -86,6 +86,23 @@ describe('App', () => {
     await new Promise(resolve => requestAnimationFrame(resolve));
     expect(document.activeElement?.tagName).toBe('H1');
     expect(document.activeElement?.textContent?.trim()).toBe('Réglages');
+    el.remove();
+  });
+
+  it('un lien vers une section de la même page ne ramène pas le focus au titre h1', async () => {
+    const el = await render('/donnees');
+    document.body.appendChild(el);
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/reglages');
+    await TestBed.inject(ApplicationRef).whenStable();
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    const button = document.createElement('button');
+    el.appendChild(button);
+    button.focus();
+    await router.navigate(['/reglages'], {fragment: 'section'});
+    await TestBed.inject(ApplicationRef).whenStable();
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    expect(document.activeElement).toBe(button);
     el.remove();
   });
 

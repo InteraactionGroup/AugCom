@@ -15,6 +15,7 @@ export const routes: Routes = [
   {path: '', component: CommunicationPage, title: 'title.communication', data: {fullBleed: true}},
   {path: 'reglages', loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent), title: 'title.settings'},
   {path: 'donnees', loadComponent: () => import('./pages/data/data.component').then(m => m.DataComponent), title: 'title.data'},
+  {path: 'aide', loadComponent: () => import('./pages/help/help.component').then(m => m.HelpComponent), title: 'title.help'},
   {path: 'a-propos', loadComponent: () => import('./pages/about/about.component').then(m => m.AboutComponent), title: 'title.about'},
   // Toute adresse inconnue mène à la page « introuvable » plutôt qu'à une page blanche.
   {path: '**', component: NotFoundComponent, title: 'title.notFound'},

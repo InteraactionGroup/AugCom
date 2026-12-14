@@ -6,7 +6,7 @@ Légende : **Auto** = vérifié par un test automatique (unitaire ou E2E, dans C
 
 ## Contrôles automatiques (`e2e/e2e-smoke.mjs`)
 
-Sur chaque page (`#/`, `#/reglages`, `#/donnees`, `#/a-propos`, page introuvable) :
+Sur chaque page (`#/`, `#/reglages`, `#/donnees`, `#/aide`, `#/a-propos`, page introuvable) :
 - un seul `h1` visible, niveaux de titres sans saut, zones `header`, `nav`, `main`, attribut `lang` ;
 - nom accessible pour chaque bouton, lien, champ et liste (texte, `aria-label`, `aria-labelledby`, `label`) ;
 - `alt` sur chaque image, identifiants uniques ;
@@ -41,6 +41,7 @@ Le contrôle a été validé le 14/12/2026 en lui faisant examiner une page avec
 | 2.4.2 Titre de page | Auto | « <page> — AugCom », traduit |
 | 2.4.3 Parcours du focus | Auto | grille = un seul arrêt de tabulation (tabindex mobile) ; au changement de page de l'application, focus sur le `h1` ; à l'ouverture d'un dossier, focus sur sa première case ; les boutons qui deviennent inactifs (`aria-disabled`) gardent le focus |
 | 2.4.4 Fonction du lien | Code | libellés explicites |
+| 2.4.5 Accès multiples | Code | menu, sommaire de l'aide (liens vers chaque section, focus sur le titre de la section atteinte), liens entre les pages |
 | 2.4.6 En-têtes et étiquettes | Auto | |
 | 2.4.7 Visibilité du focus | Auto | anneau de 3 px doublé d'un halo, à l'intérieur des cases pour ne pas être coupé |
 | 2.4.11 Focus non masqué | Manuel | pas d'en-tête fixe ; à vérifier dans la fenêtre modale sur petit écran |

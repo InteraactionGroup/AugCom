@@ -40,13 +40,18 @@ export class App {
   ), {initialValue: false});
 
   constructor() {
-    let first = true;
+    // Chemin précédent, sans l'ancre : un lien vers une section de la même page (sommaire de
+    // l'aide) n'est pas un changement de page, la page gère elle-même le focus.
+    let previousPath: string | null = null;
     this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd),
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
       takeUntilDestroyed(),
-    ).subscribe(() => {
-      if (first) {
-        first = false;
+    ).subscribe(event => {
+      const path = event.urlAfterRedirects.split('#')[0];
+      const first = previousPath === null;
+      const samePage = path === previousPath;
+      previousPath = path;
+      if (first || samePage) {
         return;
       }
       afterNextRender(() => this.document.querySelector<HTMLElement>('main h1')?.focus(), {injector: this.injector});

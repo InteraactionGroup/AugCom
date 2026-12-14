@@ -297,7 +297,7 @@ const until=async(f,t=8000)=>{const s=Date.now();let last;while(Date.now()-s<t){
 const run = (page, body) => page.eval(`(async()=>{${PAGE_HELPERS}\n${body}})()`);
 
 /** Routes vérifiées (l'adresse inconnue doit mener à la page « introuvable »). */
-const ROUTES = ['', 'reglages', 'donnees', 'a-propos', 'adresse-inconnue'];
+const ROUTES = ['', 'reglages', 'donnees', 'aide', 'a-propos', 'adresse-inconnue'];
 
 // ─── Scénarios ───────────────────────────────────────────────────────────────
 
@@ -491,6 +491,16 @@ async function scenarios(browser, base, missing, check, server) {
   check(`${ROUTES.length} pages : un h1, titres sans saut, zones header/nav/main, noms accessibles, alt, id uniques, cibles ≥ 44 px`,
     audit.length === 0, audit.join(' | '));
   await a.viewport(1280, 900);
+
+  // Aide : le sommaire mène à une section et y met le focus, sans revenir au titre de la page.
+  const help = JSON.parse(await run(a, `location.hash='#/aide';await until(()=>document.querySelector('.toc a'));await sleep(200);
+    const link=[...document.querySelectorAll('.toc a')].find(l=>l.getAttribute('href').endsWith('#clavier'));
+    link.click();await sleep(400);
+    return JSON.stringify({focus:document.activeElement?.id,top:Math.round(document.activeElement.getBoundingClientRect().top),
+      hash:location.hash,rows:document.querySelectorAll('#clavier tbody tr').length,
+      glossary:document.querySelectorAll('[data-testid=glossary] dt').length});`));
+  check('aide : le sommaire mène à la section « clavier » (focus sur son titre, visible), lexique affiché',
+    help.focus === 'clavier-title' && help.top >= 0 && help.top < 400 && help.rows >= 5 && help.glossary >= 10, JSON.stringify(help));
 
   // Application installable : manifeste valide, icônes présentes.
   const manifest = JSON.parse(await run(a, `const link=document.querySelector('link[rel=manifest]');

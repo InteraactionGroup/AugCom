@@ -20,6 +20,8 @@ AugCom est une application web libre de **communication alternative et amélior�
 - Export PDF, impression et export `.xlsx`.
 - Aucun serveur : toutes les données restent dans le navigateur.
 
+Dans la 2.0, le mode d'emploi et un lexique sont intégrés à l'application (menu « Aide »).
+
 ## Démarrer
 
 Prérequis : [Node.js](https://nodejs.org/) 22.12 ou plus récent (vérifié avec Node 22.17 et npm 10.9) ; Google Chrome pour les tests unitaires, Chrome, Edge ou Firefox pour les tests de bout en bout.

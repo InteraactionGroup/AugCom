@@ -144,15 +144,21 @@
     justify-content: space-between;
   }
 
-  // Deux lignes : logo et langues, puis la navigation sur toute la largeur.
+  // Deux lignes : logo et langues, puis la navigation sur toute la largeur, sur une seule
+  // ligne (les quatre liens se partagent la largeur, même à 320 px).
   .app-header__nav {
     order: 3;
     flex-basis: 100%;
+    flex-wrap: nowrap;
     justify-content: space-between;
     gap: 0;
 
     a {
-      padding: 0 var(--ac-space-2);
+      flex: 1 1 auto;
+      justify-content: center;
+      min-width: 0;
+      padding: 0 var(--ac-space-1);
+      font-size: var(--ac-text-sm);
     }
   }
 

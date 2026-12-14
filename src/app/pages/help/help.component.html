@@ -1,0 +1,62 @@
+<div class="ac-page">
+  <h1 tabindex="-1">{{ 'help.title' | t }}</h1>
+  <p class="ac-lead">{{ 'help.intro' | t }}</p>
+
+  <nav class="ac-card toc" aria-labelledby="help-toc">
+    <h2 id="help-toc">{{ 'help.toc' | t }}</h2>
+    <ol class="toc__list">
+      @for (section of sections; track section.id) {
+        <li><a routerLink="/aide" [fragment]="section.id">{{ section.title | t }}</a></li>
+      }
+      <li><a routerLink="/aide" fragment="lexique">{{ 'help.glossary.title' | t }}</a></li>
+    </ol>
+  </nav>
+
+  @for (section of sections; track section.id) {
+    <section class="ac-card" [id]="section.id" [attr.aria-labelledby]="section.id + '-title'">
+      <h2 [id]="section.id + '-title'" tabindex="-1">{{ section.title | t }}</h2>
+      @for (paragraph of section.paragraphs; track paragraph) {
+        <p>{{ paragraph | t }}</p>
+      }
+      @if (section.list) {
+        <ul class="help__list">
+          @for (item of section.list; track item) {
+            <li>{{ item | t }}</li>
+          }
+        </ul>
+      }
+      @if (section.shortcuts; as shortcuts) {
+        <table class="shortcuts">
+          <caption>{{ shortcuts.caption | t }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'help.table.keys' | t }}</th>
+              <th scope="col">{{ 'help.table.action' | t }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of shortcuts.rows; track row.keys) {
+              <tr>
+                <th scope="row">{{ row.keys | t }}</th>
+                <td>{{ row.action | t }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+      @if (section.link; as link) {
+        <p><a [routerLink]="link.route">{{ link.label | t }}</a></p>
+      }
+    </section>
+  }
+
+  <section class="ac-card" id="lexique" aria-labelledby="lexique-title">
+    <h2 id="lexique-title" tabindex="-1">{{ 'help.glossary.title' | t }}</h2>
+    <dl class="glossary" data-testid="glossary">
+      @for (entry of glossary; track entry.term) {
+        <dt>{{ entry.term | t }}</dt>
+        <dd>{{ entry.definition | t }}</dd>
+      }
+    </dl>
+  </section>
+</div>

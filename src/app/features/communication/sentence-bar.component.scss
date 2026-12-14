@@ -57,8 +57,11 @@
   }
 }
 
-.sentence__empty {
+.sentence__words .sentence__empty {
+  // L'invite passe à la ligne au lieu de déborder (la liste défile jusqu'à la fin).
+  flex: 1 1 auto;
   align-items: center;
+  min-width: 0;
   padding-inline: var(--ac-space-2);
   color: var(--ac-color-text-muted);
 }

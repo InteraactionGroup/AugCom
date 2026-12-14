@@ -21,7 +21,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     // Sans zone.js : l'affichage suit les signals (application conçue en signals dès le départ).
     provideZonelessChangeDetection(),
-    provideRouter(routes, withHashLocation(), withInMemoryScrolling({scrollPositionRestoration: 'top'})),
+    provideRouter(routes, withHashLocation(), withInMemoryScrolling({scrollPositionRestoration: 'top', anchorScrolling: 'enabled'})),
     {provide: TitleStrategy, useClass: AppTitleStrategy},
     // Chargement des données lancé dès le démarrage, sans le bloquer (l'état est suivi par signal).
     provideAppInitializer(() => {

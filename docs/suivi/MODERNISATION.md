@@ -133,7 +133,7 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 
 **Reste à faire** : grilles de départ dans d'autres langues si de nouvelles langues sont ajoutées ; traduction des textes des futures fonctions au fil des reports.
 
-## 3 sexies. Phase 6 — Performance et PWA (en place le 14/12/2026, à valider)
+## 3 sexies. Phase 6 — Performance et PWA (commitée le 14/12/2026, d65ab35f)
 
 **Objectif.** Paquet de pictogrammes séparé, index chargés à la demande, recherche dans un Web Worker, application installable et utilisable hors ligne, mentions des licences. Détail : [`docs/developpeur/PICTOGRAMMES.md`](../developpeur/PICTOGRAMMES.md).
 
@@ -152,6 +152,22 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 - mots-clés français LifeCompanion de qualité inégale (traductions automatiques) ;
 - service worker à vérifier sur iPad (Safari) et sur le serveur réel (HTTPS, sous `/stable/`).
 
+## 3 septies. Phase 7 — Documentation utilisateur (en place le 14/12/2026, à valider)
+
+**Objectif.** Guide et lexique dans l'application, site de présentation à jour.
+
+**Fait :**
+- **Page « Aide »** (`#/aide`, dans le menu) : sommaire, dix sections (premiers pas, communiquer, autres formes, clavier, réglages, sauvegarde, hors ligne et installation, pictogrammes, accessibilité et aides techniques, problèmes fréquents), tableaux des gestes et des touches, lexique de 13 termes ; français et anglais. Le guide ne décrit que ce qui existe dans la 2.0 (l'édition des grilles est annoncée comme à venir) et reprend les libellés exacts des boutons.
+- Structure typée (`help-content.ts`, clés `help.*`) : un texte manquant dans une langue est une erreur de compilation.
+- Sommaire : liens vers une section (`#/aide#clavier`) ; le routeur fait défiler (`anchorScrolling`), le focus va au titre de la section ; un lien vers la même page ne ramène plus le focus au `h1`.
+- Petit écran : les quatre liens du menu tiennent sur une ligne à 320 px (français et anglais) ; l'invite de la barre de phrase passe à la ligne au lieu d'être coupée (défaut de la phase 3).
+- **Site `gh-pages`** : pages « Mode d'emploi » et « Développeurs » (FR/EN) réécrites pour la 2.0 dans `docs/site/`, à publier au déploiement de la 2.0 (le site décrit la v1, encore en ligne ; l'ancienne page « Développeurs » pointe vers des fichiers qui n'existent plus).
+- Tests : 115/115 (12 fichiers) ; E2E 19/19 dans Chrome 159, Edge 159, Firefox 158 (nouveau : sommaire de l'aide).
+
+**À noter** : les textes de l'aide sont dans les dictionnaires, chargés au démarrage : paquet initial 353 Ko (97 Ko transférés), +19 Ko. À découper par page si les textes grossissent.
+
+**Reste à faire** : publier `docs/site/` sur `gh-pages` au déploiement ; captures d'écran pour le site ; compléter l'aide au fil des reports (édition, profils, imports, impression).
+
 ## 4. Phases suivantes (à valider une par une)
 
 | Phase | Contenu | État |
@@ -161,8 +177,8 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 | 3. Interface | système de design par jetons, thèmes, priorité tablette, un seul système de style ; écran de communication | commitée (voir §3 ter) |
 | 4. Accessibilité | clavier complet, focus, grandes cibles, contrôles automatiques, `docs/ACCESSIBILITE.md` | commitée (voir §3 quater) |
 | 5. Traduction | langue enregistrée dans le profil, langue du navigateur au premier lancement, voix par langue, erreurs traduites | commitée (voir §3 quinquies) |
-| 6. Performance et PWA | index chargés à la demande, Web Worker, manifest, hors ligne, pictogrammes hors du dépôt, licences | en place, à valider (voir §3 sexies) |
-| 7. Documentation utilisateur | guide et lexique dans l'application, site de présentation | à faire |
+| 6. Performance et PWA | index chargés à la demande, Web Worker, manifest, hors ligne, pictogrammes hors du dépôt, licences | commitée (voir §3 sexies) |
+| 7. Documentation utilisateur | guide et lexique dans l'application, site de présentation | en place, à valider (voir §3 septies) |
 
 ## 5. Questions ouvertes
 
