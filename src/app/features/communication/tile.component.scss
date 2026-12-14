@@ -36,6 +36,12 @@
     transform: scale(0.97);
   }
 
+  // Anneau de focus à l'intérieur de la case : jamais coupé par le bord de la grille.
+  &:focus-visible {
+    outline-offset: -7px;
+    box-shadow: inset 0 0 0 10px var(--ac-color-focus-halo);
+  }
+
   &--image-bottom {
     flex-direction: column-reverse;
   }

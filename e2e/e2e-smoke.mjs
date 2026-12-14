@@ -69,6 +69,19 @@ function findBrowser(name) {
 const TYPES = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.ico': 'image/x-icon',
   '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json'};
 
+/** Touches utilisables par `pressKey` : code DevTools et valeur WebDriver. */
+const KEYS = {
+  Tab: {code: 'Tab', vk: 9, webdriver: '\uE004'},
+  Enter: {code: 'Enter', vk: 13, text: '\r', webdriver: '\uE007'},
+  Escape: {code: 'Escape', vk: 27, webdriver: '\uE00C'},
+  Home: {code: 'Home', vk: 36, webdriver: '\uE011'},
+  End: {code: 'End', vk: 35, webdriver: '\uE010'},
+  ArrowLeft: {code: 'ArrowLeft', vk: 37, webdriver: '\uE012'},
+  ArrowUp: {code: 'ArrowUp', vk: 38, webdriver: '\uE013'},
+  ArrowRight: {code: 'ArrowRight', vk: 39, webdriver: '\uE014'},
+  ArrowDown: {code: 'ArrowDown', vk: 40, webdriver: '\uE015'},
+};
+
 async function startServer() {
   const missing = [];
   const server = http.createServer((req, res) => {
@@ -177,8 +190,17 @@ async function launchChromium(exe, profile) {
         return r.result.value;
       },
       viewport: (width, height) => send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor: 1, mobile: false}),
-      async pressTab() {
-        for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9});
+      /** Touche réelle (Tab, Enter, Escape, Home, End, flèches), éventuellement avec Maj. */
+      async pressKey(key, {shift = false} = {}) {
+        const k = KEYS[key];
+        const modifiers = shift ? 8 : 0;
+        if (shift) await send('Input.dispatchKeyEvent', {type: 'rawKeyDown', key: 'Shift', code: 'ShiftLeft', windowsVirtualKeyCode: 16, modifiers});
+        await send('Input.dispatchKeyEvent', {type: 'keyDown', key, code: k.code, windowsVirtualKeyCode: k.vk, modifiers, ...(k.text ? {text: k.text} : {})});
+        await send('Input.dispatchKeyEvent', {type: 'keyUp', key, code: k.code, windowsVirtualKeyCode: k.vk, modifiers});
+        if (shift) await send('Input.dispatchKeyEvent', {type: 'keyUp', key: 'Shift', code: 'ShiftLeft', windowsVirtualKeyCode: 16});
+      },
+      pressTab() {
+        return this.pressKey('Tab');
       },
       async setFiles(selector, file) {
         const {root} = await send('DOM.getDocument', {depth: 0});
@@ -226,8 +248,17 @@ async function launchFirefox(exe, profile) {
         return ['string', 'number', 'boolean'].includes(r.result.type) ? r.result.value : null;
       },
       viewport: (width, height) => c.send('browsingContext.setViewport', {context, viewport: {width, height}}),
-      pressTab: () => c.send('input.performActions', {context, actions: [{type: 'key', id: 'clavier',
-        actions: [{type: 'keyDown', value: ''}, {type: 'keyUp', value: ''}]}]}),
+      pressKey(key, {shift = false} = {}) {
+        const value = KEYS[key].webdriver;
+        const actions = shift
+          ? [{type: 'keyDown', value: '\uE008'}, {type: 'keyDown', value}, {type: 'keyUp', value}, {type: 'keyUp', value: '\uE008'}]
+          : [{type: 'keyDown', value}, {type: 'keyUp', value}];
+        return c.send('input.performActions', {context, actions: [{type: 'key', id: 'clavier', actions}]});
+      },
+      pressTab() {
+        return this.pressKey('Tab');
+      },
+
       async setFiles(selector, file) {
         const r = await c.send('script.evaluate', {expression: `document.querySelector(${JSON.stringify(selector)})`,
           target: {context}, awaitPromise: false, resultOwnership: 'root'});
@@ -385,6 +416,55 @@ async function scenarios(browser, base, missing, check) {
     await until(()=>!document.documentElement.hasAttribute('data-theme'));await sleep(800);return 1;`);
   check('thème « contraste renforcé » choisi dans les réglages, appliqué puis conservé au rechargement', theme === 'contrast' && themeAfter === 'contrast',
     JSON.stringify({theme, themeAfter}));
+
+  // Clavier dans la grille, avec de vraies touches : flèches, puis Entrée ouvre le dossier,
+  // le focus passe à la première case de la nouvelle page.
+  await a.viewport(1024, 768);
+  await run(a, `location.hash='#/';await until(()=>document.querySelectorAll('app-tile button').length===5);
+    document.querySelector('[data-testid=clear]').click();await sleep(100);
+    document.querySelector('app-tile button').focus();return 1;`);
+  await a.pressKey('ArrowRight');
+  const keyRight = JSON.parse(await run(a, `await sleep(100);return JSON.stringify(document.activeElement?.textContent.trim());`));
+  await a.pressKey('Enter');
+  const keyboard = JSON.parse(await run(a, `await until(()=>document.querySelector('.board-nav__title')?.textContent.trim()==='Fruits');await sleep(300);
+    return JSON.stringify({focus:document.activeElement?.textContent.trim(),visible:document.activeElement?.matches(':focus-visible'),
+      words:[...document.querySelectorAll('app-sentence-bar li button')].map(b=>b.textContent.trim()),
+      tabStops:[...document.querySelectorAll('app-tile button')].filter(b=>b.tabIndex===0).length});`));
+  await run(a, `document.querySelector('[data-testid=nav-home]').click();document.querySelector('[data-testid=clear]').click();await sleep(100);return 1;`);
+  check('clavier dans la grille : flèche droite, Entrée ouvre le dossier, focus visible sur sa première case, un seul arrêt de tabulation',
+    keyRight.startsWith('fruits') && keyboard.focus.startsWith('banane') && keyboard.visible && keyboard.words.join(' ') === 'fruits'
+    && keyboard.tabStops === 1, JSON.stringify({keyRight, keyboard}));
+
+  // Contrôles d'accessibilité automatiques sur chaque page (complément, pas un audit complet).
+  const audit = [];
+  for (const route of ROUTES) {
+    const problems = JSON.parse(await run(a, `location.hash='#/${route}';await sleep(200);await until(()=>document.querySelector('main h1'));await sleep(300);
+      const out=[];const visible=el=>el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
+      const text=el=>(el?.textContent??'').replace(/\\s+/g,' ').trim();
+      const name=el=>{const by=el.getAttribute('aria-labelledby');if(by)return by.split(' ').map(id=>text(document.getElementById(id))).join(' ').trim();
+        if(el.getAttribute('aria-label'))return el.getAttribute('aria-label').trim();
+        if(el.id){const l=document.querySelector('label[for="'+CSS.escape(el.id)+'"]');if(l&&text(l))return text(l);}
+        const wrap=el.closest('label');if(wrap&&text(wrap))return text(wrap);
+        return text(el)||el.getAttribute('title')||[...el.querySelectorAll('img[alt]')].map(i=>i.alt).join(' ').trim();};
+      if(!document.documentElement.lang)out.push('html sans lang');
+      const h1=[...document.querySelectorAll('h1')].filter(visible);if(h1.length!==1)out.push(h1.length+' h1');
+      let level=0;for(const h of [...document.querySelectorAll('h1,h2,h3,h4')].filter(visible)){const n=+h.tagName[1];if(level&&n>level+1)out.push('titre '+h.tagName+' après h'+level);level=n;}
+      for(const tag of ['header','nav','main'])if(!document.querySelector(tag))out.push('pas de '+tag);
+      const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);const dup=ids.filter((id,i)=>ids.indexOf(id)!==i);if(dup.length)out.push('id en double : '+dup.join(','));
+      for(const img of document.querySelectorAll('img'))if(!img.hasAttribute('alt'))out.push('img sans alt : '+img.src);
+      const controls=[...document.querySelectorAll('button,a[href],input:not([type=hidden]),select,textarea')].filter(visible);
+      for(const c of controls)if(!name(c))out.push('sans nom : '+c.outerHTML.slice(0,80));
+      for(const c of controls){
+        if(c.classList.contains('skip-link')||c.closest('p,li.ac-list-item')&&c.tagName==='A')continue;
+        const target=c.matches('input[type=radio],input[type=checkbox]')?c.closest('label')??c:c;
+        const r=target.getBoundingClientRect();if(r.width<43.5||r.height<43.5)out.push('cible '+Math.round(r.width)+'×'+Math.round(r.height)+' : '+name(c).slice(0,40));
+      }
+      return JSON.stringify(out);`));
+    if (problems.length) audit.push(`/${route} : ${problems.join(' ; ')}`);
+  }
+  check(`${ROUTES.length} pages : un h1, titres sans saut, zones header/nav/main, noms accessibles, alt, id uniques, cibles ≥ 44 px`,
+    audit.length === 0, audit.join(' | '));
+  await a.viewport(1280, 900);
 
   // Aucune requête hors de l'application (fonctionnement hors ligne).
   const external = JSON.parse(await run(a, `return JSON.stringify(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>!n.startsWith(location.origin)));`));

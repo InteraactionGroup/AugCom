@@ -19,6 +19,7 @@ Convention : **Fait** (constaté dans le code ou par exécution) / **Hypothèse*
 - **Décision (14/12/2026)** : services distants gardés si possible (DBnary, reconnaissance vocale), avec un fonctionnement dégradé propre sans réseau ou sans prise en charge par le navigateur.
 - **Décision (14/12/2026)** : hébergement inchangé (`https://lig-augcom.imag.fr/stable`) ; site de présentation `gh-pages` maintenu.
 - **Décision (14/12/2026)** : phase 1 par un nouveau socle Angular 21, dans lequel les fonctions sont reportées une par une.
+- **Décision (14/12/2026)** : la sélection par fixation (dwell, composant `dwell-cursor` de la v1) est abandonnée : AugCom est un site web, et les utilisateurs d'oculomètre disposent de la fixation du système (Contrôle oculaire de Windows, logiciels des fabricants), qui fonctionne dans toutes les pages. Réglages `dwellEnabled`/`dwellMs` retirés du modèle.
 - **Décision (14/12/2026)** : modèle de modernisation = GazePlay-Eval (Angular 21 standalone et signals, système de design par jetons, traduction FR/EN avec contrôle de parité, cible WCAG 2.2 AA, Vitest + E2E, CI, `CLAUDE.md` tenu à jour).
 
 ## 1. État de référence (14/12/2026)
@@ -84,7 +85,7 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 
 **Non fait (phases suivantes)** : affichage et édition des grilles (report de la communication et de l'édition de la v1), gestion des profils à l'écran (création, renommage, suppression), langue de l'interface enregistrée dans les réglages (phase 5).
 
-## 3 ter. Phase 3 — Interface (en place le 14/12/2026, à valider)
+## 3 ter. Phase 3 — Interface (commitée le 14/12/2026, a65ac088)
 
 **Objectif.** Un système de design unique par jetons, des thèmes, une interface pensée d'abord pour la tablette, et le premier vrai écran : la communication. Détail : [`docs/developpeur/DESIGN.md`](../developpeur/DESIGN.md).
 
@@ -99,11 +100,24 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 - En-tête : navigation Communiquer / Réglages / Données ; sur téléphone, deux lignes et langues abrégées (nom complet pour les lecteurs d'écran).
 - Tests : 72/72 (écran de communication : clic, dossiers, barre de phrase, appui long au clavier et maintenu, double appui, cases masquées, réglages d'affichage ; réglages et thème). E2E 13/13 dans Chrome 159, Edge 159, Firefox 158, avec et sans pictogrammes (communication à 1024 × 768 sans défilement et cases ≥ 44 px, contrastes des thèmes, thème conservé au rechargement). Build : 338 Ko initiaux (88 Ko transférés).
 
-**Non fait** : édition des grilles, accord et conjugaison selon le pronom (`pronomChangeInfo`, `backFromVariant`), sélection par fixation (phase 4), saisie libre de texte dans la barre de phrase, gestion des profils à l'écran.
+**Non fait** : édition des grilles, accord et conjugaison selon le pronom (`pronomChangeInfo`, `backFromVariant`), saisie libre de texte dans la barre de phrase, gestion des profils à l'écran.
 
 **Risque** : `npm run build` copie `public/pictogrammes/` dans `dist/` : avec le paquet complet installé en local, le build (et une archive faite à la main) le contiendrait. La CI n'a pas de pictogrammes. À régler avec le paquet (phase 6).
 
 **Décision (14/12/2026)** : la page d'accueil provisoire (`pages/home/`) est supprimée avec ses textes (`home.*`, `title.home`) : l'écran principal est la communication.
+
+## 3 quater. Phase 4 — Accessibilité (en place le 14/12/2026, à valider)
+
+**Objectif.** Utilisation complète au clavier, focus maîtrisé, grandes cibles, contrôles automatiques, état tenu critère par critère. Détail : [`docs/ACCESSIBILITE.md`](../ACCESSIBILITE.md).
+
+**Fait :**
+- **Décision** : sélection par fixation abandonnée (voir Décisions) ; réglages `dwellEnabled`/`dwellMs` retirés. Défilement pour contacteur : absent de la v1, non retenu pour l'instant.
+- Grille au clavier : un seul arrêt de tabulation (tabindex mobile), flèches vers la case voisine (cases de plusieurs lignes ou colonnes prises en compte, pas de bouclage), Début et Fin ; cases dans l'ordre de lecture (DOM, Tab, lecteurs d'écran).
+- Focus : à l'ouverture d'un dossier, sur la première case de la page (annoncée aux lecteurs d'écran) ; à chaque changement de page de l'application, sur le `h1` ; boutons de la barre de phrase et de navigation en `aria-disabled` (le focus n'est plus perdu quand ils deviennent inactifs) ; anneau de focus des cases à l'intérieur de la case.
+- Tests E2E : touches réelles (pilotes DevTools et WebDriver BiDi étendus : `pressKey` avec flèches, Entrée, Échap, Début, Fin, Maj) ; contrôle automatique de chaque page (un `h1`, titres, zones, noms accessibles, `alt`, id uniques, cibles ≥ 44 px), validé sur une page aux défauts injectés.
+- Tests : 83/83 ; E2E 15/15 dans Chrome 159, Edge 159, Firefox 158.
+
+**Reste à faire** : tests manuels avec NVDA, VoiceOver (iPad) et TalkBack ; zoom 200/400 % et espacement du texte ; axe-core à proposer (nouvelle dépendance de développement).
 
 ## 4. Phases suivantes (à valider une par une)
 
@@ -111,8 +125,8 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 |---|---|---|
 | 1. Outillage | socle Angular 21, Vitest, E2E, CI, archive de déploiement, v1 dans `legacy/` | terminée (voir §3) |
 | 2. Données | nouveau modèle typé, couche IndexedDB unique, sauvegarde automatique, nouveau `.augcom` versionné | commitée (voir §3 bis) |
-| 3. Interface | système de design par jetons, thèmes, priorité tablette, un seul système de style ; écran de communication | en place, à valider (voir §3 ter) |
-| 4. Accessibilité | clavier, grandes cibles, fixation fiabilisée, `docs/ACCESSIBILITE.md` | à faire |
+| 3. Interface | système de design par jetons, thèmes, priorité tablette, un seul système de style ; écran de communication | commitée (voir §3 ter) |
+| 4. Accessibilité | clavier complet, focus, grandes cibles, contrôles automatiques, `docs/ACCESSIBILITE.md` | en place, à valider (voir §3 quater) |
 | 5. Traduction | dictionnaires `fr`/`en` typés, test de parité, langue de la synthèse vocale | à faire |
 | 6. Performance et PWA | index chargés à la demande, Web Worker, manifest, hors ligne, pictogrammes hors du dépôt, licences | à faire |
 | 7. Documentation utilisateur | guide et lexique dans l'application, site de présentation | à faire |

@@ -41,6 +41,7 @@ export const EN: Record<TranslationKey, string> = {
   'comm.nav.back': 'Previous page',
   'comm.nav.home': 'Board home page',
   'comm.board.label': 'Tiles of the {page} page',
+  'comm.pageAnnounce': '{page} page',
   'comm.tile.folder': '(folder)',
   'comm.speechUnsupported': 'This browser has no speech synthesis: words are shown without being spoken.',
   'comm.muted': 'Sound off.',

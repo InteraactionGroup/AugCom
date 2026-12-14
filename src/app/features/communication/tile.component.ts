@@ -19,6 +19,7 @@ import {ProfileSettings} from '../../core/model/settings.model';
   imports: [TranslatePipe],
   template: `
     <button type="button" class="tile" [class.tile--folder]="!!tile().targetPageId"
+            [attr.data-tile-id]="tile().id" [tabIndex]="focusable() ? 0 : -1"
             [class]="'tile--image-' + display().imagePosition"
             [style.background-color]="tile().style.background ?? display().tileBackground"
             [style.border-color]="tile().style.border ?? display().tileBorder"
@@ -44,6 +45,8 @@ export class TileComponent {
 
   readonly tile = input.required<Tile>();
   readonly settings = input.required<ProfileSettings>();
+  /** Seule la case active de la grille est atteinte par Tab (tabindex mobile). */
+  readonly focusable = input(false);
   readonly activate = output<InteractionKind>();
 
   protected readonly display = computed(() => this.settings().display);

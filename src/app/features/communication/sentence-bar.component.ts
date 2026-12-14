@@ -32,18 +32,18 @@ import {CommunicationState} from './communication.state';
 
       <div class="sentence__actions">
         <button type="button" class="ac-button ac-button--primary ac-button--large" data-testid="speak-sentence"
-                [disabled]="state.sentence().length === 0" (click)="state.speakSentence()">
+                [attr.aria-disabled]="state.sentence().length === 0" (click)="state.speakSentence()">
           <app-icon name="speak"/>
           <span>{{ 'comm.sentence.speak' | t }}</span>
         </button>
         <button type="button" class="ac-button ac-button--large ac-button--icon" data-testid="backspace"
                 [attr.aria-label]="'comm.sentence.backspace' | t" [title]="'comm.sentence.backspace' | t"
-                [disabled]="state.sentence().length === 0" (click)="state.removeLast()">
+                [attr.aria-disabled]="state.sentence().length === 0" (click)="state.removeLast()">
           <app-icon name="backspace"/>
         </button>
         <button type="button" class="ac-button ac-button--large ac-button--icon" data-testid="clear"
                 [attr.aria-label]="'comm.sentence.clear' | t" [title]="'comm.sentence.clear' | t"
-                [disabled]="state.sentence().length === 0" (click)="state.clear()">
+                [attr.aria-disabled]="state.sentence().length === 0" (click)="state.clear()">
           <app-icon name="clear"/>
         </button>
       </div>

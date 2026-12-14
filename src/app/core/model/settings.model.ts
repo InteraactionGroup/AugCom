@@ -27,8 +27,6 @@ export interface ProfileSettings {
   selection: {
     longPressMs: number;
     doubleClickMs: number;
-    dwellEnabled: boolean;
-    dwellMs: number;
   };
   speech: {
     /** Identifiant (`voiceURI`) de la voix choisie, ou `null` pour la voix par défaut de la langue. */
@@ -58,7 +56,6 @@ export interface ProfileSettings {
 export const SETTINGS_LIMITS = {
   longPressMs: {min: 100, max: 15000},
   doubleClickMs: {min: 100, max: 2000},
-  dwellMs: {min: 200, max: 15000},
   volume: {min: 0, max: 1},
   rate: {min: 0.1, max: 10},
   pitch: {min: 0, max: 2},
@@ -100,7 +97,7 @@ export function defaultSettings(language: Language = 'fr'): ProfileSettings {
   return {
     language,
     activeBoardId: null,
-    selection: {longPressMs: 1000, doubleClickMs: 300, dwellEnabled: false, dwellMs: 2000},
+    selection: {longPressMs: 1000, doubleClickMs: 300},
     speech: {voiceUri: null, volume: 1, rate: 1, pitch: 1},
     display: {
       theme: 'system',
@@ -130,8 +127,6 @@ export function normalizeSettings(value: unknown): ProfileSettings {
     selection: {
       longPressMs: clamp(selection['longPressMs'], limits.longPressMs, defaults.selection.longPressMs),
       doubleClickMs: clamp(selection['doubleClickMs'], limits.doubleClickMs, defaults.selection.doubleClickMs),
-      dwellEnabled: typeof selection['dwellEnabled'] === 'boolean' ? selection['dwellEnabled'] : defaults.selection.dwellEnabled,
-      dwellMs: clamp(selection['dwellMs'], limits.dwellMs, defaults.selection.dwellMs),
     },
     speech: {
       voiceUri: typeof speech['voiceUri'] === 'string' && speech['voiceUri'] ? speech['voiceUri'] : null,

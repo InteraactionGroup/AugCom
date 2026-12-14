@@ -1,5 +1,5 @@
-import {ChangeDetectionStrategy, Component, inject} from '@angular/core';
-import {toSignal} from '@angular/core/rxjs-interop';
+import {afterNextRender, ChangeDetectionStrategy, Component, DOCUMENT, inject, Injector} from '@angular/core';
+import {takeUntilDestroyed, toSignal} from '@angular/core/rxjs-interop';
 import {NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet} from '@angular/router';
 import {filter, map} from 'rxjs';
 import {I18nService, Language, LANGUAGES, TranslationKey} from './core/i18n/i18n.service';
@@ -9,6 +9,9 @@ import {TranslatePipe} from './core/i18n/translate.pipe';
  * Structure de l'application : lien d'évitement, en-tête, contenu, pied de page.
  * Une route marquée `data: {fullBleed: true}` (écran de communication) occupe toute la
  * hauteur de l'écran, sans marges ni pied de page.
+ *
+ * À chaque changement de page (sauf au chargement), le focus va au titre `h1` de la page :
+ * le lecteur d'écran l'annonce et la tabulation repart du début du contenu.
  */
 @Component({
   selector: 'app-root',
@@ -22,6 +25,8 @@ export class App {
   protected readonly i18n = inject(I18nService);
   protected readonly languages = LANGUAGES;
   private readonly router = inject(Router);
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
 
   protected readonly fullBleed = toSignal(this.router.events.pipe(
     filter(event => event instanceof NavigationEnd),
@@ -31,6 +36,20 @@ export class App {
       return route.data['fullBleed'] === true;
     }),
   ), {initialValue: false});
+
+  constructor() {
+    let first = true;
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationEnd),
+      takeUntilDestroyed(),
+    ).subscribe(() => {
+      if (first) {
+        first = false;
+        return;
+      }
+      afterNextRender(() => this.document.querySelector<HTMLElement>('main h1')?.focus(), {injector: this.injector});
+    });
+  }
 
   /** Nom de la langue, écrit dans cette langue (« Français », « English »). */
   protected languageKey(language: Language): TranslationKey {

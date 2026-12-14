@@ -1,3 +1,4 @@
+import {ApplicationRef} from '@angular/core';
 import {TestBed} from '@angular/core/testing';
 import {Title} from '@angular/platform-browser';
 import {provideRouter, Router, TitleStrategy} from '@angular/router';
@@ -75,6 +76,17 @@ describe('App', () => {
     expect(buttons.map(b => b.getAttribute('aria-pressed'))).toStrictEqual(['false', 'true']);
     expect(el.querySelector('a.skip-link')?.textContent?.trim()).toBe('Skip to main content');
     expect(TestBed.inject(Title).getTitle()).toBe('Communicate — AugCom');
+  });
+
+  it('changer de page met le focus sur le titre h1 de la nouvelle page', async () => {
+    const el = await render('/donnees');
+    document.body.appendChild(el);
+    await TestBed.inject(Router).navigateByUrl('/reglages');
+    await TestBed.inject(ApplicationRef).whenStable();
+    await new Promise(resolve => requestAnimationFrame(resolve));
+    expect(document.activeElement?.tagName).toBe('H1');
+    expect(document.activeElement?.textContent?.trim()).toBe('Réglages');
+    el.remove();
   });
 
   it('le lien d\'évitement donne le focus au contenu principal', async () => {

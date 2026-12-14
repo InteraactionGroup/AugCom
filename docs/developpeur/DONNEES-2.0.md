@@ -8,7 +8,7 @@ Ce document décrit le modèle, la base IndexedDB et le format de fichier `.augc
 |---|---|---|
 | `Profile` | `profile.model.ts` | un utilisateur de l'appareil : `id`, `name`, `avatarMediaId`, dates |
 | `MediaRecord` | `profile.model.ts` | image personnelle (`Blob`) d'un profil |
-| `ProfileSettings` | `settings.model.ts` | langue, grille ouverte, sélection (appui long, double clic, fixation), synthèse vocale, affichage des cases, palettes |
+| `ProfileSettings` | `settings.model.ts` | langue, grille ouverte, sélection (appui long, double clic), synthèse vocale, affichage des cases, palettes |
 | `Board` | `board.model.ts` | grille : `pages`, `homePageId`, `metadata` (auteur, licence, bibliothèques), `schemaVersion` |
 | `Page` | `board.model.ts` | quadrillage `columns` × `rows`, `gap`, `background`, `tiles` |
 | `Tile` | `board.model.ts` | case : position `x`/`y` et taille `width`/`height` (en cases), `targetPageId` (dossier), `partOfSpeech`, `hidden`, `forms`, `style`, `interactions` |

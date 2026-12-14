@@ -1,4 +1,17 @@
-import {ChangeDetectionStrategy, Component, computed, effect, ElementRef, inject, viewChild} from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DOCUMENT,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import {RouterLink} from '@angular/router';
 import {I18nService} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
@@ -9,10 +22,16 @@ import {IconComponent} from '../../shared/icon.component';
 import {CommunicationState} from './communication.state';
 import {SentenceBarComponent} from './sentence-bar.component';
 import {TileComponent} from './tile.component';
+import {nextTile, readingOrder} from './tile-navigation';
 
 /**
  * Écran de communication (écran principal, `#/`) : barre de phrase, navigation dans les
  * dossiers et grille de la page courante, qui occupe toute la hauteur disponible.
+ *
+ * Clavier : la grille est un seul arrêt de tabulation (tabindex mobile) ; les flèches vont
+ * d'une case à l'autre, Début et Fin à la première et à la dernière. À l'ouverture d'une
+ * page, le focus passe à sa première case s'il était dans la grille ou perdu, et la page
+ * est annoncée aux lecteurs d'écran.
  */
 @Component({
   selector: 'app-communication',
@@ -28,14 +47,30 @@ export class CommunicationPage {
   protected readonly state = inject(CommunicationState);
   protected readonly images = inject(ImageUrlService);
   private readonly i18n = inject(I18nService);
+  private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('formsDialog');
 
-  /** Cases visibles de la page (les cases masquées ne servent qu'en édition). */
-  protected readonly tiles = computed(() => this.state.page()?.tiles.filter(tile => !tile.hidden) ?? []);
+  /** Cases visibles de la page, dans l'ordre de lecture (les cases masquées ne servent qu'en édition). */
+  protected readonly tiles = computed(() => readingOrder(this.state.page()?.tiles.filter(tile => !tile.hidden) ?? []));
+
+  /** Case qui a reçu le focus en dernier ; elle porte le seul `tabindex="0"` de la grille. */
+  private readonly activeTileId = signal<string | null>(null);
+  protected readonly focusableTileId = computed(() => {
+    const tiles = this.tiles();
+    const id = this.activeTileId();
+    return tiles.some(tile => tile.id === id) ? id : tiles[0]?.id ?? null;
+  });
+
+  /** Message lu par les lecteurs d'écran (changement de page). */
+  protected readonly announcement = signal('');
 
   constructor() {
     void this.workspace.start(this.i18n.language());
-    // Fenêtre des autres formes : ouverte en modal (focus piégé, Échap pour fermer).
+
+    // Fenêtre des autres formes : ouverte en modal (focus piégé, Échap pour fermer ; le
+    // navigateur rend le focus à la case à la fermeture).
     effect(() => {
       const dialog = this.dialog()?.nativeElement;
       if (!dialog) return;
@@ -44,6 +79,24 @@ export class CommunicationPage {
       } else if (dialog.open) {
         dialog.close();
       }
+    });
+
+    // Changement de page de la grille : annonce et focus.
+    let previousPageId: string | undefined;
+    effect(() => {
+      const page = this.state.page();
+      if (!page) return;
+      untracked(() => {
+        if (previousPageId !== undefined && previousPageId !== page.id) {
+          this.announcement.set(this.i18n.t('comm.pageAnnounce', {page: page.name}));
+          const moveFocus = this.focusWasInBoard();
+          this.activeTileId.set(null);
+          if (moveFocus) {
+            afterNextRender(() => this.focusTile(this.focusableTileId()), {injector: this.injector});
+          }
+        }
+        previousPageId = page.id;
+      });
     });
   }
 
@@ -55,11 +108,45 @@ export class CommunicationPage {
     return `${tile.y + 1} / ${tile.x + 1} / span ${tile.height} / span ${tile.width}`;
   }
 
+  /** Flèches, Début, Fin : déplacement du focus dans la grille. */
+  protected boardKeyDown(event: KeyboardEvent): void {
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const current = this.tileOf(event.target);
+    if (!current) return;
+    const next = nextTile(this.tiles(), current, event.key);
+    if (next === undefined) return;
+    event.preventDefault();
+    if (next) this.focusTile(next.id);
+  }
+
+  protected boardFocusIn(event: FocusEvent): void {
+    const tile = this.tileOf(event.target);
+    if (tile) this.activeTileId.set(tile.id);
+  }
+
   protected closeForms(): void {
     this.state.formsTile.set(null);
   }
 
   protected errorText(error: unknown): string {
     return error instanceof Error ? error.message : String(error);
+  }
+
+  private tileOf(target: EventTarget | null): Tile | undefined {
+    const id = (target as HTMLElement | null)?.closest?.<HTMLElement>('[data-tile-id]')?.dataset['tileId'];
+    return id ? this.tiles().find(tile => tile.id === id) : undefined;
+  }
+
+  private focusTile(id: string | null): void {
+    if (!id) return;
+    this.activeTileId.set(id);
+    this.host.nativeElement.querySelector<HTMLElement>(`[data-tile-id="${CSS.escape(id)}"]`)?.focus();
+  }
+
+  /** Le focus était sur une case, sur la navigation de la grille, ou perdu (élément retiré du DOM). */
+  private focusWasInBoard(): boolean {
+    const active = this.document.activeElement;
+    if (!active || active === this.document.body) return true;
+    return !!active.closest('[data-testid=board], .board-nav');
   }
 }

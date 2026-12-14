@@ -184,8 +184,7 @@ describe('Réglages', () => {
 
   it('garde les valeurs valides', () => {
     const settings = defaultSettings('en');
-    settings.selection.dwellEnabled = true;
-    settings.selection.dwellMs = 1500;
+    settings.selection.longPressMs = 1500;
     settings.speech.voiceUri = 'Google français';
     settings.display.tileContent = 'textOnly';
     expect(normalizeSettings(JSON.parse(JSON.stringify(settings)))).toStrictEqual(settings);
@@ -194,13 +193,13 @@ describe('Réglages', () => {
   it('ramène les nombres dans leurs limites et remplace les valeurs invalides', () => {
     const settings = normalizeSettings({
       language: 'de',
-      selection: {longPressMs: 50, doubleClickMs: 'vite', dwellEnabled: 'oui', dwellMs: 99999},
+      selection: {longPressMs: 50, doubleClickMs: 'vite', dwellEnabled: true},
       speech: {volume: 3, rate: -1, pitch: Number.NaN, voiceUri: ''},
       display: {tileContent: 'video', fontSizePx: 4, tileBackground: 'rgb(1,2,3)'},
       palettes: [{name: 'Ma palette', colors: ['#ff0000', 'pas une couleur', null]}, {name: 3}],
     });
     expect(settings.language).toBe('fr');
-    expect(settings.selection).toStrictEqual({longPressMs: 100, doubleClickMs: 300, dwellEnabled: false, dwellMs: 15000});
+    expect(settings.selection).toStrictEqual({longPressMs: 100, doubleClickMs: 300});
     expect(settings.speech).toStrictEqual({voiceUri: null, volume: 1, rate: 0.1, pitch: 1});
     expect(settings.display.tileContent).toBe('imageAndText');
     expect(settings.display.fontSizePx).toBe(8);

@@ -8,6 +8,9 @@
 
 Les règles de travail et l'état détaillé du projet sont dans [`CLAUDE.md`](../CLAUDE.md), à la racine du dépôt.
 
+## Accessibilité
+- [ACCESSIBILITE.md](ACCESSIBILITE.md) : état d'AugCom 2.0 au regard du WCAG 2.2 AA, critère par critère, contrôles automatiques et tests manuels à faire.
+
 ## Développeur
 - [ARCHITECTURE.md](developpeur/ARCHITECTURE.md) : plan du code de la version 1 (dossier `legacy/`) (démarrage, navigation, cases, stockage, imports et exports).
 - [DESIGN.md](developpeur/DESIGN.md) : système de design d'AugCom 2.0 (jetons, thèmes, classes partagées, priorité tablette).

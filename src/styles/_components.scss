@@ -24,11 +24,14 @@
   touch-action: manipulation;
   transition: background-color var(--ac-transition-fast), border-color var(--ac-transition-fast);
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, [aria-disabled='true']) {
     background: var(--ac-color-surface-alt);
   }
 
-  &:disabled {
+  // `aria-disabled` plutôt que `disabled` quand le bouton peut avoir le focus au moment où il
+  // devient inactif (effacer, page précédente…) : le focus n'est pas perdu.
+  &:disabled,
+  &[aria-disabled='true'] {
     cursor: not-allowed;
     opacity: 0.55;
   }
@@ -38,7 +41,7 @@
     background: var(--ac-color-accent);
     color: var(--ac-color-on-accent);
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
       border-color: var(--ac-color-accent-hover);
       background: var(--ac-color-accent-hover);
     }
@@ -49,7 +52,7 @@
     background: var(--ac-color-danger);
     color: var(--ac-color-on-danger);
 
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-disabled='true']) {
       background: var(--ac-color-danger);
       filter: brightness(1.1);
     }

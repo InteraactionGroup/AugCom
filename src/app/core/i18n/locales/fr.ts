@@ -42,6 +42,7 @@ export const FR = {
   'comm.nav.back': 'Page précédente',
   'comm.nav.home': 'Page d\'accueil de la grille',
   'comm.board.label': 'Cases de la page {page}',
+  'comm.pageAnnounce': 'Page {page}',
   'comm.tile.folder': '(dossier)',
   'comm.speechUnsupported': 'Ce navigateur ne propose pas de synthèse vocale : les mots s\'affichent sans être lus.',
   'comm.muted': 'Son coupé.',

@@ -219,7 +219,7 @@ describe('WorkspaceService', () => {
       board.pages[0].tiles[0].forms[0].text = 'je';
     });
     workspace.updateSettings(settings => {
-      settings.selection.dwellEnabled = true;
+      settings.selection.longPressMs = 1500;
     });
     expect(workspace.board()?.pages[0].tiles[0].forms[0].text).toBe('je');
     expect(workspace.saveStatus()).toBe('pending');
@@ -228,7 +228,7 @@ describe('WorkspaceService', () => {
     expect(workspace.saveStatus()).toBe('saved');
     const repository = TestBed.inject(AugcomRepository);
     expect((await repository.getBoard(workspace.board()!.id))?.pages[0].tiles[0].forms[0].text).toBe('je');
-    expect((await repository.getSettings(workspace.profile()!.id)).selection.dwellEnabled).toBe(true);
+    expect((await repository.getSettings(workspace.profile()!.id)).selection.longPressMs).toBe(1500);
   });
 
   it('une modification qui rendrait la grille incohérente est refusée et n\'est pas appliquée', async () => {

@@ -1,6 +1,6 @@
 # AugCom
 
-AugCom est une application web libre de **communication alternative et améliorée (CAA)**. Elle permet de composer des phrases avec des grilles de pictogrammes, lues par la synthèse vocale, et s'utilise à la souris, au toucher ou au regard (sélection par fixation, pour l'oculomètre). Elle fait partie des logiciels du groupe [InterAACtion](https://github.com/InteraactionGroup).
+AugCom est une application web libre de **communication alternative et améliorée (CAA)**. Elle permet de composer des phrases avec des grilles de pictogrammes, lues par la synthèse vocale, et s'utilise à la souris, au toucher ou au clavier (avec un oculomètre, par la sélection par fixation du système). Elle fait partie des logiciels du groupe [InterAACtion](https://github.com/InteraactionGroup).
 
 - Application : <https://lig-augcom.imag.fr/stable>
 - Site de présentation et guide d'utilisation : <https://interaactiongroup.github.io/AugCom/>
@@ -12,7 +12,7 @@ AugCom est une application web libre de **communication alternative et amélior�
 
 - Grilles de pictogrammes organisées en pages et en dossiers, barre de phrase et synthèse vocale.
 - Formes alternatives des mots (conjugaison, genre et nombre).
-- Sélection au clic, à l'appui long, au double clic ou par fixation, avec des durées réglables.
+- Sélection au clic, à l'appui long ou au double clic, avec des durées réglables, et au clavier.
 - Plusieurs utilisateurs sur le même appareil, chacun avec ses grilles, ses palettes et ses réglages.
 - Bibliothèques de pictogrammes (ARASAAC, Mulberry, Sclera, ParlerPictos…) et images personnelles.
 - Générateur de grille à partir d'une liste de mots.

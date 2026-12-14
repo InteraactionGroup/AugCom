@@ -40,7 +40,7 @@ describe('Écran de communication', () => {
   it('affiche la page d\'accueil de la grille : titre h1 et 5 cases', () => {
     expect(title()).toBe('Accueil');
     expect(tiles().map(button => button.querySelector('.tile__text')?.textContent)).toStrictEqual(['moi', 'fruits', 'vous', 'lieux', 'non']);
-    expect(el.querySelector<HTMLButtonElement>('[data-testid=nav-back]')?.disabled).toBe(true);
+    expect(el.querySelector('[data-testid=nav-back]')?.getAttribute('aria-disabled')).toBe('true');
   });
 
   it('un clic ajoute le mot à la phrase et le prononce', async () => {
@@ -79,7 +79,7 @@ describe('Écran de communication', () => {
     el.querySelector<HTMLButtonElement>('[data-testid=clear]')!.click();
     await settle();
     expect(words()).toStrictEqual([]);
-    expect(el.querySelector<HTMLButtonElement>('[data-testid=speak-sentence]')!.disabled).toBe(true);
+    expect(el.querySelector('[data-testid=speak-sentence]')?.getAttribute('aria-disabled')).toBe('true');
   });
 
   it('appui long au clavier (Maj + Entrée) : fenêtre des autres formes, la forme choisie va dans la phrase', async () => {
@@ -141,6 +141,61 @@ describe('Écran de communication', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  describe('clavier', () => {
+    beforeEach(() => document.body.appendChild(el));
+    afterEach(() => el.remove());
+
+    const key = (target: Element, name: string, init: KeyboardEventInit = {}) =>
+      target.dispatchEvent(new KeyboardEvent('keydown', {key: name, bubbles: true, cancelable: true, ...init}));
+
+    it('la grille est un seul arrêt de tabulation : seule la case active a tabindex="0"', () => {
+      expect(tiles().map(button => button.tabIndex)).toStrictEqual([0, -1, -1, -1, -1]);
+    });
+
+    it('les flèches déplacent le focus et le tabindex suit la case active', async () => {
+      tiles()[0].focus();
+      key(tiles()[0], 'ArrowRight');
+      await settle();
+      expect(document.activeElement?.textContent).toContain('fruits');
+      key(document.activeElement!, 'ArrowDown');
+      await settle();
+      expect(document.activeElement?.textContent).toContain('lieux');
+      key(document.activeElement!, 'End');
+      await settle();
+      expect(document.activeElement?.textContent).toContain('non');
+      expect(tiles().map(button => button.tabIndex)).toStrictEqual([-1, -1, -1, -1, 0]);
+    });
+
+    it('une touche fléchée au bord de la grille est absorbée sans déplacer le focus', async () => {
+      tiles()[0].focus();
+      const handled = !key(tiles()[0], 'ArrowLeft');
+      await settle();
+      expect(handled).toBe(true);
+      expect(document.activeElement).toBe(tiles()[0]);
+    });
+
+    it('ouvrir un dossier met le focus sur la première case de la nouvelle page et annonce la page', async () => {
+      tile('lieux').focus();
+      tile('lieux').click();
+      await settle();
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      expect(title()).toBe('Lieux');
+      expect(document.activeElement?.textContent).toContain('dedans');
+      expect(el.querySelector('p[role=status]')?.textContent).toBe('Page Lieux');
+    });
+
+    it('les boutons inactifs gardent le focus (aria-disabled) : effacer la phrase ne perd pas le focus', async () => {
+      tile('moi').click();
+      await settle();
+      const clear = el.querySelector<HTMLButtonElement>('[data-testid=clear]')!;
+      clear.focus();
+      clear.click();
+      await settle();
+      expect(clear.getAttribute('aria-disabled')).toBe('true');
+      expect(document.activeElement).toBe(clear);
+    });
   });
 
   it('les cases masquées ne sont pas affichées', async () => {
