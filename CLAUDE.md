@@ -14,7 +14,9 @@ Langue du projet : interface en français par défaut (anglais disponible) ; doc
 
 **Structure** :
 - `src/main.ts` → `src/app/app.config.ts` (routeur par hash, `AppTitleStrategy`) → `src/app/app.ts` (lien d'évitement, en-tête avec choix de la langue, `main#main-content`, pied de page).
-- `src/app/app.routes.ts` : chaque route a un `title` (clé de traduction) ; `''` → `pages/home`, `**` → `pages/not-found`.
+- `src/app/app.routes.ts` : chaque route a un `title` (clé de traduction) ; `''` → `pages/home`, `donnees` → `pages/data` (données et sauvegarde), `**` → `pages/not-found`.
+- `src/app/core/model/` : modèle typé (`Board` → `Page` → `Tile` → `WordForm`, `Profile`, `MediaRecord`, `ProfileSettings`), validation complète des grilles (`parseBoard`), normalisation des réglages, grille de départ, `createId()`.
+- `src/app/core/storage/` : base `AugComDB` (`AppDatabase`, migrations additives), `AugcomRepository` (seul accès à la base), `WorkspaceService` (profil, réglages et grille ouverts en signaux, enregistrement automatique par `AutoSaver`), fichier `.augcom` (`augcom-file.ts`), `BackupService` (sauvegarde, restauration par ajout). Détail : `docs/developpeur/DONNEES-2.0.md`. Chargement lancé au démarrage (`provideAppInitializer`, non bloquant).
 - `src/app/core/i18n/` : `I18nService` (langue en signal, `t(clé, paramètres)`, attribut `lang` du document), pipe `t` (`translate.pipe.ts`), dictionnaires `locales/fr.ts` (référence, `TranslationKey`) et `locales/en.ts` (`Record<TranslationKey, string>`). Parité vérifiée par `i18n.spec.ts`.
 - `src/app/core/a11y/app-title.strategy.ts` : titre du document « <page> — AugCom », retraduit au changement de langue.
 - `src/styles.scss` : jetons `--ac-*` (couleurs claires et sombres selon `prefers-color-scheme`, espacements, rayon, `--ac-target-min` = 44 px), base, focus visible, mouvement réduit. Système de design complet en phase 3.
@@ -22,7 +24,7 @@ Langue du projet : interface en français par défaut (anglais disponible) ; doc
 - `e2e/e2e-smoke.mjs` : tests de bout en bout (pilotes repris de GazePlay-Eval).
 - `.github/workflows/ci.yml` (build, tests, E2E Chrome + Firefox, audit) ; `release.yml` (sur `master` ou à la demande : `npm run build:stable`, `AugCom.zip` publié en préversion `v<version>-build.<n>` ; l'archive contient directement `index.html` et les fichiers, sans dossier parent).
 
-**État au 14/12/2026** : socle seul (accueil provisoire, page introuvable, langue FR/EN). Aucune fonction de la v1 n'est encore reportée.
+**État au 14/12/2026** : socle (accueil provisoire, page introuvable, langue FR/EN) et couche de données de la phase 2 (profil et grille d'exemple créés au premier lancement, enregistrement automatique, page « Données et sauvegarde »). Aucun affichage de grille ni aucune fonction de communication de la v1 n'est encore reporté. Données de la v1 (`saveAugcom`, anciens `.augcom`) non reprises : fichiers v1 refusés avec un message.
 
 ## Version 1 [v1] — `legacy/`
 Référence en lecture pour le portage, ni construite ni testée par la CI ; à supprimer quand tout sera reporté. Lancement : `legacy/README.md`. Carte détaillée : `docs/developpeur/ARCHITECTURE.md`, base de données : `docs/developpeur/BASE-DE-DONNEES-FR.md`. Chemins ci-dessous relatifs à `legacy/`.
@@ -44,10 +46,10 @@ Référence en lecture pour le portage, ni construite ni testée par la CI ; à 
 
 ## Commandes [2.0]
 **Vérification ordinaire** (n'écrivent que des artefacts : `dist/`, `.angular/`, `coverage/`) :
-- `npm run build` — build de production dans `dist/AugCom/browser`. Vérifié le 14/12/2026 (Node 22.17, npm 10.9) : 225 Ko initiaux (61 Ko transférés).
+- `npm run build` — build de production dans `dist/AugCom/browser`. Vérifié le 14/12/2026 (Node 22.17, npm 10.9) : 286 Ko initiaux (77 Ko transférés) après la phase 2.
 - `npm run build:stable` — même build servi sous `/stable/` (archive de déploiement). Vérifié le 14/12/2026 : `<base href="/stable/">`. **[risque]** sous Git Bash, ne pas écrire `npx ng build --base-href /stable/` : le chemin est converti en `C:/Program Files/Git/stable/` ; passer par le script npm.
-- `npx ng test --watch=false` — Vitest dans le Google Chrome installé (Playwright, sans interface, 1024×768) ; `CHROME_BIN` pour un autre Chromium. Aucun navigateur téléchargé. Vérifié le 14/12/2026 : 12/12.
-- `npm run e2e` (après `npm run build`) — sert `dist/` en local, pilote Chrome/Edge (DevTools) et Firefox (WebDriver BiDi) avec des profils temporaires ; `node e2e/e2e-smoke.mjs chrome firefox` pour choisir (navigateur demandé introuvable = échec) ; `CHROME_BIN`/`EDGE_BIN`/`FIREFOX_BIN`. Vérifié le 14/12/2026 : 9/9 dans Chrome 159, Edge 159, Firefox 158 (chargement, 2 routes à 1280 et 320 px sans débordement, page introuvable, changement de langue, lien d'évitement au clavier, aucune requête externe, aucune erreur, aucune 404). Safari : vérification manuelle.
+- `npx ng test --watch=false` — Vitest dans le Google Chrome installé (Playwright, sans interface, 1024×768) ; `CHROME_BIN` pour un autre Chromium. Aucun navigateur téléchargé. Vérifié le 14/12/2026 : 60/60 (5 fichiers). Les tests de stockage utilisent une base temporaire (`APP_DB_NAME` = `AugComDB-test-<uuid>`, supprimée après chaque test) : ne jamais tester sur `AugComDB`.
+- `npm run e2e` (après `npm run build`) — sert `dist/` en local, pilote Chrome/Edge (DevTools) et Firefox (WebDriver BiDi) avec des profils temporaires ; `node e2e/e2e-smoke.mjs chrome firefox` pour choisir (navigateur demandé introuvable = échec) ; `CHROME_BIN`/`EDGE_BIN`/`FIREFOX_BIN`. Vérifié le 14/12/2026 : 10/10 dans Chrome 159, Edge 159, Firefox 158 (chargement, 3 routes à 1280 et 320 px sans débordement, page introuvable, changement de langue, lien d'évitement au clavier, données : premier lancement, export puis réimport d'une grille, persistance après rechargement, aucune requête externe, aucune erreur, aucune 404). CI GitHub verte sur la PR brouillon #498 (14/12/2026, avant la phase 2). Safari : vérification manuelle.
 - `npm audit --omit=dev` : 0 vulnérabilité (14/12/2026). `npm audit` complet : 15 alertes (14 modérées, 1 élevée) dans les outils de `@angular/cli` et `@angular/build` (`tar`, `glob`, `minimatch`, `css-what`), non corrigibles sans `--force` (qui casserait la CLI) ; non livrées dans l'application.
 - `npm start` (`ng serve`, http://localhost:4200/) ; `npm test` = mode watch ; `git status` / `git diff` / `git log`.
 
@@ -59,7 +61,7 @@ Référence en lecture pour le portage, ni construite ni testée par la CI ; à 
 - Styles en SCSS, couleurs et tailles uniquement via les jetons `--ac-*` ; aucune ressource chargée depuis un serveur externe (contrôlé par l'E2E).
 - Accessibilité (cible WCAG 2.2 AA, état à tenir dans `docs/ACCESSIBILITE.md` dès la phase 4) : vrais `button`/`a`, nom accessible pour les boutons icônes, alternative clavier à tout geste (glisser, survol, fixation), cibles d'au moins `--ac-target-min`, chaque page a un `h1` et un `title`.
 - Pas de `any` sans raison, pas de `console.log` ni d'`alert()` (messages dans l'interface), pas de jQuery ni d'accès DOM direct hors cas justifié.
-- Persistance par une couche unique (promesses, gestion d'erreur, migrations additives à partir de la base 2.0), testée sur une base temporaire.
+- Persistance par une couche unique (`AugcomRepository` : promesses, transactions attendues, migrations additives dans `upgradeAppDatabase`), testée sur une base temporaire. Toute modification de grille ou de réglage passe par `WorkspaceService.updateBoard()`/`updateSettings()` (validation puis enregistrement automatique). Toute grille venue de l'extérieur passe par `parseBoard()`. Un import ajoute, ne remplace jamais. Changement du modèle : incrémenter `BOARD_SCHEMA_VERSION` ou `AUGCOM_FILE_VERSION` et prévoir la lecture de l'ancienne version.
 - Tests : Vitest (globales `describe`/`it`/`expect`/`vi`), descriptions en français ; `vi.spyOn` appelle la vraie méthode (préciser `.mockReturnValue`/`.mockImplementation`) ; minuteurs avec `vi.useFakeTimers()` ; `async`/`await` plutôt que `done` ; `toStrictEqual` pour les comparaisons d'objets. Toute modification de comportement ajoute ou met à jour ses tests ; une page ajoutée l'est aussi dans `ROUTES` de l'E2E.
 - `.editorconfig` : 2 espaces, quotes simples en TS. JSDoc sur les fonctions complexes, pas de commentaires paraphrasant le code.
 - Report d'une fonction de la v1 : lire son code dans `legacy/`, reprendre le comportement (pas le code), ne pas reproduire les bugs connus ci-dessus, noter le report dans `docs/suivi/MODERNISATION.md`.
@@ -67,8 +69,8 @@ Référence en lecture pour le portage, ni construite ni testée par la CI ; à 
 ## AugCom 2.0 — feuille de route [futur]
 Chaque phase est validée par l'utilisateur avant la suivante.
 0. **Socle de travail** : ce fichier, `docs/`, README. *Terminée le 14/12/2026 (commit f2958ee9).*
-1. **Outillage** : v1 déplacée dans `legacy/`, pictogrammes retirés du suivi Git, socle Angular 21 à la racine, Vitest, E2E, CI, archive de déploiement. *Socle en place le 14/12/2026.*
-2. **Données** : nouveau modèle typé (fusion `GridElement`/`GridElementGenerated`), couche IndexedDB unique, sauvegarde automatique (utilisateur par défaut compris), sauvegarde/restauration complète en fichier, nouveau format `.augcom` versionné.
+1. **Outillage** : v1 déplacée dans `legacy/`, pictogrammes retirés du suivi Git, socle Angular 21 à la racine, Vitest, E2E, CI, archive de déploiement. *Terminée le 14/12/2026 (commit 425051d2, PR brouillon #498, CI verte).*
+2. **Données** : nouveau modèle typé (fusion `GridElement`/`GridElementGenerated`), couche IndexedDB unique, sauvegarde automatique (utilisateur par défaut compris), sauvegarde/restauration complète en fichier, nouveau format `.augcom` versionné. *En place le 14/12/2026, à valider.*
 3. **Interface** : système de design par jetons, thèmes, priorité tablette, un seul système de style.
 4. **Accessibilité** : clavier, grandes cibles, sélection par fixation fiabilisée, éventuellement défilement pour contacteur.
 5. **Traduction** : préférence de langue enregistrée, langue de la synthèse vocale suivant celle de l'interface.
@@ -87,6 +89,7 @@ Le report des fonctions de la v1 (communication, édition, utilisateurs, imports
 - services distants gardés si possible (DBnary, reconnaissance vocale), avec un fonctionnement dégradé propre hors ligne ;
 - hébergement inchangé (`lig-augcom.imag.fr/stable`), site `gh-pages` maintenu ;
 - nouveau socle Angular 21 dans lequel les fonctions sont reportées une par une.
+- pas de reprise des données de la v1 (base `saveAugcom`, anciens `.augcom`/`.useraugcom`) : la 2.0 part de sa propre base `AugComDB` ; **[risque]** deux onglets sur le même profil : la dernière écriture l'emporte.
 
 ## Règles
 - Ne jamais supprimer, vider ou migrer de façon destructive des données utilisateur ou des fichiers du dépôt sans accord explicite (la perte de compatibilité des anciennes données est acceptée, pas la suppression silencieuse).

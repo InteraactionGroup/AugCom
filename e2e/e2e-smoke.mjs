@@ -244,7 +244,7 @@ const until=async(f,t=8000)=>{const s=Date.now();let last;while(Date.now()-s<t){
 const run = (page, body) => page.eval(`(async()=>{${PAGE_HELPERS}\n${body}})()`);
 
 /** Routes vérifiées (l'adresse inconnue doit mener à la page « introuvable »). */
-const ROUTES = ['', 'adresse-inconnue'];
+const ROUTES = ['', 'donnees', 'adresse-inconnue'];
 
 // ─── Scénarios ───────────────────────────────────────────────────────────────
 
@@ -295,6 +295,36 @@ async function scenarios(browser, base, missing, check) {
     return JSON.stringify({visible,focus:document.activeElement?.id});`));
   check('clavier : lien d\'évitement visible au premier Tab, focus sur le contenu principal', skip.visible && skip.focus === 'main-content',
     JSON.stringify(skip));
+
+  // Données : premier lancement (profil et grille d'exemple dans IndexedDB), export d'une grille,
+  // réimport (ajout), puis persistance après rechargement de la page.
+  const data = JSON.parse(await run(a, `location.hash='#/donnees';
+    const counts=()=>document.querySelector('[data-testid=counts]')?.textContent??'';
+    await until(()=>counts().includes(': 1'));
+    const profile=document.querySelector('[data-testid=profile]').textContent.trim();
+    let captured=null;
+    const create=URL.createObjectURL;
+    URL.createObjectURL=blob=>{captured=blob;return create.call(URL,blob);};
+    const click=HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click=function(){if(!this.download)click.call(this);};
+    document.querySelector('[data-testid=export-board]').click();
+    await until(()=>captured);
+    URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;
+    const text=await captured.text();
+    const input=document.querySelector('[data-testid=import-file]');
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([text],'grille.augcom',{type:'application/json'}));
+    input.files=transfer.files;input.dispatchEvent(new Event('change'));
+    await until(()=>document.querySelector('[data-testid=import-confirm]'));
+    document.querySelector('[data-testid=import-confirm]').click();
+    await until(()=>counts().includes(': 2'));
+    return JSON.stringify({profile,format:JSON.parse(text).format,after:counts().trim()});`));
+  await a.reload();
+  const persisted = JSON.parse(await run(a, `await until(()=>document.querySelector('[data-testid=counts]')?.textContent.includes(': 2'));
+    return JSON.stringify(document.querySelector('[data-testid=counts]').textContent.trim());`));
+  check('données : profil créé au premier lancement, export puis réimport d\'une grille, conservés après rechargement',
+    data.profile === 'Profil ouvert : Mon profil' && data.format === 'augcom' && persisted.startsWith('Grilles de ce profil : 2'),
+    JSON.stringify({data, persisted}));
 
   // Aucune requête hors de l'application (fonctionnement hors ligne).
   const external = JSON.parse(await run(a, `return JSON.stringify(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>!n.startsWith(location.origin)));`));

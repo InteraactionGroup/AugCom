@@ -46,7 +46,7 @@ Convention : **Fait** (constaté dans le code ou par exécution) / **Hypothèse*
 
 **Risque.** Le site de présentation (`gh-pages`) renvoie vers les anciens emplacements `DATABASE(FR).md` et `GENERATEGRID(FR).md` de `master` : liens à corriger sur `gh-pages` (voir `docs/developpeur/SITE-WEB-FR.md`).
 
-## 3. Phase 1 — Outillage (socle en place le 14/12/2026)
+## 3. Phase 1 — Outillage (terminée le 14/12/2026)
 
 **Objectif.** Un socle moderne, testé et construit par la CI, dans lequel les fonctions de la v1 seront reportées une par une.
 
@@ -57,21 +57,39 @@ Convention : **Fait** (constaté dans le code ou par exécution) / **Hypothèse*
 - Nouveau projet à la racine : Angular 21.2, TypeScript 5.9 strict, **sans zone.js**, dépendances de l'application limitées à `@angular/*`, `rxjs`, `tslib` ; structure (lien d'évitement, en-tête, choix de la langue, pied de page), accueil provisoire, page introuvable, traduction FR/EN (`core/i18n`, pipe `t`, test de parité), titre de page traduit (`core/a11y`), jetons `--ac-*` clairs et sombres.
 - Tests : Vitest 4 dans Chrome (Playwright, aucun navigateur téléchargé) : 12/12. E2E sans dépendance (pilotes de GazePlay-Eval) : 9/9 dans Chrome 159, Edge 159, Firefox 158.
 - Build de production : 225 Ko initiaux (61 Ko transférés), contre 6,1 Mo pour le bundle de développement de la v1. `npm run build:stable` produit `<base href="/stable/">`.
-- CI (`.github/workflows/ci.yml`) : `npm ci`, build, tests unitaires, E2E Chrome et Firefox, `npm audit --omit=dev --audit-level=critical`. Publication (`release.yml`) : sur `master` ou à la demande, `AugCom.zip` (build `/stable/`, fichiers à la racine de l'archive) en préversion `v2.0.0-build.<n>`, avec `gh` (plus d'action tierce). Ni l'une ni l'autre n'ont encore tourné sur GitHub (branche non poussée).
+- CI (`.github/workflows/ci.yml`) : `npm ci`, build, tests unitaires, E2E Chrome et Firefox, `npm audit --omit=dev --audit-level=critical`. Publication (`release.yml`) : sur `master` ou à la demande, `AugCom.zip` (build `/stable/`, fichiers à la racine de l'archive) en préversion `v2.0.0-build.<n>`, avec `gh` (plus d'action tierce). **Vérifié le 14/12/2026** : CI verte sur GitHub (pull request brouillon #498, à ne pas fusionner) : build, tests, E2E 9/9 dans Chrome 158 et Firefox 161, audit sans vulnérabilité ; `release.yml` ne tournera qu'après fusion dans `master`.
 - `npm audit --omit=dev` : 0 vulnérabilité. `npm audit` complet : 15 alertes dans les outils de la CLI Angular (`tar`, `glob`, `minimatch`, `css-what`), non corrigibles sans casser la CLI ; non livrées dans l'application.
 
 **Risque** : sous Git Bash (Windows), `npx ng build --base-href /stable/` donne `C:/Program Files/Git/stable/` (conversion des chemins) ; passer par `npm run build:stable`.
 
 **Changement pour le déploiement** : l'ancienne archive contenait un dossier `AugCom/` ; `AugCom.zip` contient directement `index.html` et les fichiers.
 
-**Reste à faire en phase 1** : voir la CI tourner sur GitHub (après un push).
+Phase 1 commitée (425051d2) et poussée le 14/12/2026.
+
+## 3 bis. Phase 2 — Données (en place le 14/12/2026, à valider)
+
+**Objectif.** Un modèle typé, une couche IndexedDB unique et testée, un enregistrement automatique fiable pour tous les profils, une sauvegarde complète en fichier. Détail technique : [`docs/developpeur/DONNEES-2.0.md`](../developpeur/DONNEES-2.0.md).
+
+**Fait :**
+- **Décision** : pas de reprise des données de la v1 : la base `saveAugcom` n'est ni lue ni modifiée ; les fichiers `.augcom`/`.useraugcom` de la v1 sont reconnus et refusés avec un message clair. (Une conversion pourra être ajoutée plus tard si le besoin apparaît.)
+- Modèle (`src/app/core/model/`) : `Board` → `Page` → `Tile` → `WordForm`, `Profile`, `MediaRecord`, `ProfileSettings`. Fusion de `GridElement`/`GridElementGenerated` ; une case appartient à une seule page ; actions renommées ; images = pictogramme d'une bibliothèque (chemin relatif dans le paquet) ou média personnel (`Blob` en base, plus de base64 dans les grilles). Validation complète des grilles (`parseBoard`, erreurs localisées) et normalisation des réglages (`normalizeSettings`, valeurs bornées).
+- Grille de départ : la grille d'exemple de la v1 (5 pages, 13 cases, Mulberry), en français ou en anglais.
+- Base `AugComDB` v1 (`src/app/core/storage/`) : stores `profiles`, `boards`, `media`, `settings`, `meta` ; transactions attendues (tout ou rien) ; accès unique par `AugcomRepository` ; grilles vérifiées à l'écriture et à la lecture.
+- `WorkspaceService` : profil, réglages et grille ouverts en signaux ; enregistrement automatique regroupé (0,5 s), sans écritures concurrentes, réessayé après échec, forcé quand la page est masquée ou fermée ; état affiché (`saveStatus`). Le profil créé au premier lancement s'enregistre comme les autres (corrige le bug de l'utilisateur par défaut de la v1).
+- Nouveau format `.augcom` versionné (`format`, `version`, `kind: backup | board`), médias en base64 ; lecture entièrement vérifiée avant écriture ; restauration toujours par ajout (identifiants neufs), jamais par remplacement.
+- Page « Données et sauvegarde » (`#/donnees`, lien « Données » dans l'en-tête) : état, sauvegarde complète, export de la grille ouverte, import avec résumé et confirmation, protection des données (`navigator.storage.persist()`), espace utilisé. Jeton `--ac-color-danger` ajouté (contraste 5,9:1 en clair, 9,0:1 en sombre).
+- Tests : 60/60 (dont migration, transactions, cascade de suppression, données abîmées, enregistrement automatique avec minuteurs simulés, aller-retour de sauvegarde avec image, fichiers refusés), sur des bases temporaires. E2E 10/10 dans Chrome 159, Edge 159, Firefox 158, avec un nouveau parcours : premier lancement, export d'une grille, réimport, persistance après rechargement. Build : 286 Ko initiaux (77 Ko transférés).
+
+**Risques** : deux onglets sur le même profil → la dernière écriture l'emporte (synchronisation à prévoir) ; sans protection accordée, le navigateur peut effacer IndexedDB (Safari : après 7 jours sans visite).
+
+**Non fait (phases suivantes)** : affichage et édition des grilles (report de la communication et de l'édition de la v1), gestion des profils à l'écran (création, renommage, suppression), langue de l'interface enregistrée dans les réglages (phase 5).
 
 ## 4. Phases suivantes (à valider une par une)
 
 | Phase | Contenu | État |
 |---|---|---|
-| 1. Outillage | socle Angular 21, Vitest, E2E, CI, archive de déploiement, v1 dans `legacy/` | socle en place (voir §3) |
-| 2. Données | nouveau modèle typé, couche IndexedDB unique, sauvegarde automatique, nouveau `.augcom` versionné | à faire |
+| 1. Outillage | socle Angular 21, Vitest, E2E, CI, archive de déploiement, v1 dans `legacy/` | terminée (voir §3) |
+| 2. Données | nouveau modèle typé, couche IndexedDB unique, sauvegarde automatique, nouveau `.augcom` versionné | en place, à valider (voir §3 bis) |
 | 3. Interface | système de design par jetons, thèmes, priorité tablette, un seul système de style | à faire |
 | 4. Accessibilité | clavier, grandes cibles, fixation fiabilisée, `docs/ACCESSIBILITE.md` | à faire |
 | 5. Traduction | dictionnaires `fr`/`en` typés, test de parité, langue de la synthèse vocale | à faire |

@@ -39,6 +39,25 @@
   text-decoration: none;
 }
 
+.app-header__nav {
+  display: flex;
+  flex: 1;
+  gap: var(--ac-space-2);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ac-target-min);
+    padding: 0 var(--ac-space-2);
+    color: var(--ac-color-text);
+
+    &.active {
+      font-weight: 700;
+      text-decoration-thickness: 3px;
+    }
+  }
+}
+
 .app-header__languages {
   display: flex;
   gap: var(--ac-space-1);

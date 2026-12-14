@@ -6,6 +6,10 @@
     <span>{{ 'common.app' | t }}</span>
   </a>
 
+  <nav class="app-header__nav" [attr.aria-label]="'app.nav.label' | t">
+    <a routerLink="/donnees" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'app.nav.data' | t }}</a>
+  </nav>
+
   <div class="app-header__languages" role="group" [attr.aria-label]="'app.language.label' | t">
     @for (language of languages; track language) {
       <button type="button" [attr.lang]="language" [attr.aria-pressed]="i18n.language() === language"
