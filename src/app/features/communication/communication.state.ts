@@ -1,5 +1,6 @@
 import {computed, inject, Injectable, signal} from '@angular/core';
 import {agreedForm, availableTenses, TenseChoice, Word} from '../../core/grammar/agreement';
+import {contract} from '../../core/grammar/contraction';
 import {elide, joinWords} from '../../core/grammar/elision';
 import {I18nService} from '../../core/i18n/i18n.service';
 import {ImageRef, InteractionKind, Page, Tile, WordForm} from '../../core/model/board.model';
@@ -38,8 +39,8 @@ export class CommunicationState {
   private readonly path = signal<string[]>([]);
 
   readonly sentence = signal<SentenceItem[]>([]);
-  /** Phrase telle qu'elle est écrite et lue, élisions faites ; `sentence` garde les mots choisis. */
-  readonly shownSentence = computed(() => (this.agreement() && this.i18n.language() === 'fr' ? elide(this.sentence()) : this.sentence()));
+  /** Phrase telle qu'elle est écrite et lue, élisions et contractions faites ; `sentence` garde les mots choisis. */
+  readonly shownSentence = computed(() => (this.agreement() && this.i18n.language() === 'fr' ? contract(elide(this.sentence())) : this.sentence()));
   readonly muted = signal(false);
   /** Case dont on montre les autres formes (fenêtre), ou `null`. */
   readonly formsTile = signal<Tile | null>(null);

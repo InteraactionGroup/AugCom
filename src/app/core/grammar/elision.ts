@@ -32,7 +32,7 @@ const SILENT_H = new RegExp(`^h(${[
 ].join('|')})`);
 
 /** Voyelle prononcée au début du mot : ni « oui », ni « onze », ni « yaourt ». */
-function startsWithVowel(text: string): boolean {
+export function startsWithVowel(text: string): boolean {
   // Accents, guillemets et ligatures retirés : « Été » → « ete », « œuf » → « oeuf ».
   const word = text.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/[^a-z\s'’-]/g, '').trim();
   if (word.startsWith('h')) return SILENT_H.test(word);

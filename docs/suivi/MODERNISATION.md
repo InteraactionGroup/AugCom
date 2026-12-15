@@ -316,7 +316,7 @@ Bouton « Conjuguer (présent, imparfait, futur) » dans la fenêtre d'une case,
 
 Vérifié le 15/12/2026 : 315 verbes comparés aux tableaux du Wiktionnaire, 5 619 formes confirmées, aucune erreur (« souvenir » et « enfuir », présentés là-bas à la forme pronominale ou impersonnelle, ont les mêmes formes) ; 212/212 tests unitaires, E2E 31/31 dans Chrome, Edge et Firefox.
 
-## 3 quaterdecies. Élisions (en place le 15/12/2026, à valider)
+## 3 quaterdecies. Élisions (commitées le 15/12/2026, c3d7306e)
 
 Dans la barre de phrase et à la lecture : « je » + « aime » → « j'aime », « la » + « école » → « l'école ».
 - mots concernés : je, me, te, se, le, la, de, ne, que (et « parce que », « est-ce que »…), jusque, lorsque, puisque, quoique ; « si » devant « il » et « ils » ; « ce » devant « est » et « était » ;
@@ -324,9 +324,20 @@ Dans la barre de phrase et à la lecture : « je » + « aime » → « j'aime �
 - les cases ne changent pas, effacer un mot défait l'élision ; une prononciation personnalisée est gardée ;
 - en français seulement ; désactivées avec l'accord automatique ; « étais » ajouté à la grille d'exemple.
 
-**Limites** : pas de contractions (« à le » → « au », « de les » → « des »), ni « cet », « mon amie », « bel », « vieil » ; un mot touché seul est prononcé seul (« je », puis « aime ») ; quelques mots rares en h sont mal classés.
+**Limites** : contractions, voir §3 quindecies ; un mot touché seul est prononcé seul (« je », puis « aime ») ; quelques mots rares en h sont mal classés.
 
 Vérifié le 15/12/2026 : règle du h comparée à 5 308 mots classés par le Wiktionnaire, environ 93 % d'accord, écarts sur des mots rares ; une soixantaine de mots courants relus ; 242/242 tests unitaires, E2E 31/31 dans Chrome, Edge et Firefox.
+
+## 3 quindecies. Contractions (commitées le 15/12/2026)
+
+Même mécanisme que les élisions, dans la barre de phrase et à la lecture :
+- « à le » → « au », « à les » → « aux », « de le » → « du », « de les » → « des », aussi quand « le parc » est une seule case ; les deux mots n'en font plus qu'un à l'écran, et reviennent si l'on efface le suivant ;
+- devant voyelle ou h muet : « cet arbre », « mon amie », « ton école », « son histoire » ; « bel », « nouvel », « vieil », « fol », « mol » si la case suivante a la nature « nom » ;
+- pas de contraction devant un verbe (« à le voir ») : il faut que la case du verbe ait sa nature.
+
+**Limites** : « de le voir » devient « du voir » si « voir » n'a pas de nature ; « de » + « des » reste tel quel (« envie de des pommes »), « pas un » ne devient pas « pas de ».
+
+Vérifié le 15/12/2026 : 272/272 tests unitaires, E2E 31/31 dans Chrome, Edge et Firefox.
 
 ## 4. Phases suivantes (à valider une par une)
 

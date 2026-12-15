@@ -180,6 +180,28 @@ describe('Écran de communication', () => {
     expect(words()).toStrictEqual(['je']);
   });
 
+  it('contractions : « à » et « le » ne font qu\'un mot, jusqu\'à ce que l\'on efface le suivant', async () => {
+    TestBed.inject(WorkspaceService).updateBoard(board => {
+      ['à', 'le', 'parc'].forEach((text, i) => {
+        board.pages[0].tiles[i].forms = [{text, spokenText: null, image: null, grammar: {}}];
+        board.pages[0].tiles[i].partOfSpeech = 'none';
+        board.pages[0].tiles[i].targetPageId = null;
+      });
+    });
+    await settle();
+    for (const button of tiles().slice(0, 3)) {
+      button.click();
+      await settle();
+    }
+    expect(words()).toStrictEqual(['au', 'parc']);
+    speak.mockClear();
+    el.querySelector<HTMLElement>('[data-testid=speak-sentence]')!.click();
+    expect(speak).toHaveBeenCalledWith('au parc', expect.anything(), 'fr', false);
+    el.querySelector<HTMLElement>('[data-testid=backspace]')!.click();
+    await settle();
+    expect(words()).toStrictEqual(['à', 'le']);
+  });
+
   it('une forme accordée sans image garde le pictogramme de la case', async () => {
     const workspace = TestBed.inject(WorkspaceService);
     workspace.updateBoard(board => {
