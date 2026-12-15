@@ -219,6 +219,8 @@ async function launchChromium(exe, profile) {
       pressTab() {
         return this.pressKey('Tab');
       },
+      /** Déplace la vraie souris : seul moyen de déclencher `:hover`. */
+      moveMouse: (x, y) => send('Input.dispatchMouseEvent', {type: 'mouseMoved', x, y}),
       async setFiles(selector, file) {
         const {root} = await send('DOM.getDocument', {depth: 0});
         const {nodeId} = await send('DOM.querySelector', {nodeId: root.nodeId, selector});
@@ -267,6 +269,8 @@ async function launchFirefox(exe, profile) {
         return ['string', 'number', 'boolean'].includes(r.result.type) ? r.result.value : null;
       },
       viewport: (width, height) => c.send('browsingContext.setViewport', {context, viewport: {width, height}}),
+      moveMouse: (x, y) => c.send('input.performActions', {context, actions: [{type: 'pointer', id: 'souris', parameters: {pointerType: 'mouse'},
+        actions: [{type: 'pointerMove', x: Math.round(x), y: Math.round(y)}]}]}),
       pressKey(key, {shift = false} = {}) {
         const value = KEYS[key].webdriver;
         const actions = shift
@@ -415,7 +419,7 @@ async function scenarios(browser, base, missing, check, server) {
     const color=name=>{probe.style.color='var('+name+')';return getComputedStyle(probe).color;};
     const ratio=(x,y)=>{const [p,q]=[lum(color(x)),lum(color(y))].sort((m,n)=>n-m);return (p+0.05)/(q+0.05);};
     const pairs=[['--ac-color-text','--ac-color-bg',4.5],['--ac-color-text','--ac-color-surface',4.5],['--ac-color-text','--ac-color-surface-alt',4.5],
-      ['--ac-color-text-muted','--ac-color-surface',4.5],['--ac-color-on-accent','--ac-color-accent',4.5],['--ac-color-accent','--ac-color-surface',4.5],
+      ['--ac-color-text-muted','--ac-color-surface',4.5],['--ac-color-on-accent','--ac-color-accent',4.5],['--ac-color-on-accent','--ac-color-accent-hover',4.5],['--ac-color-accent','--ac-color-surface',4.5],
       ['--ac-color-on-danger','--ac-color-danger',4.5],['--ac-color-text','--ac-color-danger-subtle',4.5],['--ac-color-text','--ac-color-success-subtle',4.5],
       ['--ac-color-tile-text','--ac-color-tile-bg',4.5],['--ac-color-border-strong','--ac-color-surface',3],['--ac-color-focus','--ac-color-surface',3],
       ['--ac-color-focus','--ac-color-bg',3]];
@@ -427,6 +431,16 @@ async function scenarios(browser, base, missing, check, server) {
     probe.remove();
     return JSON.stringify(failures);`));
   check('contrastes des thèmes clair, sombre et contrasté (texte ≥ 4,5:1 ou 7:1, bordures et focus ≥ 3:1)', contrast.length === 0, contrast.join(' ; '));
+
+  // Bouton enfoncé sous la souris : le texte (couleur « sur accent ») doit garder un fond d'accent.
+  const pressed = `document.querySelector('.app-header__languages [aria-pressed=true]')`;
+  const spot = JSON.parse(await run(a, `const r=${pressed}.getBoundingClientRect();return JSON.stringify({x:r.x+r.width/2,y:r.y+r.height/2});`));
+  await a.moveMouse(spot.x, spot.y);
+  const hover = JSON.parse(await run(a, `await sleep(400);const b=${pressed};const probe=document.createElement('span');probe.style.color='var(--ac-color-accent-hover)';
+    document.body.append(probe);const expected=getComputedStyle(probe).color;probe.remove();
+    return JSON.stringify({hovered:b.matches(':hover'),background:getComputedStyle(b).backgroundColor,expected});`));
+  await a.moveMouse(1, 1);
+  check('bouton enfoncé survolé à la souris : fond d\'accent conservé, texte lisible', hover.hovered && hover.background === hover.expected, JSON.stringify(hover));
 
   // Thème choisi dans les réglages : appliqué tout de suite, retrouvé dès le premier affichage après rechargement.
   const theme = JSON.parse(await run(a, `location.hash='#/reglages';
@@ -562,6 +576,36 @@ async function scenarios(browser, base, missing, check, server) {
     return JSON.stringify({size});`));
   check('image personnelle : photo réduite à 800 px, affichée en communication après rechargement, supprimée une fois inutilisée',
     photo.height >= 43.5 && photoKept.size === '800x600', JSON.stringify({photo, photoKept}));
+
+  // Autres formes et actions : forme ajoutée dans l'éditeur, proposée à l'appui long au clavier en communication.
+  const forms = JSON.parse(await run(a, `const q=s=>document.querySelector(s);
+    const type=(s,v)=>{const i=q(s);i.value=v;i.dispatchEvent(new Event(i.tagName==='SELECT'?'change':'input'));};
+    location.hash='#/edition';const tile=await until(()=>[...document.querySelectorAll('app-edit-tile button')].find(t=>t.textContent.includes('moi')));
+    tile.click();await sleep(100);q('[data-testid=edit-modify]').click();const dialog=await until(()=>q('app-tile-editor dialog[open]'));
+    q('[data-testid=form-add]').click();await sleep(100);type('#tile-text','je');
+    for(const d of dialog.querySelectorAll('details'))d.open=true;await sleep(100);
+    type('#grammar-person','first');
+    const small=[...dialog.querySelectorAll('button,select,input,summary')].map(c=>c.matches('[type=checkbox],[type=file]')?c.closest('label'):c)
+      .filter(c=>c.getBoundingClientRect().height<43.5).map(c=>c.id||c.textContent.trim());
+    const overflow=dialog.scrollWidth-dialog.clientWidth;
+    q('[data-testid=tile-save]').click();await until(()=>!q('app-tile-editor'));
+    q('[data-testid=edit-done]').click();
+    (await until(()=>[...document.querySelectorAll('app-tile button')].find(t=>t.textContent.includes('moi')))).focus();
+    return JSON.stringify({small,overflow});`));
+  await a.pressKey('Enter', {shift: true});
+  const formChosen = JSON.parse(await run(a, `const q=s=>document.querySelector(s);
+    const choice=await until(()=>[...document.querySelectorAll('.forms-dialog[open] button')].find(b=>b.textContent.trim()==='je'));
+    choice.click();const word=await until(()=>q('app-sentence-bar li button'));const text=word.textContent.trim();
+    q('[data-testid=clear]').click();
+    q('[data-testid=edit-board]').click();
+    (await until(()=>[...document.querySelectorAll('app-edit-tile button')].find(t=>t.textContent.includes('moi')))).click();await sleep(100);
+    q('[data-testid=edit-modify]').click();await until(()=>q('app-tile-editor dialog[open]'));
+    document.querySelectorAll('[data-testid=tile-forms] button[aria-pressed]')[1].click();await sleep(100);
+    q('[data-testid=form-remove]').click();await sleep(100);q('[data-testid=tile-save]').click();
+    await until(()=>!q('app-tile-editor'));await sleep(900);
+    return JSON.stringify({text});`));
+  check('autres formes et actions : forme ajoutée dans l\'éditeur, choisie avec Maj + Entrée en communication, puis supprimée',
+    forms.small.length === 0 && forms.overflow <= 0 && formChosen.text === 'je', JSON.stringify({forms, formChosen}));
 
   // Grilles : création d'une grille vide, retour à la grille d'exemple, rechargement, suppression.
   const boards = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const cards=()=>[...document.querySelectorAll('[data-testid=board-card]')];

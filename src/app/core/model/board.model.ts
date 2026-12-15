@@ -24,6 +24,11 @@ export const PERSONS = ['first', 'second', 'third'] as const;
 export const NUMBERS = ['singular', 'plural'] as const;
 export const GENDERS = ['masculine', 'feminine', 'neuter'] as const;
 
+/** Temps et modes proposés dans l'éditeur ; `Grammar.tense` accepte aussi d'autres valeurs (imports). */
+export const TENSES = [
+  'infinitive', 'present', 'imperfect', 'past', 'future', 'conditional', 'subjunctive', 'imperative', 'participle',
+] as const;
+
 /** Informations grammaticales d'une forme (toutes facultatives). */
 export interface Grammar {
   person?: typeof PERSONS[number];

@@ -78,6 +78,12 @@
     border-color: var(--ac-color-accent);
     background: var(--ac-color-accent);
     color: var(--ac-color-on-accent);
+
+    // Sans cette règle, le survol ordinaire met un fond clair sous le texte clair.
+    &:hover:not(:disabled, [aria-disabled='true']) {
+      border-color: var(--ac-color-accent-hover);
+      background: var(--ac-color-accent-hover);
+    }
   }
 }
 

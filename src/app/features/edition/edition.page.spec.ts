@@ -269,8 +269,8 @@ describe('Écran d\'édition', () => {
     expect(find('papa')!.forms[0].image).toStrictEqual({kind: 'media', mediaId: record.id});
 
     await click(free(4, 0));
-    await vi.waitFor(() => expect(el.querySelector('details')).not.toBeNull());
-    el.querySelector('details')!.open = true;
+    await vi.waitFor(() => expect(el.querySelector<HTMLDetailsElement>('app-personal-image-picker details')).not.toBeNull());
+    el.querySelector<HTMLDetailsElement>('app-personal-image-picker details')!.open = true;
     await vi.waitFor(() => expect(el.querySelector('[data-testid=image-library] button')).not.toBeNull());
     await click(el.querySelector<HTMLElement>('[data-testid=image-library] button')!);
     await type('#tile-text', 'mon papa');
@@ -291,6 +291,88 @@ describe('Écran d\'édition', () => {
     await vi.waitFor(() => expect(el.querySelector('[data-testid=image-save-error]')).not.toBeNull());
     expect(el.querySelector('dialog')!.open).toBe(true);
     expect(find('papa')).toBeUndefined();
+  });
+
+  async function select(selector: string, value: string) {
+    const field = el.querySelector<HTMLSelectElement>(selector)!;
+    field.value = value;
+    field.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+  }
+  const formButtons = () => [...el.querySelectorAll<HTMLElement>('[data-testid=tile-forms] button[aria-pressed]')];
+
+  it('autres formes : ajout, grammaire, forme de la case, suppression', async () => {
+    const image = find('moi')!.forms[0].image;
+    await click(button('moi'));
+    await click('edit-modify');
+    expect(formButtons()).toHaveLength(0);
+    await click('form-add');
+    expect(formButtons()).toHaveLength(2);
+    expect(document.activeElement?.id).toBe('tile-text');
+    expect(el.querySelector<HTMLInputElement>('#tile-text')!.value).toBe('');
+    await type('#tile-text', ' je ');
+    await type('#tile-spoken', 'jeu');
+    await select('#grammar-person', 'first');
+    await select('#grammar-number', 'singular');
+    await select('#grammar-number', '');
+    await select('#part-of-speech', 'pronoun');
+    await click('form-add');
+    await click(formButtons()[0]);
+    await click('tile-save');
+    // Forme sans texte : la fenêtre reste ouverte et la montre.
+    expect(formButtons()[2].getAttribute('aria-pressed')).toBe('true');
+    expect(el.querySelector('#tile-text-error')).not.toBeNull();
+    await click('form-remove');
+    expect(el.querySelector<HTMLInputElement>('#tile-text')!.value).toBe(' je ');
+    await click('tile-save');
+    expect(find('moi')).toMatchObject({partOfSpeech: 'pronoun'});
+    expect(find('moi')!.forms).toStrictEqual([
+      {text: 'moi', spokenText: null, image, grammar: {}},
+      {text: 'je', spokenText: 'jeu', image, grammar: {person: 'first'}},
+    ]);
+
+    await click('edit-modify');
+    await click(formButtons()[1]);
+    await click('form-default');
+    await click('tile-save');
+    expect(find('je')!.forms.map(form => form.text)).toStrictEqual(['je', 'moi']);
+  });
+
+  it('un temps inconnu (import) est gardé et proposé tel quel', async () => {
+    workspace.updateBoard(board => {
+      board.pages[0].tiles[0].forms[0].grammar = {tense: 'aoriste'};
+    });
+    await fixture.whenStable();
+    await click(button('moi'));
+    await click('edit-modify');
+    const field = el.querySelector<HTMLSelectElement>('#grammar-tense')!;
+    expect([field.value, field.selectedOptions[0].text]).toStrictEqual(['aoriste', 'aoriste']);
+    await click('tile-save');
+    expect(find('moi')!.forms[0].grammar).toStrictEqual({tense: 'aoriste'});
+  });
+
+  it('actions par geste : modifiées dans l\'ordre, avec un avertissement si la case ne sert à rien', async () => {
+    const action = (kind: string, name: string) => el.querySelector<HTMLInputElement>(`[data-testid=actions-${kind}] input[value=${name}]`)!;
+    await click(button('moi'));
+    await click('edit-modify');
+    expect(el.querySelector('[data-testid=actions-click] summary')!.textContent).toContain('Ajouter à la phrase, Prononcer');
+    await click(action('click', 'display'));
+    await click(action('click', 'mute'));
+    await click(action('click', 'display'));
+    await click(action('doubleClick', 'home'));
+    await click('form-add');
+    await type('#tile-text', 'je');
+    expect(el.querySelector('[data-testid=forms-unreachable]')).toBeNull();
+    await click(action('longPress', 'showForms'));
+    expect(el.querySelector('[data-testid=forms-unreachable]')).not.toBeNull();
+    await click('tile-save');
+    expect(find('moi')!.interactions).toStrictEqual({click: ['speak', 'mute', 'display'], longPress: [], doubleClick: ['home']});
+
+    await click('edit-modify');
+    for (const name of ['speak', 'mute', 'display']) await click(action('click', name));
+    expect(el.querySelector('[data-testid=tile-inactive]')).toBeNull();
+    await click(action('doubleClick', 'home'));
+    expect(el.querySelector('[data-testid=tile-inactive]')).not.toBeNull();
   });
 
   it('passe à une autre page et montre les cases masquées', async () => {

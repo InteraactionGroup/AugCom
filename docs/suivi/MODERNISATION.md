@@ -233,15 +233,23 @@ Vérifié le 15/12/2026 : 135/135 tests unitaires, E2E 21/21 dans Chrome, Edge e
 
 Vérifié le 15/12/2026 : 142/142 tests unitaires, E2E 22/22 dans Chrome, Edge et Firefox. **À vérifier à la main** : appareil photo et photos HEIC sur iPad, appareil photo sur Android. **[risque]** un autre onglet ouvert sur l'édition peut perdre une image qu'il pourrait encore rétablir par « Annuler ».
 
-**Partie 4, gestion des grilles (en place le 15/12/2026, à valider)** : page `#/grilles` (« Grilles » dans le menu).
+**Partie 4, gestion des grilles (commitée le 15/12/2026, 067e7fd1)** : page `#/grilles` (« Grilles » dans le menu).
 - utiliser, modifier, renommer, dupliquer, exporter ou supprimer une grille du profil ; créer une grille vide (une page de 4 × 3) ou une grille d'exemple ;
 - suppression définitive, après confirmation ; la dernière grille d'un profil ne se supprime pas ;
 - **correction** : changer de grille est refusé si les dernières modifications de la grille ouverte ne s'enregistrent pas ; avant, elles pouvaient être perdues.
 
 Vérifié le 15/12/2026 : 147/147 tests unitaires, E2E 23/23 dans Chrome, Edge et Firefox.
 
+**Partie 5, actions et autres formes (en place le 15/12/2026, à valider)**, dans la fenêtre d'une case :
+- formes du mot : ajouter, modifier (texte, prononciation, image, grammaire), supprimer, choisir celle de la case ; une nouvelle forme reprend l'image de la case ;
+- nature du mot, genre, nombre, personne, temps : enregistrés, pas encore utilisés (ils serviront à l'accord et à la conjugaison) ; un temps inconnu venu d'un import est conservé ;
+- actions au toucher, à l'appui long et au double toucher ; avertissement si les formes ne sont montrées par aucun geste ou si la case ne fait rien ;
+- **correction** : un bouton enfoncé (langue, « Déplacer », forme choisie) devenait illisible au survol de la souris (texte clair sur fond clair).
+
+Vérifié le 15/12/2026 : 150/150 tests unitaires, E2E 25/25 dans Chrome, Edge et Firefox.
+
 **Reste à faire** :
-- partie 5 : interactions, autres formes et nature du mot (avec l'accord et la conjugaison), palettes de couleurs, modification de plusieurs cases à la fois .
+- partie 6 : palettes de couleurs, modification de plusieurs cases à la fois .
 
 ## 4. Phases suivantes (à valider une par une)
 

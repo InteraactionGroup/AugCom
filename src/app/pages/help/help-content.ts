@@ -55,7 +55,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: 'modifier',
     title: 'help.edit.title',
     paragraphs: ['help.edit.p1', 'help.edit.p2'],
-    list: ['help.edit.add', 'help.edit.modify', 'help.edit.move', 'help.edit.delete', 'help.edit.page',
+    list: ['help.edit.add', 'help.edit.modify', 'help.edit.forms', 'help.edit.actions', 'help.edit.move', 'help.edit.delete', 'help.edit.page',
       'help.edit.undo'],
     link: {route: '/edition', label: 'help.edit.link'},
   },
