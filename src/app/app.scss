@@ -144,9 +144,8 @@
     justify-content: space-between;
   }
 
-  // Deux lignes : logo et langues, puis la navigation sur toute la largeur. Les quatre liens
-  // tiennent sur une ligne à 320 px avec les polices courantes ; avec une police plus large
-  // (Linux, texte agrandi), ils passent à la ligne au lieu de faire déborder la page.
+  // Deux lignes : logo et langues, puis la navigation sur toute la largeur. Les liens qui
+  // ne tiennent pas sur une ligne (320 px, police large, texte agrandi) passent à la ligne au lieu de faire déborder la page.
   .app-header__nav {
     order: 3;
     flex-basis: 100%;

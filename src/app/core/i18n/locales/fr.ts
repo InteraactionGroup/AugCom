@@ -25,8 +25,10 @@ export const FR = {
 
   'title.communication': 'Communiquer',
   'title.settings': 'Réglages',
+  'title.boards': 'Mes grilles',
   'app.nav.communication': 'Communiquer',
   'app.nav.settings': 'Réglages',
+  'app.nav.boards': 'Grilles',
 
   // Écran de communication
   'comm.loading': 'Chargement de la grille…',
@@ -145,6 +147,13 @@ export const FR = {
   'help.edit.page': 'Pages : « Nouvelle page » en ajoute une ; « Réglages de la page » change son nom, son nombre de colonnes et de lignes, son fond, en fait la page d\'accueil ou la supprime. Pour relier une page, choisissez-la dans « Ouvre la page » d\'une case.',
   'help.edit.p2': 'Images personnelles : dans la fenêtre d\'une case, choisissez une image sur l\'appareil, prenez une photo (tablette, téléphone) ou reprenez une image de « Mes images ». Elles restent sur cet appareil et sont comprises dans les sauvegardes et les grilles exportées : pensez-y avant de partager une grille avec des photos de personnes. La page « Données » permet de supprimer celles qui ne servent plus.',
   'help.edit.link': 'Modifier la grille',
+  'help.boards.title': 'Gérer ses grilles',
+  'help.boards.p1': 'La page « Grilles » montre toutes les grilles du profil. On peut en avoir plusieurs, par exemple une pour la maison et une pour l\'école ; celle que l\'on choisit d\'utiliser s\'affiche dans l\'écran de communication.',
+  'help.boards.new': 'Nouvelle grille : donnez-lui un nom, partez d\'une grille vide ou de la grille d\'exemple, puis complétez-la.',
+  'help.boards.duplicate': 'Dupliquer : pratique pour essayer des changements sans toucher à la grille d\'origine.',
+  'help.boards.export': 'Exporter : enregistre la grille et ses images dans un fichier .augcom, pour la garder ou la partager.',
+  'help.boards.delete': 'Supprimer : c\'est définitif, après confirmation. La dernière grille d\'un profil ne peut pas être supprimée.',
+  'help.boards.link': 'Ouvrir la page Grilles',
 
   // Réglages
   'settings.title': 'Réglages',
@@ -182,6 +191,27 @@ export const FR = {
   'settings.editing': 'Modification de la grille',
   'settings.editButton': 'Montrer le crayon sur l\'écran de communication',
   'settings.editButtonHint': 'Sans le crayon, la personne qui communique n\'ouvre pas la modification par erreur. Elle reste accessible d\'ici.',
+  'boards.title': 'Mes grilles',
+  'boards.intro': 'Grilles du profil « {name} ». Une seule est ouverte à la fois : celle de l\'écran de communication.',
+  'boards.isOpen': 'Grille ouverte',
+  'boards.info': 'Pages : {pages} · modifiée le {date}',
+  'boards.actionLabel': '{action} : {name}',
+  'boards.use': 'Utiliser',
+  'boards.rename': 'Renommer',
+  'boards.export': 'Exporter',
+  'boards.name': 'Nom de la grille',
+  'boards.copyName': '{name} (copie)',
+  'boards.renamed': 'Grille renommée : « {name} ».',
+  'boards.duplicated': 'Grille « {name} » créée.',
+  'boards.deleted': 'Grille « {name} » supprimée.',
+  'boards.deleteWarning': 'Supprimer « {name} » et toutes ses pages ? C\'est définitif. Pour en garder une copie, exportez-la d\'abord.',
+  'boards.error': 'L\'opération a échoué.',
+  'boards.new': 'Nouvelle grille',
+  'boards.content': 'Contenu de départ',
+  'boards.content.empty': 'Grille vide',
+  'boards.content.sample': 'Grille d\'exemple',
+  'boards.create': 'Créer et modifier',
+  'boards.importLink': 'Importer une grille depuis un fichier .augcom',
 
   // Navigation
   'app.nav.label': 'Navigation principale',
@@ -413,6 +443,8 @@ export const FR = {
   'error.unknownBoard': 'Grille inconnue : {id}.',
   'error.noProfile': 'Aucun profil ouvert.',
   'error.noBoard': 'Aucune grille ouverte.',
+  'error.lastBoard': 'Un profil garde au moins une grille : créez-en une autre avant de supprimer celle-ci.',
+  'error.unsavedBoard': 'Les dernières modifications de la grille ouverte n\'ont pas pu être enregistrées.',
   'error.imageUnreadable': 'Ce fichier ne peut pas être lu comme une image. Essayez une photo ou une image JPEG, PNG ou WebP.',
 } as const;
 

@@ -59,6 +59,23 @@ const STARTER_PAGES: StarterPage[] = [
   },
 ];
 
+/** Grille vide : une page d'accueil de 4 colonnes et 3 lignes, sans case. */
+export function createEmptyBoard(profileId: string, language: Language): Board {
+  const now = nowIso();
+  const homePageId = createId();
+  return {
+    id: createId(),
+    schemaVersion: BOARD_SCHEMA_VERSION,
+    profileId,
+    name: language === 'fr' ? 'Nouvelle grille' : 'New board',
+    createdAt: now,
+    updatedAt: now,
+    homePageId,
+    pages: [{id: homePageId, name: language === 'fr' ? 'Accueil' : 'Home', columns: 4, rows: 3, gap: 5, background: null, tiles: []}],
+    metadata: {author: '', license: '', libraries: []},
+  };
+}
+
 /**
  * Grille proposée à un nouveau profil : la grille d'exemple de la version 1 (5 pages,
  * 13 cases, pictogrammes Mulberry), dans la langue du profil, avec des identifiants neufs.

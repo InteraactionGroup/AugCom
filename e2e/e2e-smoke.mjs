@@ -297,7 +297,7 @@ const until=async(f,t=8000)=>{const s=Date.now();let last;while(Date.now()-s<t){
 const run = (page, body) => page.eval(`(async()=>{${PAGE_HELPERS}\n${body}})()`);
 
 /** Routes vérifiées (l'adresse inconnue doit mener à la page « introuvable »). */
-const ROUTES = ['', 'edition', 'reglages', 'donnees', 'aide', 'a-propos', 'adresse-inconnue'];
+const ROUTES = ['', 'edition', 'grilles', 'reglages', 'donnees', 'aide', 'a-propos', 'adresse-inconnue'];
 
 // ─── Scénarios ───────────────────────────────────────────────────────────────
 
@@ -562,6 +562,28 @@ async function scenarios(browser, base, missing, check, server) {
     return JSON.stringify({size});`));
   check('image personnelle : photo réduite à 800 px, affichée en communication après rechargement, supprimée une fois inutilisée',
     photo.height >= 43.5 && photoKept.size === '800x600', JSON.stringify({photo, photoKept}));
+
+  // Grilles : création d'une grille vide, retour à la grille d'exemple, rechargement, suppression.
+  const boards = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const cards=()=>[...document.querySelectorAll('[data-testid=board-card]')];
+    location.hash='#/grilles';await until(()=>cards().length===2);const opened=cards().findIndex(c=>c.querySelector('[data-testid=board-open]'));
+    const name=q('[data-testid=new-name]');name.value='École';name.dispatchEvent(new Event('input'));await sleep(100);
+    q('[data-testid=board-create]').click();
+    await until(()=>location.hash==='#/edition'&&document.querySelectorAll('.empty').length===12);
+    location.hash='#/grilles';await until(()=>cards().length===3);
+    const created=!!cards()[2].querySelector('[data-testid=board-open]');
+    cards()[opened].querySelector('[data-testid=board-use]').click();
+    await until(()=>location.hash==='#/'&&document.querySelectorAll('app-tile button').length===5);await sleep(900);
+    return JSON.stringify({created});`));
+  await a.reload();
+  const boardsAfter = JSON.parse(await run(a, `const cards=()=>[...document.querySelectorAll('[data-testid=board-card]')];
+    await until(()=>document.querySelectorAll('app-tile button').length===5);
+    location.hash='#/grilles';await until(()=>cards().length===3);
+    cards()[2].querySelector('[data-testid=board-delete]').click();
+    (await until(()=>document.querySelector('[data-testid=delete-confirm]'))).click();
+    await until(()=>cards().length===2);await sleep(100);
+    return JSON.stringify({focus:document.activeElement?.tagName});`));
+  check('grilles : grille vide créée et ouverte, retour à la grille d\'exemple conservé au rechargement, suppression confirmée',
+    boards.created && boardsAfter.focus === 'H1', JSON.stringify({boards, boardsAfter}));
 
   // Contrôles d'accessibilité automatiques sur chaque page (complément, pas un audit complet).
   const audit = [];

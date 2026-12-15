@@ -60,6 +60,13 @@ export const HELP_SECTIONS: HelpSection[] = [
     link: {route: '/edition', label: 'help.edit.link'},
   },
   {
+    id: 'grilles',
+    title: 'help.boards.title',
+    paragraphs: ['help.boards.p1'],
+    list: ['help.boards.new', 'help.boards.duplicate', 'help.boards.export', 'help.boards.delete'],
+    link: {route: '/grilles', label: 'help.boards.link'},
+  },
+  {
     id: 'clavier',
     title: 'help.keyboard.title',
     paragraphs: ['help.keyboard.p1'],

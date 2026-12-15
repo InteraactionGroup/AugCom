@@ -6,7 +6,7 @@ Légende : **Auto** = vérifié par un test automatique (unitaire ou E2E, dans C
 
 ## Contrôles automatiques (`e2e/e2e-smoke.mjs`)
 
-Sur chaque page (`#/`, `#/edition`, `#/reglages`, `#/donnees`, `#/aide`, `#/a-propos`, page introuvable) :
+Sur chaque page (`#/`, `#/edition`, `#/grilles`, `#/reglages`, `#/donnees`, `#/aide`, `#/a-propos`, page introuvable) :
 - un seul `h1` visible, niveaux de titres sans saut, zones `header`, `nav`, `main`, attribut `lang` ;
 - nom accessible pour chaque bouton, lien, champ et liste (texte, `aria-label`, `aria-labelledby`, `label`) ;
 - `alt` sur chaque image, identifiants uniques ;

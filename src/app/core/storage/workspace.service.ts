@@ -99,17 +99,61 @@ export class WorkspaceService {
     await this.reload();
   }
 
-  /** Ouvre une autre grille du profil. */
+  /**
+   * Ouvre une autre grille du profil. Refusé si les dernières modifications de la grille
+   * ouverte ne s'enregistrent pas : la suivante prendrait leur place dans la file d'écriture.
+   */
   async selectBoard(boardId: string): Promise<void> {
-    const board = this.boardsSignal().find(item => item.id === boardId);
-    if (!board) {
-      throw new TranslatableError('error.unknownBoard', {id: boardId});
-    }
-    await this.boardSaver.flush();
+    const board = this.findBoard(boardId);
+    if (boardId === this.boardSignal()?.id) return;
+    await this.flushBoard();
     this.boardSignal.set(board);
     this.updateSettings(settings => {
       settings.activeBoardId = boardId;
     });
+  }
+
+  /** Ajoute une grille au profil, sans l'ouvrir. Enregistrée au retour de la promesse. */
+  async addBoard(board: Board): Promise<Board> {
+    const added = parseBoard(board);
+    await this.repository.saveBoard(added);
+    this.boardsSignal.update(boards => [...boards, added]);
+    return added;
+  }
+
+  /** Copie une grille sous un autre nom (les images personnelles, propres au profil, sont partagées). */
+  async duplicateBoard(boardId: string, name: string): Promise<Board> {
+    const now = nowIso();
+    return this.addBoard({...structuredClone(this.findBoard(boardId)), id: createId(), name, createdAt: now, updatedAt: now});
+  }
+
+  async renameBoard(boardId: string, name: string): Promise<void> {
+    if (boardId === this.boardSignal()?.id) {
+      this.updateBoard(board => {
+        board.name = name;
+      });
+      return this.flushBoard();
+    }
+    const renamed = parseBoard({...structuredClone(this.findBoard(boardId)), name, updatedAt: nowIso()});
+    await this.repository.saveBoard(renamed);
+    this.boardsSignal.update(boards => boards.map(board => (board.id === boardId ? renamed : board)));
+  }
+
+  /**
+   * Supprime définitivement une grille (pas la dernière du profil). Si elle est ouverte, une
+   * autre s'ouvre d'abord : plus aucune écriture en attente ne peut la faire réapparaître.
+   */
+  async deleteBoard(boardId: string): Promise<void> {
+    this.findBoard(boardId);
+    const other = this.boardsSignal().find(board => board.id !== boardId);
+    if (!other) {
+      throw new TranslatableError('error.lastBoard');
+    }
+    if (boardId === this.boardSignal()?.id) {
+      await this.selectBoard(other.id);
+    }
+    await this.repository.deleteBoard(boardId);
+    this.boardsSignal.update(boards => boards.filter(board => board.id !== boardId));
   }
 
   /**
@@ -153,6 +197,21 @@ export class WorkspaceService {
 
   hasUnsavedChanges(): boolean {
     return this.boardSaver.hasUnsavedChanges() || this.settingsSaver.hasUnsavedChanges();
+  }
+
+  private findBoard(id: string): Board {
+    const board = this.boardsSignal().find(item => item.id === id);
+    if (!board) {
+      throw new TranslatableError('error.unknownBoard', {id});
+    }
+    return board;
+  }
+
+  /** Enregistre la grille ouverte, ou lève une erreur affichable. */
+  private async flushBoard(): Promise<void> {
+    if (!await this.boardSaver.flush()) {
+      throw new TranslatableError('error.unsavedBoard');
+    }
   }
 
   private async load(language: Language): Promise<void> {

@@ -5,7 +5,8 @@ import {APP_DB_NAME, AppDatabase} from '../../core/storage/app-database';
 import {BackupService} from '../../core/storage/backup.service';
 import {serializeAugcomFile} from '../../core/storage/augcom-file';
 import {WorkspaceService} from '../../core/storage/workspace.service';
-import {DataComponent, safeFileName} from './data.component';
+import {safeFileName} from '../../shared/download';
+import {DataComponent} from './data.component';
 
 describe('DataComponent', () => {
   beforeEach(() => {

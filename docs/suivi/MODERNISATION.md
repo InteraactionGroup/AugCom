@@ -225,7 +225,7 @@ Vérifié le 15/12/2026 : 129/129 tests unitaires, E2E 20/20 dans Chrome, Edge e
 
 Vérifié le 15/12/2026 : 135/135 tests unitaires, E2E 21/21 dans Chrome, Edge et Firefox.
 
-**Partie 3, images personnelles (en place le 15/12/2026, à valider)** :
+**Partie 3, images personnelles (commitée le 15/12/2026, c995f343)** :
 - dans la fenêtre d'une case : choisir un fichier, prendre une photo (champ affiché sur les écrans tactiles), reprendre une image déjà enregistrée (« Mes images ») ;
 - image réduite à 800 px de côté au plus (1 000 px dans la v1) et réencodée en JPEG, ou en PNG si elle a des zones transparentes ; le réencodage retire les métadonnées (lieu, date) ;
 - enregistrée dans la base avec la case seulement : annuler la fenêtre n'enregistre rien ; en cas d'échec (place insuffisante), message et case inchangée ;
@@ -233,9 +233,15 @@ Vérifié le 15/12/2026 : 135/135 tests unitaires, E2E 21/21 dans Chrome, Edge e
 
 Vérifié le 15/12/2026 : 142/142 tests unitaires, E2E 22/22 dans Chrome, Edge et Firefox. **À vérifier à la main** : appareil photo et photos HEIC sur iPad, appareil photo sur Android. **[risque]** un autre onglet ouvert sur l'édition peut perdre une image qu'il pourrait encore rétablir par « Annuler ».
 
+**Partie 4, gestion des grilles (en place le 15/12/2026, à valider)** : page `#/grilles` (« Grilles » dans le menu).
+- utiliser, modifier, renommer, dupliquer, exporter ou supprimer une grille du profil ; créer une grille vide (une page de 4 × 3) ou une grille d'exemple ;
+- suppression définitive, après confirmation ; la dernière grille d'un profil ne se supprime pas ;
+- **correction** : changer de grille est refusé si les dernières modifications de la grille ouverte ne s'enregistrent pas ; avant, elles pouvaient être perdues.
+
+Vérifié le 15/12/2026 : 147/147 tests unitaires, E2E 23/23 dans Chrome, Edge et Firefox.
+
 **Reste à faire** :
-- partie 4 : interactions, autres formes et nature du mot (avec l'accord et la conjugaison), palettes de couleurs, modification de plusieurs cases à la fois ;
-- créer, renommer, choisir et supprimer une grille.
+- partie 5 : interactions, autres formes et nature du mot (avec l'accord et la conjugaison), palettes de couleurs, modification de plusieurs cases à la fois .
 
 ## 4. Phases suivantes (à valider une par une)
 

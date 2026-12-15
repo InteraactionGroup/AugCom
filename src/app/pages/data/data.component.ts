@@ -5,6 +5,7 @@ import {PersonalImageService} from '../../core/media/personal-image.service';
 import {AUGCOM_FILE_EXTENSION, AugcomFile, AugcomFileError, parseAugcomFile, serializeAugcomFile} from '../../core/storage/augcom-file';
 import {BackupService} from '../../core/storage/backup.service';
 import {WorkspaceService} from '../../core/storage/workspace.service';
+import {downloadJson, safeFileName} from '../../shared/download';
 
 /** Message affiché après une action (traduit à l'affichage, donc suit le changement de langue). */
 interface Message {
@@ -75,7 +76,7 @@ export class DataComponent implements OnInit {
     await this.run(async () => {
       const file = await this.backup.createBackup();
       const name = this.i18n.t('data.export.backupFile', {date: new Date().toISOString().slice(0, 10)}) + AUGCOM_FILE_EXTENSION;
-      this.download(serializeAugcomFile(file), name);
+      downloadJson(this.document, serializeAugcomFile(file), name);
       this.message.set({kind: 'success', key: 'data.export.done', params: {name}});
     }, 'data.export.error');
   }
@@ -86,7 +87,7 @@ export class DataComponent implements OnInit {
     await this.run(async () => {
       const file = await this.backup.createBoardExport(board.id);
       const name = safeFileName(board.name) + AUGCOM_FILE_EXTENSION;
-      this.download(serializeAugcomFile(file), name);
+      downloadJson(this.document, serializeAugcomFile(file), name);
       this.message.set({kind: 'success', key: 'data.export.done', params: {name}});
     }, 'data.export.error');
   }
@@ -176,19 +177,6 @@ export class DataComponent implements OnInit {
     }
   }
 
-  /** Propose le fichier au téléchargement (seul accès direct au DOM de la page, sans alternative). */
-  private download(content: string, name: string): void {
-    const url = URL.createObjectURL(new Blob([content], {type: 'application/json'}));
-    const link = this.document.createElement('a');
-    link.href = url;
-    link.download = name;
-    link.rel = 'noopener';
-    this.document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  }
-
   private async readStorageState(): Promise<void> {
     const storage = this.document.defaultView?.navigator.storage;
     try {
@@ -210,10 +198,4 @@ export class DataComponent implements OnInit {
     const date = new Date(iso);
     return Number.isNaN(date.getTime()) ? '?' : new Intl.DateTimeFormat(this.i18n.language(), {dateStyle: 'long', timeStyle: 'short'}).format(date);
   }
-}
-
-/** Nom de fichier sans caractère interdit par les systèmes de fichiers courants. */
-export function safeFileName(name: string): string {
-  const cleaned = name.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/^[\s.]+|[\s.]+$/g, '').slice(0, 80);
-  return cleaned || 'augcom';
 }

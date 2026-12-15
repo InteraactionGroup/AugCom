@@ -24,8 +24,10 @@ export const EN: Record<TranslationKey, string> = {
 
   'title.communication': 'Communicate',
   'title.settings': 'Settings',
+  'title.boards': 'My boards',
   'app.nav.communication': 'Communicate',
   'app.nav.settings': 'Settings',
+  'app.nav.boards': 'Boards',
 
   // Communication screen
   'comm.loading': 'Loading the board…',
@@ -144,6 +146,13 @@ export const EN: Record<TranslationKey, string> = {
   'help.edit.page': 'Pages: “New page” adds one; “Page settings” changes its name, number of columns and rows and background, makes it the home page or deletes it. To link a page, choose it under “Opens page” in a tile.',
   'help.edit.p2': 'Personal images: in a tile\'s window, choose an image on the device, take a photo (tablet, phone) or reuse one from “My images”. They stay on this device and are included in backups and exported boards: bear this in mind before sharing a board with photos of people. The “Data” page lets you delete those no longer used.',
   'help.edit.link': 'Edit the board',
+  'help.boards.title': 'Managing boards',
+  'help.boards.p1': 'The “Boards” page shows all the boards of the profile. You can have several, for example one for home and one for school; the one you choose to use appears on the communication screen.',
+  'help.boards.new': 'New board: give it a name, start from an empty board or the sample board, then fill it in.',
+  'help.boards.duplicate': 'Duplicate: handy for trying changes without touching the original board.',
+  'help.boards.export': 'Export: saves the board and its images to an .augcom file, to keep or share it.',
+  'help.boards.delete': 'Delete: this is permanent, after confirmation. The last board of a profile cannot be deleted.',
+  'help.boards.link': 'Open the Boards page',
 
   // Settings
   'settings.title': 'Settings',
@@ -181,6 +190,27 @@ export const EN: Record<TranslationKey, string> = {
   'settings.editing': 'Editing the board',
   'settings.editButton': 'Show the pencil on the communication screen',
   'settings.editButtonHint': 'Without the pencil, the person communicating does not open editing by mistake. It stays available from here.',
+  'boards.title': 'My boards',
+  'boards.intro': 'Boards of the profile “{name}”. Only one is open at a time: the one on the communication screen.',
+  'boards.isOpen': 'Open board',
+  'boards.info': 'Pages: {pages} · changed on {date}',
+  'boards.actionLabel': '{action}: {name}',
+  'boards.use': 'Use',
+  'boards.rename': 'Rename',
+  'boards.export': 'Export',
+  'boards.name': 'Board name',
+  'boards.copyName': '{name} (copy)',
+  'boards.renamed': 'Board renamed: “{name}”.',
+  'boards.duplicated': 'Board “{name}” created.',
+  'boards.deleted': 'Board “{name}” deleted.',
+  'boards.deleteWarning': 'Delete “{name}” and all its pages? This is permanent. To keep a copy, export it first.',
+  'boards.error': 'The operation failed.',
+  'boards.new': 'New board',
+  'boards.content': 'Starting content',
+  'boards.content.empty': 'Empty board',
+  'boards.content.sample': 'Sample board',
+  'boards.create': 'Create and edit',
+  'boards.importLink': 'Import a board from an .augcom file',
 
   // Navigation
   'app.nav.label': 'Main navigation',
@@ -412,5 +442,7 @@ export const EN: Record<TranslationKey, string> = {
   'error.unknownBoard': 'Unknown board: {id}.',
   'error.noProfile': 'No profile open.',
   'error.noBoard': 'No board open.',
+  'error.lastBoard': 'A profile keeps at least one board: create another before deleting this one.',
+  'error.unsavedBoard': 'The latest changes to the open board could not be saved.',
   'error.imageUnreadable': 'This file cannot be read as an image. Try a photo, or a JPEG, PNG or WebP image.',
 };
