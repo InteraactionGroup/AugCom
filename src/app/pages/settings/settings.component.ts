@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy, Component, computed, inject} from '@angular/core';
+import {RouterLink} from '@angular/router';
 import {I18nService, TranslationKey} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
 import {IMAGE_POSITIONS, ProfileSettings, THEMES, TILE_CONTENTS} from '../../core/model/settings.model';
@@ -11,7 +12,7 @@ import {WorkspaceService} from '../../core/storage/workspace.service';
  */
 @Component({
   selector: 'app-settings',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, RouterLink],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,6 +55,12 @@ export class SettingsComponent {
   protected setSelection<K extends keyof ProfileSettings['selection']>(name: K, value: ProfileSettings['selection'][K]): void {
     this.workspace.updateSettings(settings => {
       settings.selection[name] = value;
+    });
+  }
+
+  protected setEditButton(showButton: boolean): void {
+    this.workspace.updateSettings(settings => {
+      settings.editing.showButton = showButton;
     });
   }
 

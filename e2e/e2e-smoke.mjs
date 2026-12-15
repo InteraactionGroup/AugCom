@@ -500,6 +500,40 @@ async function scenarios(browser, base, missing, check, server) {
     added.fits && added.focus === 'tile-text' && added.small.length === 0 && added.moving === 'soleil' && edited.kept,
     JSON.stringify({added, edited}));
 
+  // Pages : une case crée la page qu'elle ouvre, la page est réglée, ouverte en communication, puis supprimée.
+  // Le crayon masqué dans les réglages disparaît de l'écran de communication.
+  const pagesMade = JSON.parse(await run(a, `const q=s=>document.querySelector(s);
+    const type=(s,v)=>{const i=q(s);i.value=v;i.dispatchEvent(new Event(i.tagName==='SELECT'?'change':'input'));};
+    const small=dialog=>[...dialog.querySelectorAll('button,select,input')].map(c=>c.matches('[type=checkbox]')?c.closest('label'):c)
+      .filter(c=>c.getBoundingClientRect().height<43.5).map(c=>c.id||c.textContent.trim());
+    q('[data-area-id=free-3-0]').click();await until(()=>q('app-tile-editor dialog[open]'));
+    type('#tile-text','jeux');type('#tile-folder','new');await sleep(100);q('[data-testid=tile-save]').click();
+    await until(()=>[...q('#edit-page').options].some(o=>o.text==='jeux'));
+    type('#edit-page',[...q('#edit-page').options].find(o=>o.text==='jeux').value);
+    await until(()=>q('main h1').textContent.includes('jeux'));
+    q('[data-testid=page-settings]').click();const dialog=await until(()=>q('app-page-editor dialog[open]'));
+    const tooSmall=small(dialog);
+    type('#page-name','Mes jeux');type('#page-columns','4');await sleep(100);q('[data-testid=page-save]').click();
+    await until(()=>q('main h1').textContent.includes('Mes jeux')&&document.querySelectorAll('.empty').length===8);
+    const fits=document.documentElement.scrollHeight<=innerHeight;
+    q('[data-testid=edit-done]').click();await until(()=>document.querySelectorAll('app-tile button').length===6);
+    [...document.querySelectorAll('app-tile button')].find(t=>t.textContent.includes('jeux')).click();
+    await until(()=>q('.board-nav__title').textContent.trim()==='Mes jeux');
+    q('[data-testid=clear]').click();q('[data-testid=edit-board]').click();
+    await until(()=>q('main h1').textContent.includes('Modifier la page Mes jeux'));
+    q('[data-testid=page-settings]').click();await until(()=>q('[data-testid=page-delete]'));q('[data-testid=page-delete]').click();
+    await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+    [...document.querySelectorAll('app-edit-tile button')].find(t=>t.textContent.includes('jeux')).click();await sleep(100);
+    q('[data-testid=edit-delete]').click();await until(()=>document.querySelectorAll('app-edit-tile').length===5);
+    const pages=q('#edit-page').options.length;
+    location.hash='#/reglages';(await until(()=>q('[data-testid=edit-button]'))).click();
+    location.hash='#/';await until(()=>document.querySelectorAll('app-tile button').length===5);
+    const hidden=!q('[data-testid=edit-board]');
+    location.hash='#/reglages';(await until(()=>q('[data-testid=edit-button]'))).click();await sleep(900);
+    return JSON.stringify({tooSmall,fits,pages,hidden});`));
+  check('pages : créée depuis une case, réglée, ouverte en communication, supprimée ; crayon masqué par le réglage',
+    pagesMade.tooSmall.length === 0 && pagesMade.fits && pagesMade.pages === 5 && pagesMade.hidden, JSON.stringify(pagesMade));
+
   // Contrôles d'accessibilité automatiques sur chaque page (complément, pas un audit complet).
   const audit = [];
   for (const route of ROUTES) {

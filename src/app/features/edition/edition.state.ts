@@ -1,5 +1,5 @@
 import {computed, inject, Injectable, signal} from '@angular/core';
-import {duplicateTile, moveTile, putTile} from '../../core/model/board-editing';
+import {createPage, deletePage, duplicateTile, moveTile, putTile} from '../../core/model/board-editing';
 import {Board, Page, Tile} from '../../core/model/board.model';
 import {WorkspaceService} from '../../core/storage/workspace.service';
 
@@ -43,10 +43,16 @@ export class EditionState {
     this.moving.set(false);
   }
 
-  /** Ajoute ou remplace une case de la page. */
-  save(tile: Tile): void {
+  /** Ajoute ou remplace une case de la page ; `newPage` crée aussi la page (au nom de la case) qu'elle ouvre. */
+  save(tile: Tile, newPage = false): void {
     this.change((board, page) => {
-      putTile(board, page.id, tile);
+      let saved = tile;
+      if (newPage) {
+        const target = createPage(tile.forms[0].text, page);
+        board.pages.push(target);
+        saved = {...tile, targetPageId: target.id};
+      }
+      putTile(board, page.id, saved);
       return true;
     });
     this.select(tile.id);
@@ -80,6 +86,25 @@ export class EditionState {
       return true;
     });
     this.select(null);
+  }
+
+  /** Ajoute une page ou remplace celle qui a le même identifiant, puis la montre. */
+  savePage(page: Page, home: boolean): void {
+    this.change(board => {
+      const index = board.pages.findIndex(item => item.id === page.id);
+      if (index >= 0) board.pages[index] = page;
+      else board.pages.push(page);
+      if (home) board.homePageId = page.id;
+      return true;
+    });
+    this.openPage(page.id);
+  }
+
+  /** Supprime la page montrée (sauf la page d'accueil) et revient à l'accueil de la grille. */
+  deletePage(): boolean {
+    if (!this.change((board, page) => deletePage(board, page.id))) return false;
+    this.openPage(null);
+    return true;
   }
 
   /** Rétablit la grille d'avant la dernière modification et montre la page concernée. */

@@ -36,7 +36,8 @@
     <div class="ac-field">
       <label for="tile-folder">{{ 'tileEditor.folder' | t }}</label>
       <select id="tile-folder" (change)="setFolder(valueOf($event))">
-        <option value="" [selected]="!draft().targetPageId">{{ 'tileEditor.folder.none' | t }}</option>
+        <option value="" [selected]="!draft().targetPageId && !newPage()">{{ 'tileEditor.folder.none' | t }}</option>
+        <option [value]="NEW_PAGE" [selected]="newPage()">{{ 'tileEditor.folder.new' | t }}</option>
         @for (item of pages(); track item.id) {
           <option [value]="item.id" [selected]="draft().targetPageId === item.id">{{ item.name }}</option>
         }

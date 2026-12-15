@@ -46,6 +46,13 @@
   }
 }
 
+// Écran étroit : icône seule (le nom accessible et l'infobulle restent).
+.edit-head__action span {
+  @media (max-width: 60rem) {
+    display: none;
+  }
+}
+
 .edit-status {
   margin: 0;
   padding: var(--ac-space-1) var(--ac-space-2);

@@ -1,5 +1,5 @@
 import {contrastRatio, toHexColor} from '../../shared/color';
-import {canPlace, createTile, duplicateTile, freeCells, moveTile, putTile} from './board-editing';
+import {canPlace, countFolders, createPage, createTile, deletePage, duplicateTile, freeCells, minimumSize, moveTile, putTile} from './board-editing';
 import {Page} from './board.model';
 import {parseBoard} from './board-validation';
 import {createStarterBoard} from './starter-board';
@@ -66,6 +66,20 @@ describe('Modification des cases d\'une page', () => {
     putTile(board, home.id, {...tile, x: 4});
     expect(home.tiles).toHaveLength(6);
     expect(board.metadata.libraries).toStrictEqual(['mulberry-symbols', 'essai']);
+    expect(parseBoard(board)).toStrictEqual(board);
+  });
+
+  it('pages : création sur le modèle d\'une autre, taille minimale, suppression et dossiers', () => {
+    const board = createStarterBoard('profil', 'fr');
+    const [home, fruits] = board.pages;
+    expect(createPage('Jeux', fruits)).toMatchObject({name: 'Jeux', columns: 5, rows: 2, gap: 5, tiles: []});
+    expect(minimumSize(home)).toStrictEqual({columns: 3, rows: 2});
+    expect(minimumSize(createPage('Vide', home))).toStrictEqual({columns: 1, rows: 1});
+    expect(countFolders(board, fruits.id)).toBe(1);
+    expect(deletePage(board, home.id)).toBe(false);
+    expect(deletePage(board, fruits.id)).toBe(true);
+    expect(board.pages).toHaveLength(4);
+    expect(home.tiles.find(tile => tile.forms[0].text === 'fruits')!.targetPageId).toBeNull();
     expect(parseBoard(board)).toStrictEqual(board);
   });
 

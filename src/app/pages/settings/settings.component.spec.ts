@@ -1,4 +1,5 @@
 import {TestBed} from '@angular/core/testing';
+import {provideRouter} from '@angular/router';
 import {createId} from '../../core/model/ids';
 import {APP_DB_NAME, AppDatabase} from '../../core/storage/app-database';
 import {AugcomRepository} from '../../core/storage/augcom-repository';
@@ -12,7 +13,7 @@ describe('Réglages et thème', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [SettingsComponent],
-      providers: [{provide: APP_DB_NAME, useValue: `AugComDB-test-${createId()}`}],
+      providers: [provideRouter([]), {provide: APP_DB_NAME, useValue: `AugComDB-test-${createId()}`}],
     });
   });
 
@@ -92,6 +93,18 @@ describe('Réglages et thème', () => {
     await fixture.whenStable();
     expect(el.querySelector('[role=note]')?.textContent).toContain('No English voice');
     i18n.setLanguage('fr');
+  });
+
+  it('masquer le bouton de modification est enregistré ; l\'édition reste accessible depuis les réglages', async () => {
+    const fixture = TestBed.createComponent(SettingsComponent);
+    const workspace = TestBed.inject(WorkspaceService);
+    await workspace.start();
+    await fixture.whenStable();
+    const el: HTMLElement = fixture.nativeElement;
+    el.querySelector<HTMLInputElement>('[data-testid=edit-button]')!.click();
+    await workspace.flush();
+    expect((await TestBed.inject(AugcomRepository).getSettings(workspace.profile()!.id)).editing).toStrictEqual({showButton: false});
+    expect(el.querySelector('a[href="/edition"]')).not.toBeNull();
   });
 
   it('les nombres décimaux s\'écrivent à la façon de la langue', async () => {

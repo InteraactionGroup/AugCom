@@ -30,11 +30,13 @@
         <app-icon name="home"/>
       </button>
       <h1 class="board-nav__title" tabindex="-1">{{ state.page()?.name }}</h1>
-      <a class="ac-button ac-button--icon board-nav__edit" data-testid="edit-board" routerLink="/edition"
-         [queryParams]="{page: state.page()?.id}"
-         [attr.aria-label]="'comm.nav.edit' | t" [title]="'comm.nav.edit' | t">
-        <app-icon name="edit"/>
-      </a>
+      @if (workspace.settings().editing.showButton) {
+        <a class="ac-button ac-button--icon board-nav__edit" data-testid="edit-board" routerLink="/edition"
+           [queryParams]="{page: state.page()?.id}"
+           [attr.aria-label]="'comm.nav.edit' | t" [title]="'comm.nav.edit' | t">
+          <app-icon name="edit"/>
+        </a>
+      }
     </nav>
 
     @if (state.page(); as page) {

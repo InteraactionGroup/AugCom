@@ -55,7 +55,8 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: 'modifier',
     title: 'help.edit.title',
     paragraphs: ['help.edit.p1', 'help.edit.p2'],
-    list: ['help.edit.add', 'help.edit.modify', 'help.edit.move', 'help.edit.delete', 'help.edit.undo'],
+    list: ['help.edit.add', 'help.edit.modify', 'help.edit.move', 'help.edit.delete', 'help.edit.page',
+      'help.edit.undo'],
     link: {route: '/edition', label: 'help.edit.link'},
   },
   {
@@ -78,7 +79,8 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: 'reglages',
     title: 'help.settings.title',
     paragraphs: ['help.settings.p1'],
-    list: ['help.settings.appearance', 'help.settings.speech', 'help.settings.selection', 'help.settings.language'],
+    list: ['help.settings.appearance', 'help.settings.speech', 'help.settings.selection', 'help.settings.editing',
+      'help.settings.language'],
     link: {route: '/reglages', label: 'help.settings.link'},
   },
   {

@@ -52,6 +52,10 @@ export interface ProfileSettings {
     tileBorder: string | null;
     tileText: string | null;
   };
+  editing: {
+    /** Montrer le bouton de modification (crayon) sur l'écran de communication. */
+    showButton: boolean;
+  };
   palettes: Palette[];
 }
 
@@ -111,6 +115,7 @@ export function defaultSettings(language: Language = 'fr'): ProfileSettings {
       tileBorder: null,
       tileText: null,
     },
+    editing: {showButton: true},
     palettes: DEFAULT_PALETTES.map(palette => ({name: palette.name, colors: [...palette.colors]})),
   };
 }
@@ -122,6 +127,7 @@ export function normalizeSettings(value: unknown): ProfileSettings {
   const selection = asRecord(source['selection']);
   const speech = asRecord(source['speech']);
   const display = asRecord(source['display']);
+  const editing = asRecord(source['editing']);
   const limits = SETTINGS_LIMITS;
 
   return {
@@ -145,6 +151,9 @@ export function normalizeSettings(value: unknown): ProfileSettings {
       tileBackground: isColor(display['tileBackground']) ? display['tileBackground'] : null,
       tileBorder: isColor(display['tileBorder']) ? display['tileBorder'] : null,
       tileText: isColor(display['tileText']) ? display['tileText'] : null,
+    },
+    editing: {
+      showButton: typeof editing['showButton'] === 'boolean' ? editing['showButton'] : defaults.editing.showButton,
     },
     palettes: normalizePalettes(source['palettes'], defaults.palettes),
   };

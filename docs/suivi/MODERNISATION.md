@@ -208,7 +208,7 @@ Bilan des tests : 115/115 unitaires ; E2E 19/19 dans Chrome, Edge et Firefox.
 
 ## 3 nonies. Report de la v1 — édition des grilles
 
-**Partie 1, cases (en place le 15/12/2026, à valider)** : écran `#/edition`, ouvert par le crayon de l'écran de communication sur la page affichée.
+**Partie 1, cases (commitée le 15/12/2026, 5cd294d5)** : écran `#/edition`, ouvert par le crayon de l'écran de communication sur la page affichée.
 - ajouter (place libre), modifier, déplacer (échange entre cases de même taille), dupliquer, supprimer ; annulation des 50 dernières modifications tant que l'on reste sur l'écran ;
 - fenêtre d'une case : mot, texte prononcé, pictogramme (recherche dans le paquet installé), page ouverte, taille, couleurs, case masquée ; avertissement si le contraste du texte est inférieur à 4,5 ;
 - déplacement en deux appuis (choisir, puis toucher la nouvelle place) au lieu du glisser-déposer de la v1 : même geste au doigt, au clavier et avec les aides techniques. Glisser-déposer en complément : à décider ;
@@ -216,12 +216,19 @@ Bilan des tests : 115/115 unitaires ; E2E 19/19 dans Chrome, Edge et Firefox.
 
 Vérifié le 15/12/2026 : 129/129 tests unitaires, E2E 20/20 dans Chrome, Edge et Firefox, captures à 1024 × 768 et 320 × 640.
 
+**Partie 2, pages (en place le 15/12/2026, à valider)** :
+- « Nouvelle page » (même quadrillage et même fond que la page montrée) ; « Réglages de la page » : nom, colonnes et lignes (1 à 40, jamais plus petit que les cases présentes), espace entre les cases, fond, page d'accueil, suppression ;
+- supprimer une page transforme les dossiers qui l'ouvraient en simples mots (leur nombre est affiché avant) ; la page d'accueil ne se supprime pas ; tout s'annule ;
+- dans la fenêtre d'une case, « Ouvre la page » propose de créer la page au nom de la case, en une seule modification ;
+- une page qu'aucune case n'ouvre est signalée dans ses réglages ;
+- **décision** : réglage du profil « Montrer le crayon sur l'écran de communication » (actif par défaut) ; masqué, l'édition reste accessible depuis les Réglages. Ce n'est pas une protection par mot de passe.
+
+Vérifié le 15/12/2026 : 135/135 tests unitaires, E2E 21/21 dans Chrome, Edge et Firefox.
+
 **Reste à faire** :
-- partie 2 : créer, renommer, dimensionner et supprimer des pages, page d'accueil de la grille ;
 - partie 3 : images personnelles (fichier, réduction de la taille) ;
 - partie 4 : interactions, autres formes et nature du mot (avec l'accord et la conjugaison), palettes de couleurs, modification de plusieurs cases à la fois ;
-- créer, renommer, choisir et supprimer une grille ;
-- protéger l'accès à l'édition pendant la communication : à décider.
+- créer, renommer, choisir et supprimer une grille.
 
 ## 4. Phases suivantes (à valider une par une)
 

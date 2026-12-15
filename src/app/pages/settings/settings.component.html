@@ -101,6 +101,19 @@
       </div>
       <p class="ac-field__hint">{{ 'settings.selectionHint' | t }}</p>
     </section>
+
+    <section class="ac-card" aria-labelledby="settings-editing">
+      <h2 id="settings-editing">{{ 'settings.editing' | t }}</h2>
+      <div class="ac-choices">
+        <label>
+          <input type="checkbox" data-testid="edit-button" [checked]="settings().editing.showButton"
+                 (change)="setEditButton($any($event.target).checked)">
+          {{ 'settings.editButton' | t }}
+        </label>
+      </div>
+      <p class="ac-field__hint">{{ 'settings.editButtonHint' | t }}</p>
+      <a class="ac-button" routerLink="/edition">{{ 'comm.nav.edit' | t }}</a>
+    </section>
   } @else if (workspace.state() === 'loading') {
     <p role="status">{{ 'data.loading' | t }}</p>
   } @else {

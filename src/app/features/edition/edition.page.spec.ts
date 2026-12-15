@@ -168,6 +168,76 @@ describe('Écran d\'édition', () => {
     expect(el.querySelector('[data-testid=edit-undo]')!.getAttribute('aria-disabled')).toBe('true');
   });
 
+  it('crée une page, la règle, en fait l\'accueil ; nom vide et quadrillage trop petit refusés', async () => {
+    await click('page-add');
+    expect(document.activeElement?.id).toBe('page-name');
+    await click('page-save');
+    expect(el.querySelector('#page-name-error')).not.toBeNull();
+    await type('#page-name', ' Jeux ');
+    await type('#page-columns', '3');
+    await click('page-save');
+    const board = workspace.board()!;
+    expect(board.pages).toHaveLength(6);
+    expect(board.pages[5]).toMatchObject({name: 'Jeux', columns: 3, rows: 2, tiles: []});
+    expect(el.querySelector('h1')!.textContent).toBe('Modifier la page Jeux');
+    expect(document.activeElement).toBe(el.querySelector('h1'));
+
+    await click('page-settings');
+    expect(el.querySelector('[data-testid=page-folders]')!.textContent).toContain('Aucune case');
+    await click('page-home');
+    await click('page-save');
+    expect(workspace.board()!.homePageId).toBe(board.pages[5].id);
+    await click('edit-undo');
+    expect(workspace.board()!.homePageId).toBe(board.pages[0].id);
+    await click('edit-undo');
+    expect(workspace.board()!.pages).toHaveLength(5);
+
+    expect(el.querySelector('h1')!.textContent).toBe('Modifier la page Accueil');
+    await click('page-settings');
+    expect(el.querySelector('[data-testid=page-delete]')).toBeNull();
+    for (const value of ['2', '41', '', '2.5']) {
+      await type('#page-columns', value);
+      await click('page-save');
+      expect(el.querySelector('[data-testid=page-size-error]')).not.toBeNull();
+    }
+    await type('#page-columns', '3');
+    await click('page-save');
+    expect(home().columns).toBe(3);
+  });
+
+  it('supprime une page : ses dossiers deviennent des mots, et Annuler rétablit tout', async () => {
+    const before = structuredClone(workspace.board()!.pages);
+    const select = el.querySelector<HTMLSelectElement>('[data-testid=edit-page]')!;
+    select.value = before[1].id;
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    await click('page-settings');
+    expect(el.querySelector('[data-testid=page-folders]')!.textContent).toContain(': 1.');
+    await click('page-delete');
+    expect(workspace.board()!.pages).toHaveLength(4);
+    expect(find('fruits')!.targetPageId).toBeNull();
+    expect(el.querySelector('h1')!.textContent).toBe('Modifier la page Accueil');
+    await click('edit-undo');
+    expect(workspace.board()!.pages).toStrictEqual(before);
+    expect(el.querySelector('h1')!.textContent).toBe('Modifier la page Fruits');
+  });
+
+  it('une case peut créer la page qu\'elle ouvre, en une seule modification', async () => {
+    await click(free(3, 0));
+    await type('#tile-text', 'jeux');
+    const folder = el.querySelector<HTMLSelectElement>('#tile-folder')!;
+    folder.value = 'new';
+    folder.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    await click('tile-save');
+    const created = workspace.board()!.pages[5];
+    expect(created).toMatchObject({name: 'jeux', columns: 5, rows: 2, tiles: []});
+    expect(find('jeux')!.targetPageId).toBe(created.id);
+    await click('edit-undo');
+    expect(workspace.board()!.pages).toHaveLength(5);
+    expect(find('jeux')).toBeUndefined();
+  });
+
   it('passe à une autre page et montre les cases masquées', async () => {
     workspace.updateBoard(board => {
       board.pages[1].tiles[0].hidden = true;

@@ -14,6 +14,8 @@ const ICONS = {
   duplicate: ['M9 9h11v11H9z', 'M15 9V4H4v11h5'],
   undo: ['M9 14L4 9l5-5', 'M4 9h10a6 6 0 0 1 0 12h-3'],
   add: ['M12 5v14', 'M5 12h14'],
+  settings: ['M4 7h9', 'M17 7h3', 'M15 5v4', 'M4 17h3', 'M11 17h9', 'M9 15v4'],
+  addPage: ['M13 3H6v18h12V8z', 'M13 3v5h5', 'M12 11v6', 'M9 14h6'],
   check: ['M5 13l4 4L19 7'],
 } as const;
 

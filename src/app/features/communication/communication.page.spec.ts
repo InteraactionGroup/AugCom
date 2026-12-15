@@ -45,6 +45,17 @@ describe('Écran de communication', () => {
     expect(el.querySelector('[data-testid=nav-back]')?.getAttribute('aria-disabled')).toBe('true');
   });
 
+  it('le crayon mène à la modification de la page affichée ; un réglage le masque', async () => {
+    const pencil = () => el.querySelector('[data-testid=edit-board]');
+    const workspace = TestBed.inject(WorkspaceService);
+    expect(pencil()?.getAttribute('href')).toBe(`/edition?page=${workspace.board()!.homePageId}`);
+    workspace.updateSettings(settings => {
+      settings.editing.showButton = false;
+    });
+    await settle();
+    expect(pencil()).toBeNull();
+  });
+
   it('un clic ajoute le mot à la phrase et le prononce', async () => {
     tile('moi').click();
     await settle();

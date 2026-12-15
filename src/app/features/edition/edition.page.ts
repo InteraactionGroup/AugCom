@@ -11,14 +11,15 @@ import {
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {I18nService, TranslationKey} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
-import {createTile, freeCells} from '../../core/model/board-editing';
-import {Tile} from '../../core/model/board.model';
+import {countFolders, createPage, createTile, freeCells} from '../../core/model/board-editing';
+import {Page, Tile} from '../../core/model/board.model';
 import {WorkspaceService} from '../../core/storage/workspace.service';
 import {IconComponent} from '../../shared/icon.component';
 import {GridArea, nextTile, readingOrder} from '../communication/tile-navigation';
 import {EditTileComponent} from './edit-tile.component';
 import {EditionState} from './edition.state';
-import {TileEditorComponent} from './tile-editor.component';
+import {PageChange, PageEditorComponent} from './page-editor.component';
+import {TileChange, TileEditorComponent} from './tile-editor.component';
 
 /** Emplacement affiché : une case, ou une place libre (`tile` nul). */
 interface EditArea extends GridArea {
@@ -40,7 +41,7 @@ interface Status {
  */
 @Component({
   selector: 'app-edition',
-  imports: [TranslatePipe, RouterLink, IconComponent, EditTileComponent, TileEditorComponent],
+  imports: [TranslatePipe, RouterLink, IconComponent, EditTileComponent, PageEditorComponent, TileEditorComponent],
   providers: [EditionState],
   templateUrl: './edition.page.html',
   styleUrl: './edition.page.scss',
@@ -69,6 +70,8 @@ export class EditionPage {
 
   /** Case ouverte dans la fenêtre de modification. */
   protected readonly editing = signal<{tile: Tile; isNew: boolean} | null>(null);
+  /** Page ouverte dans la fenêtre de réglage d'une page. */
+  protected readonly editingPage = signal<{page: Page; isNew: boolean; isHome: boolean; folders: number} | null>(null);
   protected readonly status = signal<Status>({key: 'edit.hint', params: {}});
 
   constructor() {
@@ -142,11 +145,48 @@ export class EditionPage {
     });
   }
 
-  protected saveTile(tile: Tile): void {
+  /** Ouvre la fenêtre de réglage de la page montrée, ou d'une nouvelle page. */
+  protected editPage(isNew: boolean): void {
+    const board = this.workspace.board();
+    const current = this.state.page();
+    if (!board || !current) return;
+    this.state.moving.set(false);
+    this.editingPage.set({
+      page: isNew ? createPage('', current) : current,
+      isNew,
+      isHome: !isNew && current.id === board.homePageId,
+      folders: isNew ? 0 : countFolders(board, current.id),
+    });
+  }
+
+  protected savePage({page, home}: PageChange): void {
+    const isNew = this.editingPage()?.isNew;
+    this.attempt(() => {
+      this.state.savePage(page, home);
+      this.status.set({key: isNew ? 'edit.status.pageAdded' : 'edit.status.pageModified', params: {page: page.name}});
+    });
+    this.closePageEditor();
+  }
+
+  protected deletePage(): void {
+    const name = this.state.page()?.name ?? '';
+    this.attempt(() => {
+      if (this.state.deletePage()) this.status.set({key: 'edit.status.pageDeleted', params: {page: name}});
+    });
+    this.closePageEditor();
+  }
+
+  /** Le focus va au titre : il annonce la page montrée, qui a pu changer. */
+  protected closePageEditor(): void {
+    this.editingPage.set(null);
+    afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('h1')?.focus(), {injector: this.injector});
+  }
+
+  protected saveTile({tile, newPage}: TileChange): void {
     const isNew = this.editing()?.isNew;
     this.attempt(() => {
-      this.state.save(tile);
-      this.say(isNew ? 'edit.status.added' : 'edit.status.modified', tile);
+      this.state.save(tile, newPage);
+      this.say(newPage ? 'edit.status.savedWithPage' : isNew ? 'edit.status.added' : 'edit.status.modified', tile);
     });
     this.closeEditor();
   }

@@ -29,6 +29,14 @@ const THEME_COLORS: Record<ColorPart, string> = {
   text: '--ac-color-tile-text',
 };
 const MIN_CONTRAST = 4.5;
+/** Valeur de la liste « Ouvre la page » pour une page à créer. */
+const NEW_PAGE = 'new';
+
+export interface TileChange {
+  tile: Tile;
+  /** Créer la page que la case ouvre (`tile.targetPageId` est alors nul). */
+  newPage: boolean;
+}
 
 /**
  * Fenêtre modale d'ajout ou de modification d'une case. Elle travaille sur une copie : rien
@@ -39,7 +47,7 @@ const MIN_CONTRAST = 4.5;
   selector: 'app-tile-editor',
   imports: [TranslatePipe, PictogramPickerComponent],
   templateUrl: './tile-editor.component.html',
-  styleUrl: './tile-editor.component.scss',
+  styleUrl: './edit-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TileEditorComponent {
@@ -53,12 +61,14 @@ export class TileEditorComponent {
   readonly isNew = input(false);
   readonly page = input.required<Page>();
   readonly pages = input.required<Page[]>();
-  readonly saved = output<Tile>();
+  readonly saved = output<TileChange>();
   readonly cancelled = output<void>();
 
   protected readonly colorParts: readonly ColorPart[] = ['background', 'border', 'text'];
   protected readonly draft = linkedSignal(() => structuredClone(this.tile()));
   protected readonly form = computed(() => this.draft().forms[0]);
+  protected readonly NEW_PAGE = NEW_PAGE;
+  protected readonly newPage = signal(false);
   private readonly submitted = signal(false);
   protected readonly textMissing = computed(() => this.submitted() && !this.form().text.trim());
   protected readonly fits = computed(() => {
@@ -100,7 +110,8 @@ export class TileEditorComponent {
   }
 
   protected setFolder(pageId: string): void {
-    this.update({targetPageId: pageId || null});
+    this.newPage.set(pageId === NEW_PAGE);
+    this.update({targetPageId: this.newPage() ? null : pageId || null});
   }
 
   protected setSize(side: 'width' | 'height', value: string): void {
@@ -137,7 +148,7 @@ export class TileEditorComponent {
     }
     if (!this.fits()) return;
     this.updateForm({text: this.form().text.trim()});
-    this.saved.emit(this.draft());
+    this.saved.emit({tile: this.draft(), newPage: this.newPage()});
   }
 
   private effectiveColor(part: ColorPart): string {

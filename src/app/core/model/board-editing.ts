@@ -67,6 +67,40 @@ export function duplicateTile(page: Page, tileId: string): Tile | null {
   return copy;
 }
 
+/** Nouvelle page vide, avec le quadrillage et le fond de `like`. */
+export function createPage(name: string, like: Page): Page {
+  return {id: createId(), name, columns: like.columns, rows: like.rows, gap: like.gap, background: like.background, tiles: []};
+}
+
+/** Plus petit quadrillage qui contient toutes les cases de la page. */
+export function minimumSize(page: Page): {columns: number; rows: number} {
+  return {
+    columns: Math.max(1, ...page.tiles.map(tile => tile.x + tile.width)),
+    rows: Math.max(1, ...page.tiles.map(tile => tile.y + tile.height)),
+  };
+}
+
+/** Nombre de cases (dossiers) des autres pages qui ouvrent cette page. */
+export function countFolders(board: Board, pageId: string): number {
+  return board.pages.filter(page => page.id !== pageId)
+    .reduce((count, page) => count + page.tiles.filter(tile => tile.targetPageId === pageId).length, 0);
+}
+
+/**
+ * Supprime une page et ses cases ; les dossiers qui l'ouvraient deviennent de simples mots.
+ * Renvoie `false` sans rien changer pour la page d'accueil, qui doit toujours exister.
+ */
+export function deletePage(board: Board, pageId: string): boolean {
+  if (pageId === board.homePageId || !board.pages.some(page => page.id === pageId)) return false;
+  board.pages = board.pages.filter(page => page.id !== pageId);
+  for (const page of board.pages) {
+    for (const tile of page.tiles) {
+      if (tile.targetPageId === pageId) tile.targetPageId = null;
+    }
+  }
+  return true;
+}
+
 /** Ajoute la case à la page, ou remplace celle qui a le même identifiant. */
 export function putTile(board: Board, pageId: string, tile: Tile): void {
   const page = board.pages.find(item => item.id === pageId);
