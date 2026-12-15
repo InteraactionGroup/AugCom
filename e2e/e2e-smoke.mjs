@@ -637,6 +637,30 @@ async function scenarios(browser, base, missing, check, server) {
     palette.small === 0 && palette.smallSwatches === 0 && palette.count === 2 && palette.overflow <= 0 && colored.background === 'rgb(191, 239, 69)',
     JSON.stringify({palette, colored}));
 
+  // Plusieurs cases : choix au clavier (vraies touches), couleur commune, annulation en une fois.
+  await run(a, `const q=s=>document.querySelector(s);location.hash='#/edition';await until(()=>document.querySelectorAll('app-edit-tile').length===5);
+    q('[data-testid=edit-multiple]').click();await sleep(100);q('app-edit-tile button').focus();return 1;`);
+  await a.pressKey('Enter');
+  await a.pressKey('ArrowRight');
+  await a.pressKey('Enter');
+  const many = JSON.parse(await run(a, `const q=s=>document.querySelector(s);await sleep(100);
+    const chosen=document.querySelectorAll('app-edit-tile [aria-pressed=true]').length;q('[data-testid=edit-modify]').click();
+    const dialog=await until(()=>q('app-tiles-editor dialog[open]'));const focus=document.activeElement.id;
+    q('[data-testid=tiles-color-background] [data-testid=change-color]').click();await sleep(100);
+    for(const d of dialog.querySelectorAll('details'))d.open=true;
+    const palette=q('[data-testid=tiles-color-background] select');palette.value='2';palette.dispatchEvent(new Event('change'));await sleep(100);
+    q('[data-testid=tiles-color-background] input[type=radio][value="#ffe119"]').click();await sleep(100);
+    const small=[...dialog.querySelectorAll('button,select,input,summary')].map(c=>c.matches('[type=checkbox]')?c.closest('label'):c)
+      .filter(c=>c.getBoundingClientRect().height<(c.type==='radio'?41.5:43.5)).length;
+    const overflow=dialog.scrollWidth-dialog.clientWidth;
+    q('[data-testid=tiles-save]').click();await until(()=>!q('app-tiles-editor'));
+    const yellow=()=>[...document.querySelectorAll('app-edit-tile button')].filter(b=>getComputedStyle(b).backgroundColor==='rgb(255, 225, 25)').length;
+    const colored=yellow();q('[data-testid=edit-undo]').click();await sleep(900);
+    return JSON.stringify({chosen,focus,small,overflow,colored,undone:yellow()});`));
+  check('plusieurs cases : choisies au clavier, couleur commune, annulée en une fois',
+    many.chosen === 2 && many.focus === 'tiles-editor-title' && many.small === 0 && many.overflow <= 0 && many.colored === 2 && many.undone === 0,
+    JSON.stringify(many));
+
   // Grilles : création d'une grille vide, retour à la grille d'exemple, rechargement, suppression.
   const boards = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const cards=()=>[...document.querySelectorAll('[data-testid=board-card]')];
     location.hash='#/grilles';await until(()=>cards().length===2);const opened=cards().findIndex(c=>c.querySelector('[data-testid=board-open]'));

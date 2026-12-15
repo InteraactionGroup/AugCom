@@ -37,6 +37,8 @@ export class TileActionsComponent {
   private readonly i18n = inject(I18nService);
 
   readonly interactions = input.required<Interactions>();
+  /** Gestes dont les actions diffèrent selon les cases (modification de plusieurs cases). */
+  readonly mixed = input<readonly InteractionKind[]>([]);
   readonly changed = output<Interactions>();
 
   protected readonly kinds = INTERACTIONS;
@@ -48,6 +50,7 @@ export class TileActionsComponent {
 
   /** Actions du geste, dans leur ordre d'exécution, visibles sans ouvrir la liste. */
   protected summary(kind: InteractionKind): string {
+    if (this.mixed().includes(kind)) return this.i18n.t('tileActions.mixed');
     const names = this.interactions()[kind].map(action => this.i18n.t(this.key('action', action)));
     return names.length ? names.join(', ') : this.i18n.t('tileActions.none');
   }

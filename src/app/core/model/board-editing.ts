@@ -1,4 +1,4 @@
-import {Board, defaultInteractions, defaultTileStyle, Page, Tile} from './board.model';
+import {Board, defaultInteractions, defaultTileStyle, Interactions, Page, Tile, TileStyle} from './board.model';
 import {createId} from './ids';
 
 /** Rectangle occupé sur le quadrillage d'une page. */
@@ -99,6 +99,23 @@ export function deletePage(board: Board, pageId: string): boolean {
     }
   }
   return true;
+}
+
+/** Changement commun à plusieurs cases : ce qui est absent (ou `hidden` nul) reste propre à chacune. */
+export interface TilesChange {
+  style: Partial<TileStyle>;
+  interactions: Partial<Interactions>;
+  hidden: boolean | null;
+}
+
+export function changeTiles(page: Page, tileIds: readonly string[], {style, interactions, hidden}: TilesChange): void {
+  for (const tile of page.tiles) {
+    if (!tileIds.includes(tile.id)) continue;
+    tile.style = {...tile.style, ...style};
+    // Copie par case : les listes d'actions ne doivent pas être partagées.
+    tile.interactions = {...tile.interactions, ...structuredClone(interactions)};
+    tile.hidden = hidden ?? tile.hidden;
+  }
 }
 
 /** Ajoute la case à la page, ou remplace celle qui a le même identifiant. */

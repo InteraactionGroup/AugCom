@@ -11,7 +11,7 @@ import {
 import {ActivatedRoute, RouterLink} from '@angular/router';
 import {I18nService, TranslationKey} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
-import {countFolders, createPage, createTile, freeCells} from '../../core/model/board-editing';
+import {countFolders, createPage, createTile, freeCells, TilesChange} from '../../core/model/board-editing';
 import {Page, Tile} from '../../core/model/board.model';
 import {WorkspaceService} from '../../core/storage/workspace.service';
 import {IconComponent} from '../../shared/icon.component';
@@ -20,6 +20,7 @@ import {EditTileComponent} from './edit-tile.component';
 import {EditionState} from './edition.state';
 import {PageChange, PageEditorComponent} from './page-editor.component';
 import {TileChange, TileEditorComponent} from './tile-editor.component';
+import {TilesEditorComponent} from './tiles-editor.component';
 
 /** Emplacement affiché : une case, ou une place libre (`tile` nul). */
 interface EditArea extends GridArea {
@@ -28,7 +29,7 @@ interface EditArea extends GridArea {
 
 interface Status {
   key: TranslationKey;
-  params: Record<string, string>;
+  params: Record<string, string | number>;
 }
 
 /**
@@ -36,12 +37,13 @@ interface Status {
  *
  * On choisit une case puis une opération (modifier, déplacer, dupliquer, supprimer) ; une
  * place libre ajoute une case. Le déplacement se fait en deux appuis, sans glisser : il est
- * donc identique au doigt, à la souris, au clavier et avec les aides techniques. Au clavier,
+ * donc identique au doigt, à la souris, au clavier et avec les aides techniques. « Plusieurs
+ * cases » permet d'en choisir plusieurs, à modifier ou supprimer ensemble. Au clavier,
  * la grille est un seul arrêt de tabulation, comme en communication.
  */
 @Component({
   selector: 'app-edition',
-  imports: [TranslatePipe, RouterLink, IconComponent, EditTileComponent, PageEditorComponent, TileEditorComponent],
+  imports: [TranslatePipe, RouterLink, IconComponent, EditTileComponent, PageEditorComponent, TileEditorComponent, TilesEditorComponent],
   providers: [EditionState],
   templateUrl: './edition.page.html',
   styleUrl: './edition.page.scss',
@@ -70,6 +72,8 @@ export class EditionPage {
 
   /** Case ouverte dans la fenêtre de modification. */
   protected readonly editing = signal<{tile: Tile; isNew: boolean} | null>(null);
+  /** Cases ouvertes dans la fenêtre de modification de plusieurs cases. */
+  protected readonly editingMany = signal<Tile[] | null>(null);
   /** Page ouverte dans la fenêtre de réglage d'une page. */
   protected readonly editingPage = signal<{page: Page; isNew: boolean; isHome: boolean; folders: number} | null>(null);
   protected readonly status = signal<Status>({key: 'edit.hint', params: {}});
@@ -91,6 +95,10 @@ export class EditionPage {
   protected choose(area: EditArea): void {
     if (this.state.moving()) {
       this.moveTo(area);
+    } else if (this.state.multiple()) {
+      // Une place libre n'ajoute pas de case ici : un appui à côté ne doit pas perdre le choix.
+      if (area.tile) this.state.toggleSelected(area.tile.id);
+      this.sayCount();
     } else if (area.tile) {
       this.state.select(area.tile.id);
       this.say('edit.status.selected', area.tile);
@@ -101,9 +109,25 @@ export class EditionPage {
     }
   }
 
+  protected toggleMultiple(): void {
+    this.state.toggleMultiple();
+    const tile = this.state.selected();
+    if (this.state.multiple()) this.sayCount();
+    else if (tile) this.say('edit.status.selected', tile);
+    else this.say('edit.hint');
+  }
+
+  protected selectAll(): void {
+    this.state.selectAll();
+    this.sayCount();
+  }
+
   protected modify(): void {
     const tile = this.state.selected();
-    if (!tile) return;
+    if (!tile) {
+      if (this.state.selectedTiles().length) this.editingMany.set(this.state.selectedTiles());
+      return;
+    }
     this.state.moving.set(false);
     this.editing.set({tile, isNew: false});
   }
@@ -128,11 +152,13 @@ export class EditionPage {
   }
 
   protected remove(): void {
-    const tile = this.state.selected();
-    if (!tile) return;
+    const tiles = this.state.selectedTiles();
+    if (!tiles.length) return;
+    const [tile] = tiles;
     this.attempt(() => {
       this.state.deleteSelected();
-      this.say('edit.status.deleted', tile);
+      if (tiles.length === 1) this.say('edit.status.deleted', tile);
+      else this.status.set({key: 'edit.status.manyDeleted', params: {count: tiles.length}});
       this.focusArea(tile.x, tile.y);
     });
   }
@@ -191,6 +217,24 @@ export class EditionPage {
     this.closeEditor();
   }
 
+  /** Les cases restent choisies : on peut enchaîner une autre modification. */
+  protected saveMany(change: TilesChange | null): void {
+    const count = this.state.selectedTiles().length;
+    if (change) {
+      this.attempt(() => {
+        this.state.changeSelected(change);
+        this.status.set({key: 'edit.status.manyModified', params: {count}});
+      });
+    }
+    this.closeManyEditor();
+  }
+
+  protected closeManyEditor(): void {
+    const tile = this.editingMany()?.[0];
+    this.editingMany.set(null);
+    if (tile) this.focusArea(tile.x, tile.y);
+  }
+
   protected closeEditor(): void {
     const tile = this.editing()?.tile;
     this.editing.set(null);
@@ -202,6 +246,11 @@ export class EditionPage {
     if (event.key === 'Escape' && this.state.moving()) {
       event.preventDefault();
       this.toggleMove();
+      return;
+    }
+    if (event.key === 'Escape' && this.state.multiple()) {
+      event.preventDefault();
+      this.toggleMultiple();
       return;
     }
     const current = this.areaOf(event.target);
@@ -237,6 +286,10 @@ export class EditionPage {
 
   private say(key: TranslationKey, tile?: Tile): void {
     this.status.set({key, params: tile ? {word: tile.forms[0].text} : {}});
+  }
+
+  private sayCount(): void {
+    this.status.set({key: 'edit.status.many', params: {count: this.state.selectedTiles().length}});
   }
 
   private areaOf(target: EventTarget | null): EditArea | undefined {

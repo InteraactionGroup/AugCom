@@ -16,6 +16,7 @@ const ICONS = {
   add: ['M12 5v14', 'M5 12h14'],
   settings: ['M4 7h9', 'M17 7h3', 'M15 5v4', 'M4 17h3', 'M11 17h9', 'M9 15v4'],
   addPage: ['M13 3H6v18h12V8z', 'M13 3v5h5', 'M12 11v6', 'M9 14h6'],
+  selectMany: ['M4 4h7v7H4z', 'M13 13h7v7h-7z', 'M14 7l2 2 4-4', 'M4 17l2 2 4-4'],
   check: ['M5 13l4 4L19 7'],
 } as const;
 

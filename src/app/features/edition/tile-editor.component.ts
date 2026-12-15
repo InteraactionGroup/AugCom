@@ -30,26 +30,16 @@ import {
   PERSONS,
   TENSES,
   Tile,
-  TileStyle,
   WordForm,
 } from '../../core/model/board.model';
 import {MediaRecord} from '../../core/model/profile.model';
 import {WorkspaceService} from '../../core/storage/workspace.service';
-import {contrastRatio} from '../../shared/color';
 import {ColorFieldComponent} from './color-field.component';
 import {PersonalImageChoice, PersonalImagePickerComponent} from './personal-image-picker.component';
 import {PictogramPickerComponent} from './pictogram-picker.component';
 import {TileActionsComponent} from './tile-actions.component';
+import {COLOR_PARTS, ColorPart, effectiveColor, lowContrast} from './tile-colors';
 
-type ColorPart = keyof TileStyle;
-
-/** Couleurs du thème, utilisées quand ni la case ni le profil n'en choisissent une. */
-const THEME_COLORS: Record<ColorPart, string> = {
-  background: '--ac-color-tile-bg',
-  border: '--ac-color-tile-border',
-  text: '--ac-color-tile-text',
-};
-const MIN_CONTRAST = 4.5;
 /** Valeur de la liste « Ouvre la page » pour une page à créer. */
 const NEW_PAGE = 'new';
 
@@ -89,7 +79,7 @@ export class TileEditorComponent {
   readonly saved = output<TileChange>();
   readonly cancelled = output<void>();
 
-  protected readonly colorParts: readonly ColorPart[] = ['background', 'border', 'text'];
+  protected readonly colorParts = COLOR_PARTS;
   protected readonly draft = linkedSignal(() => structuredClone(this.tile()));
   protected readonly formIndex = signal(0);
   protected readonly form = computed(() => this.draft().forms[this.formIndex()]);
@@ -127,10 +117,8 @@ export class TileEditorComponent {
 
   /** Contraste du texte sur le fond, écrit dans la langue de l'interface, s'il est trop faible. */
   protected readonly lowContrast = computed(() => {
-    const {background, text} = this.draft().style;
-    if (!background && !text) return null;
-    const ratio = contrastRatio(this.effectiveColor('background'), this.effectiveColor('text'));
-    if (ratio >= MIN_CONTRAST) return null;
+    const ratio = lowContrast(this.draft().style, this.workspace.settings().display);
+    if (ratio === null) return null;
     // Arrondi vers le bas : 4,46 ne doit pas s'afficher « 4,5 ».
     return new Intl.NumberFormat(this.i18n.language()).format(Math.floor(ratio * 10) / 10);
   });
@@ -272,12 +260,8 @@ export class TileEditorComponent {
     this.saved.emit({tile: this.draft(), newPage: this.newPage()});
   }
 
-  /** Couleur affichée : celle de la case, sinon du profil, sinon du thème. */
   protected effectiveColor(part: ColorPart): string {
-    const {tileBackground, tileBorder, tileText} = this.workspace.settings().display;
-    const profile = {background: tileBackground, border: tileBorder, text: tileText}[part];
-    return this.draft().style[part] ?? profile
-      ?? getComputedStyle(document.documentElement).getPropertyValue(THEME_COLORS[part]);
+    return effectiveColor(this.draft().style, this.workspace.settings().display, part);
   }
 
   private update(changes: Partial<Tile>): void {

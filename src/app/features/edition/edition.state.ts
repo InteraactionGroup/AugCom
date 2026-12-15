@@ -1,5 +1,5 @@
 import {computed, inject, Injectable, signal} from '@angular/core';
-import {createPage, deletePage, duplicateTile, moveTile, putTile} from '../../core/model/board-editing';
+import {changeTiles, createPage, deletePage, duplicateTile, moveTile, putTile, TilesChange} from '../../core/model/board-editing';
 import {Board, Page, Tile} from '../../core/model/board.model';
 import {WorkspaceService} from '../../core/storage/workspace.service';
 
@@ -19,7 +19,9 @@ export class EditionState {
   /** Grilles d'avant chaque modification, de la plus ancienne à la plus récente. */
   private readonly history = signal<{board: Board; pageId: string}[]>([]);
 
-  readonly selectedId = signal<string | null>(null);
+  private readonly selectedIds = signal<readonly string[]>([]);
+  /** Un appui sur une case l'ajoute au choix ou l'en retire, au lieu de la choisir seule. */
+  readonly multiple = signal(false);
   /** On attend le choix de la nouvelle place de la case choisie. */
   readonly moving = signal(false);
 
@@ -30,7 +32,10 @@ export class EditionState {
     return board.pages.find(page => page.id === this.pageId())
       ?? board.pages.find(page => page.id === board.homePageId) ?? null;
   });
-  readonly selected = computed<Tile | null>(() => this.page()?.tiles.find(tile => tile.id === this.selectedId()) ?? null);
+  /** Cases choisies, dans l'ordre de la page. */
+  readonly selectedTiles = computed<Tile[]>(() => this.page()?.tiles.filter(tile => this.isSelected(tile.id)) ?? []);
+  /** La case choisie, s'il y en a exactement une. */
+  readonly selected = computed<Tile | null>(() => (this.selectedTiles().length === 1 ? this.selectedTiles()[0] : null));
   readonly canUndo = computed(() => this.history().length > 0);
 
   openPage(id: string | null): void {
@@ -38,9 +43,44 @@ export class EditionState {
     this.select(null);
   }
 
+  /** Choisit une seule case, ou aucune ; termine le choix de plusieurs cases. */
   select(id: string | null): void {
-    this.selectedId.set(id);
+    this.selectedIds.set(id ? [id] : []);
+    this.multiple.set(false);
     this.moving.set(false);
+  }
+
+  isSelected(id: string): boolean {
+    return this.selectedIds().includes(id);
+  }
+
+  /** Commence le choix de plusieurs cases (la case déjà choisie le reste) ou y met fin. */
+  toggleMultiple(): void {
+    if (this.multiple()) {
+      this.select(this.selected()?.id ?? null);
+    } else {
+      this.moving.set(false);
+      this.multiple.set(true);
+    }
+  }
+
+  /** Ajoute la case au choix ou l'en retire. */
+  toggleSelected(id: string): void {
+    this.selectedIds.update(ids => (ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]));
+  }
+
+  selectAll(): void {
+    this.moving.set(false);
+    this.selectedIds.set(this.page()?.tiles.map(tile => tile.id) ?? []);
+  }
+
+  /** Applique le même changement aux cases choisies, en une seule modification annulable. */
+  changeSelected(change: TilesChange): void {
+    const ids = this.selectedTiles().map(tile => tile.id);
+    this.change((_, page) => {
+      changeTiles(page, ids, change);
+      return true;
+    });
   }
 
   /** Ajoute ou remplace une case de la page ; `newPage` crée aussi la page (au nom de la case) qu'elle ouvre. */
@@ -78,11 +118,12 @@ export class EditionState {
     return copy;
   }
 
+  /** Supprime toutes les cases choisies, en une seule modification annulable. */
   deleteSelected(): void {
-    const tile = this.selected();
-    if (!tile) return;
+    const ids = this.selectedTiles().map(tile => tile.id);
+    if (!ids.length) return;
     this.change((_, page) => {
-      page.tiles = page.tiles.filter(item => item.id !== tile.id);
+      page.tiles = page.tiles.filter(item => !ids.includes(item.id));
       return true;
     });
     this.select(null);

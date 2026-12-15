@@ -248,7 +248,7 @@ Vérifié le 15/12/2026 : 147/147 tests unitaires, E2E 23/23 dans Chrome, Edge e
 
 Vérifié le 15/12/2026 : 150/150 tests unitaires, E2E 25/25 dans Chrome, Edge et Firefox.
 
-**Partie 6, palettes de couleurs (en place le 15/12/2026, à valider)** :
+**Partie 6, palettes de couleurs (commitée le 15/12/2026, 323949b4)** :
 - les couleurs d'une case et le fond d'une page se choisissent dans une palette du profil ou librement ; la palette choisie reste la même d'un champ à l'autre ;
 - chaque couleur a un nom pour les lecteurs d'écran (« vert clair, #bfef45 ») ; flèches du clavier pour passer de l'une à l'autre ;
 - Réglages : créer, modifier, supprimer (avec confirmation) une palette, rétablir celles d'origine ; les cases gardent leurs couleurs ;
@@ -256,8 +256,15 @@ Vérifié le 15/12/2026 : 150/150 tests unitaires, E2E 25/25 dans Chrome, Edge e
 
 Vérifié le 15/12/2026 : 155/155 tests unitaires, E2E 26/26 dans Chrome, Edge et Firefox.
 
-**Reste à faire** :
-- partie 7 : modification de plusieurs cases à la fois.
+**Partie 7, plusieurs cases à la fois (en place le 15/12/2026, à valider)** :
+- « Plusieurs cases » puis un appui sur chaque case (ou « Tout choisir ») ; Échap met fin au choix ;
+- changer ensemble couleurs, actions ou visibilité : seul ce qui est touché s'applique, le reste reste propre à chaque case ;
+- supprimer les cases choisies ; chaque opération s'annule en une fois ;
+- déplacer et dupliquer restent réservés à une seule case.
+
+Vérifié le 15/12/2026 : 158/158 tests unitaires, E2E 27/27 dans Chrome, Edge et Firefox.
+
+L'édition des grilles est complète.
 
 ## 4. Phases suivantes (à valider une par une)
 

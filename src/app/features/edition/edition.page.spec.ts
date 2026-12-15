@@ -326,6 +326,90 @@ describe('Écran d\'édition', () => {
     expect(home().background).toBe('#ff8991');
   });
 
+  it('plusieurs cases : choix, modification commune, une seule annulation', async () => {
+    const before = structuredClone(home().tiles);
+    const color = (part: string, selector: string) => el.querySelector<HTMLInputElement>(`[data-testid=tiles-color-${part}] ${selector}`)!;
+    await click(button('moi'));
+    await click('edit-multiple');
+    expect(button('moi').getAttribute('aria-pressed')).toBe('true');
+    await click(button('vous'));
+    expect(status()).toContain('Cases choisies : 2');
+    for (const tool of ['edit-move', 'edit-duplicate']) {
+      expect(el.querySelector(`[data-testid=${tool}]`)!.getAttribute('aria-disabled')).toBe('true');
+    }
+    // Une place libre n'ouvre rien et ne perd pas le choix.
+    await click(free(3, 0));
+    expect(el.querySelector('dialog')).toBeNull();
+    expect(status()).toContain('Cases choisies : 2');
+
+    // Rien de touché : rien d'enregistré.
+    await click('edit-modify');
+    await click('tiles-save');
+    expect(el.querySelector('[data-testid=edit-undo]')!.getAttribute('aria-disabled')).toBe('true');
+
+    await click('edit-modify');
+    await click(color('background', '[data-testid=change-color]'));
+    await click(color('background', 'input[type=radio][value="#000075"]'));
+    // Texte choisi aussi : la couleur par défaut dépend du thème (clair ou sombre) de la machine.
+    await click(color('text', '[data-testid=change-color]'));
+    await click(color('text', 'input[type=radio][value="#000000"]'));
+    expect(el.querySelector('[data-testid=tiles-contrast]')!.textContent).toContain('moi, vous');
+    await click(color('text', 'input[type=radio][value="#ffffff"]'));
+    expect(el.querySelector('[data-testid=tiles-contrast]')).toBeNull();
+    await select('#tiles-hidden', 'hide');
+    await click('tiles-save');
+    for (const word of ['moi', 'vous']) {
+      const old = before.find(tile => tile.forms[0].text === word)!;
+      expect(find(word)).toStrictEqual({...old, hidden: true, style: {...old.style, background: '#000075', text: '#ffffff'}});
+    }
+    expect(find('non')).toStrictEqual(before.find(tile => tile.forms[0].text === 'non'));
+    expect(status()).toContain('Cases modifiées : 2');
+    expect(button('vous').getAttribute('aria-pressed')).toBe('true');
+
+    await click('edit-undo');
+    expect(home().tiles).toStrictEqual(before);
+    expect(el.querySelector('[data-testid=edit-multiple]')!.getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('plusieurs cases : seuls les gestes modifiés changent, même si les actions différaient', async () => {
+    workspace.updateBoard(board => {
+      board.pages[0].tiles[0].interactions = {click: ['mute'], longPress: ['home'], doubleClick: []};
+    });
+    await fixture.whenStable();
+    const before = structuredClone(home().tiles);
+    await click('edit-multiple');
+    await click('edit-select-all');
+    expect(status()).toContain('Cases choisies : 5');
+    await click('edit-modify');
+    const gesture = (kind: string) => el.querySelector<HTMLElement>(`[data-testid=actions-${kind}]`)!;
+    expect(gesture('click').querySelector('summary')!.textContent).toContain('différent selon les cases');
+    expect(gesture('click').querySelectorAll(':checked')).toHaveLength(0);
+    await click(gesture('click').querySelector<HTMLElement>('input[value=speak]')!);
+    await click('tiles-save');
+    expect(home().tiles).toStrictEqual(before.map(tile => ({...tile, interactions: {...tile.interactions, click: ['speak']}})));
+  });
+
+  it('plusieurs cases : suppression annulée d\'un coup ; Échap met fin au choix', async () => {
+    const before = structuredClone(home().tiles);
+    await click('edit-multiple');
+    await click('edit-select-all');
+    await click(button('non'));
+    await click('edit-delete');
+    expect(home().tiles.map(tile => tile.forms[0].text)).toStrictEqual(['non']);
+    expect(status()).toContain('Cases supprimées : 4');
+    await click('edit-undo');
+    expect(home().tiles).toStrictEqual(before);
+
+    await click('edit-multiple');
+    await click('edit-select-all');
+    button('moi').dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+    await fixture.whenStable();
+    expect(el.querySelectorAll('app-edit-tile [aria-pressed=true]')).toHaveLength(0);
+    await click(button('moi'));
+    await click(button('vous'));
+    expect(el.querySelectorAll('app-edit-tile [aria-pressed=true]')).toHaveLength(1);
+  });
+
   it('autres formes : ajout, grammaire, forme de la case, suppression', async () => {
     const image = find('moi')!.forms[0].image;
     await click(button('moi'));
