@@ -129,16 +129,9 @@
     <fieldset class="group">
       <legend>{{ 'tileEditor.colors' | t }}</legend>
       @for (part of colorParts; track part) {
-        <div class="color">
-          <label class="check">
-            <input type="checkbox" [checked]="draft().style[part] !== null" (change)="toggleColor(part, $any($event.target).checked)">
-            {{ 'tileEditor.color.custom' | t: {part: partName(part)} }}
-          </label>
-          @if (draft().style[part]; as color) {
-            <input type="color" [value]="hex(color)" [attr.aria-label]="'tileEditor.color.value' | t: {part: partName(part)}"
-                   (input)="setColor(part, valueOf($event))">
-          }
-        </div>
+        <app-color-field [attr.data-testid]="'color-' + part" [value]="draft().style[part]" [initial]="effectiveColor(part)"
+                         [label]="'tileEditor.color.custom' | t: {part: partName(part)}"
+                         [valueLabel]="'tileEditor.color.value' | t: {part: partName(part)}" (changed)="setColor(part, $event)"/>
       }
       @if (lowContrast(); as ratio) {
         <p class="ac-message ac-message--error" role="status" data-testid="contrast">{{ 'tileEditor.contrast' | t: {ratio} }}</p>

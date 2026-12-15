@@ -301,6 +301,31 @@ describe('Écran d\'édition', () => {
   }
   const formButtons = () => [...el.querySelectorAll<HTMLElement>('[data-testid=tile-forms] button[aria-pressed]')];
 
+  it('couleurs : choisies dans une palette, dont le choix est commun à tous les champs', async () => {
+    const field = (part: string) => el.querySelector<HTMLElement>(`[data-testid=color-${part}]`)!;
+    const swatch = (part: string, color: string) => field(part).querySelector<HTMLInputElement>(`input[type=radio][value="${color}"]`)!;
+    await click(button('moi'));
+    await click('edit-modify');
+    expect(field('background').querySelector('[role=radiogroup]')).toBeNull();
+    await click(field('background').querySelector<HTMLElement>('input[type=checkbox]')!);
+    // « 22 couleurs » : les emplacements vides de la v1 ne sont pas montrés.
+    expect(field('background').querySelectorAll('input[type=radio]')).toHaveLength(22);
+    expect(swatch('background', '#9A6324').getAttribute('aria-label')).toBe('marron, #9a6324');
+    await select('[data-testid=color-background] select', '3');
+    await click(swatch('background', '#fcff00'));
+    expect(swatch('background', '#fcff00').checked).toBe(true);
+    await click(field('text').querySelector<HTMLElement>('input[type=checkbox]')!);
+    await click(swatch('text', '#004cff'));
+    await click('tile-save');
+    expect(find('moi')!.style).toStrictEqual({background: '#fcff00', border: null, text: '#004cff'});
+
+    await click('page-settings');
+    await click(field('page').querySelector<HTMLElement>('input[type=checkbox]')!);
+    await click(swatch('page', '#ff8991'));
+    await click('page-save');
+    expect(home().background).toBe('#ff8991');
+  });
+
   it('autres formes : ajout, grammaire, forme de la case, suppression', async () => {
     const image = find('moi')!.forms[0].image;
     await click(button('moi'));

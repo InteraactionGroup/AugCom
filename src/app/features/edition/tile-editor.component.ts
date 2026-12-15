@@ -35,7 +35,8 @@ import {
 } from '../../core/model/board.model';
 import {MediaRecord} from '../../core/model/profile.model';
 import {WorkspaceService} from '../../core/storage/workspace.service';
-import {contrastRatio, toHexColor} from '../../shared/color';
+import {contrastRatio} from '../../shared/color';
+import {ColorFieldComponent} from './color-field.component';
 import {PersonalImageChoice, PersonalImagePickerComponent} from './personal-image-picker.component';
 import {PictogramPickerComponent} from './pictogram-picker.component';
 import {TileActionsComponent} from './tile-actions.component';
@@ -67,7 +68,7 @@ export interface TileChange {
  */
 @Component({
   selector: 'app-tile-editor',
-  imports: [TranslatePipe, PersonalImagePickerComponent, PictogramPickerComponent, TileActionsComponent],
+  imports: [TranslatePipe, ColorFieldComponent, PersonalImagePickerComponent, PictogramPickerComponent, TileActionsComponent],
   templateUrl: './tile-editor.component.html',
   styleUrl: './edit-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -227,17 +228,9 @@ export class TileEditorComponent {
     this.update({hidden});
   }
 
-  /** Couleur propre à la case (au départ, celle qui s'affiche déjà) ou retour à la couleur par défaut. */
-  protected toggleColor(part: ColorPart, custom: boolean): void {
-    this.setColor(part, custom ? toHexColor(this.effectiveColor(part)) : null);
-  }
-
+  /** `null` : retour à la couleur par défaut. */
   protected setColor(part: ColorPart, color: string | null): void {
     this.update({style: {...this.draft().style, [part]: color}});
-  }
-
-  protected hex(color: string): string {
-    return toHexColor(color);
   }
 
   protected partName(part: ColorPart): string {
@@ -279,7 +272,8 @@ export class TileEditorComponent {
     this.saved.emit({tile: this.draft(), newPage: this.newPage()});
   }
 
-  private effectiveColor(part: ColorPart): string {
+  /** Couleur affichée : celle de la case, sinon du profil, sinon du thème. */
+  protected effectiveColor(part: ColorPart): string {
     const {tileBackground, tileBorder, tileText} = this.workspace.settings().display;
     const profile = {background: tileBackground, border: tileBorder, text: tileText}[part];
     return this.draft().style[part] ?? profile

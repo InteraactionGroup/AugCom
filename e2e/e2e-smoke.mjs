@@ -607,6 +607,36 @@ async function scenarios(browser, base, missing, check, server) {
   check('autres formes et actions : forme ajoutée dans l\'éditeur, choisie avec Maj + Entrée en communication, puis supprimée',
     forms.small.length === 0 && forms.overflow <= 0 && formChosen.text === 'je', JSON.stringify({forms, formChosen}));
 
+  // Palettes : créée dans les réglages, utilisée au clavier (vraies flèches) pour une case, puis supprimée.
+  const palette = JSON.parse(await run(a, `const q=s=>document.querySelector(s);
+    const type=(i,v,e='input')=>{i.value=v;i.dispatchEvent(new Event(e));};
+    location.hash='#/reglages';(await until(()=>q('[data-testid=palette-new]'))).click();
+    const name=await until(()=>q('#palette-name'));type(name,'Essai');type(q('app-palettes input[type=color]'),'#ffe119');await sleep(100);
+    q('[data-testid=palette-add-color]').click();await sleep(100);type(document.querySelectorAll('app-palettes input[type=color]')[1],'#bfef45');await sleep(100);
+    const small=[...document.querySelectorAll('app-palettes button,app-palettes input')].filter(c=>c.getBoundingClientRect().height<43.5).length;
+    q('[data-testid=palette-save]').click();await until(()=>document.querySelectorAll('[data-testid=palette]').length===8);
+    location.hash='#/edition';(await until(()=>[...document.querySelectorAll('app-edit-tile button')].find(t=>t.textContent.includes('moi')))).click();await sleep(100);
+    q('[data-testid=edit-modify]').click();const dialog=await until(()=>q('app-tile-editor dialog[open]'));
+    q('[data-testid=color-background] input[type=checkbox]').click();await sleep(100);
+    type(q('[data-testid=color-background] select'),'7','change');await sleep(100);
+    const colors=[...document.querySelectorAll('[data-testid=color-background] input[type=radio]')];
+    const smallSwatches=colors.filter(c=>c.getBoundingClientRect().height<41.5).length;
+    colors[0].click();colors[0].focus();
+    return JSON.stringify({small,smallSwatches,count:colors.length,overflow:dialog.scrollWidth-dialog.clientWidth});`));
+  await a.pressKey('ArrowRight');
+  const colored = JSON.parse(await run(a, `const q=s=>document.querySelector(s);await sleep(100);q('[data-testid=tile-save]').click();await until(()=>!q('app-tile-editor'));
+    q('[data-testid=edit-done]').click();
+    const tile=await until(()=>[...document.querySelectorAll('app-tile button')].find(t=>t.textContent.includes('moi')));const background=getComputedStyle(tile).backgroundColor;
+    q('[data-testid=edit-board]').click();(await until(()=>[...document.querySelectorAll('app-edit-tile button')].find(t=>t.textContent.includes('moi')))).click();await sleep(100);
+    q('[data-testid=edit-modify]').click();await until(()=>q('app-tile-editor dialog[open]'));
+    q('[data-testid=color-background] input[type=checkbox]').click();await sleep(100);q('[data-testid=tile-save]').click();await until(()=>!q('app-tile-editor'));
+    location.hash='#/reglages';(await until(()=>document.querySelectorAll('[data-testid=palette-delete]')[7])).click();
+    (await until(()=>q('[data-testid=palette-delete-confirm]'))).click();await until(()=>document.querySelectorAll('[data-testid=palette]').length===7);await sleep(900);
+    return JSON.stringify({background});`));
+  check('palettes : créée dans les réglages, couleur choisie aux flèches pour une case, vue en communication, palette supprimée',
+    palette.small === 0 && palette.smallSwatches === 0 && palette.count === 2 && palette.overflow <= 0 && colored.background === 'rgb(191, 239, 69)',
+    JSON.stringify({palette, colored}));
+
   // Grilles : création d'une grille vide, retour à la grille d'exemple, rechargement, suppression.
   const boards = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const cards=()=>[...document.querySelectorAll('[data-testid=board-card]')];
     location.hash='#/grilles';await until(()=>cards().length===2);const opened=cards().findIndex(c=>c.querySelector('[data-testid=board-open]'));

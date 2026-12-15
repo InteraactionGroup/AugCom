@@ -14,7 +14,7 @@ import {TranslatePipe} from '../../core/i18n/translate.pipe';
 import {minimumSize} from '../../core/model/board-editing';
 import {PAGE_LIMITS} from '../../core/model/board-validation';
 import {Page} from '../../core/model/board.model';
-import {toHexColor} from '../../shared/color';
+import {ColorFieldComponent} from './color-field.component';
 
 export interface PageChange {
   page: Page;
@@ -29,7 +29,7 @@ export interface PageChange {
  */
 @Component({
   selector: 'app-page-editor',
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, ColorFieldComponent],
   template: `
     <dialog #dialog class="editor" aria-labelledby="page-editor-title" (close)="cancelled.emit()">
       <form novalidate (submit)="submit($event)">
@@ -76,16 +76,9 @@ export interface PageChange {
           }
         </fieldset>
 
-        <div class="color">
-          <label class="check">
-            <input type="checkbox" [checked]="draft().background !== null" (change)="toggleBackground($any($event.target).checked)">
-            {{ 'pageEditor.background' | t }}
-          </label>
-          @if (draft().background; as color) {
-            <input type="color" [value]="hex(color)" [attr.aria-label]="'pageEditor.backgroundValue' | t"
-                   (input)="update({background: valueOf($event)})">
-          }
-        </div>
+        <app-color-field data-testid="color-page" [value]="draft().background" [initial]="themeBackground()"
+                         [label]="'pageEditor.background' | t" [valueLabel]="'pageEditor.backgroundValue' | t"
+                         (changed)="update({background: $event})"/>
 
         @if (isHome()) {
           <p class="ac-field__hint">{{ 'pageEditor.isHome' | t }}</p>
@@ -155,18 +148,12 @@ export class PageEditorComponent {
     return (event.target as HTMLInputElement).valueAsNumber;
   }
 
-  protected hex(color: string): string {
-    return toHexColor(color);
-  }
-
   protected update(changes: Partial<Page>): void {
     this.draft.update(page => ({...page, ...changes}));
   }
 
-  /** Fond propre à la page (au départ, celui du thème) ou retour au fond du thème. */
-  protected toggleBackground(custom: boolean): void {
-    const theme = getComputedStyle(document.documentElement).getPropertyValue('--ac-color-board-bg');
-    this.update({background: custom ? toHexColor(theme) : null});
+  protected themeBackground(): string {
+    return getComputedStyle(document.documentElement).getPropertyValue('--ac-color-board-bg');
   }
 
   protected submit(event: Event): void {

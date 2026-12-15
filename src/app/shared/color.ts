@@ -24,3 +24,28 @@ function luminance(color: string): number {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
+
+export type ColorName = 'white' | 'black' | 'grey' | 'red' | 'orange' | 'brown' | 'yellow' | 'green' | 'turquoise' | 'blue' | 'purple' | 'pink';
+
+/** Nom simple et ton d'une couleur (d'après sa teinte et sa clarté), pour la dire sans la montrer. */
+export function describeColor(color: string): {name: ColorName; tone: 'light' | 'dark' | null} {
+  const hex = toHexColor(color);
+  const [r, g, b] = [1, 3, 5].map(start => parseInt(hex.slice(start, start + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const range = max - Math.min(r, g, b);
+  const light = max - range / 2;
+  if (light > 0.95) return {name: 'white', tone: null};
+  if (light < 0.07) return {name: 'black', tone: null};
+  const tone = light > 0.7 ? 'light' : light < 0.3 ? 'dark' : null;
+  if (range / (1 - Math.abs(2 * light - 1)) < 0.12) return {name: 'grey', tone};
+
+  const sector = max === r ? (g - b) / range : max === g ? 2 + (b - r) / range : 4 + (r - g) / range;
+  const hue = (sector * 60 + 360) % 360;
+  if (hue < 15 || hue >= 345) return light > 0.75 ? {name: 'pink', tone: null} : {name: 'red', tone};
+  if (hue < 45) return light < 0.42 ? {name: 'brown', tone: null} : {name: 'orange', tone};
+  if (hue < 70) return {name: 'yellow', tone};
+  if (hue < 160) return {name: 'green', tone};
+  if (hue < 195) return {name: 'turquoise', tone};
+  if (hue < 255) return {name: 'blue', tone};
+  return {name: hue < 295 ? 'purple' : 'pink', tone};
+}

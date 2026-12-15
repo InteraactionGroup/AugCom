@@ -5,6 +5,7 @@ import {TranslatePipe} from '../../core/i18n/translate.pipe';
 import {IMAGE_POSITIONS, ProfileSettings, THEMES, TILE_CONTENTS} from '../../core/model/settings.model';
 import {SpeechService} from '../../core/speech/speech.service';
 import {WorkspaceService} from '../../core/storage/workspace.service';
+import {PalettesComponent} from './palettes.component';
 
 /**
  * Réglages du profil ouvert : apparence (thème, contenu et texte des cases), voix,
@@ -12,7 +13,7 @@ import {WorkspaceService} from '../../core/storage/workspace.service';
  */
 @Component({
   selector: 'app-settings',
-  imports: [TranslatePipe, RouterLink],
+  imports: [TranslatePipe, RouterLink, PalettesComponent],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

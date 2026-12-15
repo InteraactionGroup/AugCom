@@ -114,6 +114,12 @@
       <p class="ac-field__hint">{{ 'settings.editButtonHint' | t }}</p>
       <a class="ac-button" routerLink="/edition">{{ 'comm.nav.edit' | t }}</a>
     </section>
+
+    <section class="ac-card" aria-labelledby="settings-palettes" data-testid="palettes">
+      <h2 id="settings-palettes">{{ 'palettes.title' | t }}</h2>
+      <p>{{ 'palettes.intro' | t }}</p>
+      <app-palettes/>
+    </section>
   } @else if (workspace.state() === 'loading') {
     <p role="status">{{ 'data.loading' | t }}</p>
   } @else {

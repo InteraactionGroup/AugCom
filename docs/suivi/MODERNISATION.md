@@ -240,7 +240,7 @@ Vérifié le 15/12/2026 : 142/142 tests unitaires, E2E 22/22 dans Chrome, Edge e
 
 Vérifié le 15/12/2026 : 147/147 tests unitaires, E2E 23/23 dans Chrome, Edge et Firefox.
 
-**Partie 5, actions et autres formes (en place le 15/12/2026, à valider)**, dans la fenêtre d'une case :
+**Partie 5, actions et autres formes (commitée le 15/12/2026, b9e3b597)**, dans la fenêtre d'une case :
 - formes du mot : ajouter, modifier (texte, prononciation, image, grammaire), supprimer, choisir celle de la case ; une nouvelle forme reprend l'image de la case ;
 - nature du mot, genre, nombre, personne, temps : enregistrés, pas encore utilisés (ils serviront à l'accord et à la conjugaison) ; un temps inconnu venu d'un import est conservé ;
 - actions au toucher, à l'appui long et au double toucher ; avertissement si les formes ne sont montrées par aucun geste ou si la case ne fait rien ;
@@ -248,8 +248,16 @@ Vérifié le 15/12/2026 : 147/147 tests unitaires, E2E 23/23 dans Chrome, Edge e
 
 Vérifié le 15/12/2026 : 150/150 tests unitaires, E2E 25/25 dans Chrome, Edge et Firefox.
 
+**Partie 6, palettes de couleurs (en place le 15/12/2026, à valider)** :
+- les couleurs d'une case et le fond d'une page se choisissent dans une palette du profil ou librement ; la palette choisie reste la même d'un champ à l'autre ;
+- chaque couleur a un nom pour les lecteurs d'écran (« vert clair, #bfef45 ») ; flèches du clavier pour passer de l'une à l'autre ;
+- Réglages : créer, modifier, supprimer (avec confirmation) une palette, rétablir celles d'origine ; les cases gardent leurs couleurs ;
+- les sept palettes de la v1 sont reprises ; leurs noms enregistrés ne changent pas, ils sont traduits à l'affichage.
+
+Vérifié le 15/12/2026 : 155/155 tests unitaires, E2E 26/26 dans Chrome, Edge et Firefox.
+
 **Reste à faire** :
-- partie 6 : palettes de couleurs, modification de plusieurs cases à la fois .
+- partie 7 : modification de plusieurs cases à la fois.
 
 ## 4. Phases suivantes (à valider une par une)
 
