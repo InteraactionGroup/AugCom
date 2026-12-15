@@ -1,6 +1,7 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
+import {DictionaryService} from '../../core/grammar/dictionary.service';
 import {createId} from '../../core/model/ids';
 import {PersonalImageService} from '../../core/media/personal-image.service';
 import {PictogramService} from '../../core/pictograms/pictogram.service';
@@ -14,13 +15,16 @@ describe('Écran d\'édition', () => {
   let workspace: WorkspaceService;
   let el: HTMLElement;
   let search: ReturnType<typeof vi.fn>;
+  let lookup: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     search = vi.fn().mockResolvedValue([{library: 'essai', path: 'chat.svg', keyword: 'chat', score: 0}]);
+    lookup = vi.fn();
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
         {provide: APP_DB_NAME, useValue: `AugComDB-test-${createId()}`},
+        {provide: DictionaryService, useValue: {lookup}},
         {
           provide: PictogramService,
           useValue: {state: signal('installed'), catalog: signal(null), load: () => Promise.resolve(), search},
@@ -126,6 +130,41 @@ describe('Écran d\'édition', () => {
     await type('#tile-spoken', 'c\'est moi');
     await click('tile-save');
     expect(find('moi')).toStrictEqual({...before, forms: [{...before.forms[0], spokenText: 'c\'est moi'}, before.forms[1]]});
+  });
+
+  it('formes cherchées dans DBnary : choix appliqué à la case ; mot changé, échec et mot absent', async () => {
+    const entry = {partOfSpeech: 'noun', forms: [{text: 'non', grammar: {number: 'singular'}}, {text: 'nons', grammar: {number: 'plural'}}]};
+    lookup.mockResolvedValue([entry, {partOfSpeech: 'verb', forms: [{text: 'non', grammar: {}}]}]);
+    const message = () => el.querySelector('[data-testid=lookup-status]')!.textContent;
+    await click(button('non'));
+    await click('edit-modify');
+    expect(lookup).not.toHaveBeenCalled();
+    await click('lookup');
+    expect(lookup).toHaveBeenCalledWith('non', 'fr');
+    expect(message()).toContain('conjugaisons');
+    const choice = el.querySelector<HTMLElement>('[data-testid=lookup-results] button')!;
+    expect(choice.textContent!.trim()).toBe('Nom : non, nons');
+    await click(choice);
+    expect(message()).toContain('Case complétée');
+
+    // Les propositions d'un autre mot disparaissent, même si la réponse arrive après le changement.
+    let answer!: (entries: unknown[]) => void;
+    lookup.mockReturnValue(new Promise(resolve => (answer = resolve)));
+    await click('lookup');
+    await type('#tile-text', 'nom');
+    answer([entry]);
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid=lookup-results]')).toBeNull();
+
+    lookup.mockRejectedValue(new Error('hors ligne'));
+    await click('lookup');
+    expect(message()).toContain('ne répond pas');
+    lookup.mockResolvedValue([]);
+    await click('lookup');
+    expect(message()).toContain('introuvable');
+    await type('#tile-text', 'non');
+    await click('tile-save');
+    expect(find('non')).toMatchObject({partOfSpeech: 'noun', forms: [{text: 'non'}, {text: 'nons', grammar: {number: 'plural'}}]});
   });
 
   it('avertit d\'un contraste trop faible', async () => {

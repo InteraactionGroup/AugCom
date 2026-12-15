@@ -661,6 +661,25 @@ async function scenarios(browser, base, missing, check, server) {
     many.chosen === 2 && many.focus === 'tiles-editor-title' && many.small === 0 && many.overflow <= 0 && many.colored === 2 && many.undone === 0,
     JSON.stringify(many));
 
+  // Formes tirées de DBnary : réponse simulée (aucune requête réelle), choix du sens, cibles, puis abandon de la fenêtre.
+  const dictionary = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const real=window.fetch;let asked=0;
+    const L='http://www.lexinfo.net/ontology/2.0/lexinfo#',O='http://www.w3.org/ns/lemon/ontolex#',v=value=>({value});
+    const row=(text,number)=>({entry:v('e'),part:v(L+'noun'),kind:v(O+'otherForm'),text:v(text),number:v(L+number),gender:v(L+'masculine')});
+    window.fetch=(url,options)=>String(url).startsWith('https://kaiko.getalp.org/')
+      ?(asked++,Promise.resolve(new Response(JSON.stringify({results:{bindings:[row('non','singular'),row('nons','plural')]}})))):real(url,options);
+    try{
+      location.hash='#/edition';await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+      [...document.querySelectorAll('app-edit-tile button')].find(b=>b.textContent.includes('non')).click();await sleep(60);
+      q('[data-testid=edit-modify]').click();await until(()=>q('app-tile-editor dialog[open]'));const before=asked;
+      q('[data-testid=lookup]').click();const choice=await until(()=>q('[data-testid=lookup-results] button'));
+      const label=choice.textContent.trim(),height=Math.min(choice.getBoundingClientRect().height,q('[data-testid=lookup]').getBoundingClientRect().height);
+      choice.click();await until(()=>q('[data-testid=tile-forms]').textContent.includes('nons'));
+      q('[data-testid=tile-cancel]').click();await until(()=>!q('app-tile-editor'));
+      return JSON.stringify({before,asked,label,height});
+    }finally{window.fetch=real;}`));
+  check('formes tirées de DBnary : demandées par un bouton seulement, sens choisi, formes ajoutées à la case',
+    dictionary.before === 0 && dictionary.asked === 1 && dictionary.label === 'Nom (masculin) : non, nons' && dictionary.height >= 43.5, JSON.stringify(dictionary));
+
   // Accord et conjugaison sur la page « Phrases » : pronom, verbe, infinitif, article, adjectif, temps ; tout tient à l'écran.
   const agreement = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const shown=()=>[...document.querySelectorAll('app-tile .tile__text')].map(t=>t.textContent);
     const tap=async word=>{[...document.querySelectorAll('app-tile button')].find(b=>b.querySelector('.tile__text').textContent===word).click();await sleep(60);};

@@ -12,6 +12,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import {applyEntry, DictionaryEntry} from '../../core/grammar/dictionary';
 import {I18nService, TranslationKey} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
 import {ImageUrlService} from '../../core/media/image-url.service';
@@ -39,6 +40,7 @@ import {PersonalImageChoice, PersonalImagePickerComponent} from './personal-imag
 import {PictogramPickerComponent} from './pictogram-picker.component';
 import {TileActionsComponent} from './tile-actions.component';
 import {COLOR_PARTS, ColorPart, effectiveColor, lowContrast} from './tile-colors';
+import {WordLookupComponent} from './word-lookup.component';
 
 /** Valeur de la liste « Ouvre la page » pour une page à créer. */
 const NEW_PAGE = 'new';
@@ -58,7 +60,7 @@ export interface TileChange {
  */
 @Component({
   selector: 'app-tile-editor',
-  imports: [TranslatePipe, ColorFieldComponent, PersonalImagePickerComponent, PictogramPickerComponent, TileActionsComponent],
+  imports: [TranslatePipe, ColorFieldComponent, PersonalImagePickerComponent, PictogramPickerComponent, TileActionsComponent, WordLookupComponent],
   templateUrl: './tile-editor.component.html',
   styleUrl: './edit-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -169,6 +171,10 @@ export class TileEditorComponent {
     const form = this.form();
     this.draft.update(tile => ({...tile, forms: [form, ...tile.forms.filter(item => item !== form)]}));
     this.selectForm(0);
+  }
+
+  protected useEntry(entry: DictionaryEntry): void {
+    this.draft.update(tile => applyEntry(tile, entry));
   }
 
   protected setPartOfSpeech(value: string): void {

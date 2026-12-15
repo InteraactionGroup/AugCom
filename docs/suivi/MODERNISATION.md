@@ -276,7 +276,7 @@ Page `#/profils` (« Profils » dans le menu) :
 
 Vérifié le 15/12/2026 : 164/164 tests unitaires, E2E 28/28 dans Chrome, Edge et Firefox.
 
-## 3 undecies. Accord et conjugaison (commités le 15/12/2026)
+## 3 undecies. Accord et conjugaison (commités le 15/12/2026, 9f6491ae)
 
 Remplace l'action `pronomChangeInfo` de la v1 : l'accord **se déduit de la phrase affichée**, sans action à cocher. Effacer un mot le corrige.
 - verbe : personne et nombre du dernier pronom ou nom (un nom = troisième personne) ; infinitif après un autre verbe ;
@@ -289,6 +289,19 @@ Remplace l'action `pronomChangeInfo` de la v1 : l'accord **se déduit de la phra
 **Limites** : pas d'élision (« je » + « aime ») ; le sujet est le dernier pronom ou nom, même s'il est complément (« la pomme de nous ») ou coordonné (« toi et moi ») ; pas d'accord du participe passé.
 
 Vérifié le 15/12/2026 : 174/174 tests unitaires, E2E 29/29 dans Chrome, Edge et Firefox.
+
+## 3 duodecies. Formes des mots avec DBnary (commitées le 15/12/2026)
+
+Bouton « Chercher les autres formes (Internet) » dans la fenêtre d'une case :
+- le mot (et lui seul) est envoyé à DBnary, uniquement quand on appuie ; ni cookie ni adresse de la page ; pages « À propos » et « Aide » corrigées en ce sens ;
+- une proposition par sens (« livre » masculin ou féminin, « petit » adjectif ou nom) ; le choix remplit la nature, la grammaire et ajoute les formes manquantes, sans rien retirer ; majuscules de la case reprises ;
+- mot absent, service en panne ou hors ligne : message, la saisie à la main reste possible.
+
+**Fait, vérifié le 15/12/2026** : le service n'a plus de conjugaisons. Aucune forme française ou anglaise n'a de personne (seuls le catalan et le serbo-croate en ont) et les verbes n'ont que l'infinitif ; la v1, qui en lisait le présent, ne peut donc plus rien remplir pour les verbes. En anglais, seuls les pluriels et les comparatifs sont donnés.
+
+**Question** : conjugaisons françaises par des règles dans l'application (verbes réguliers et table des irréguliers courants), sans Internet ?
+
+Vérifié le 15/12/2026 : 183/183 tests unitaires, E2E 30/30 dans Chrome, Edge et Firefox (réponse simulée) ; vrai service essayé dans Chrome depuis l'application (cheval, petit, manger, livre, mot inconnu).
 
 ## 4. Phases suivantes (à valider une par une)
 
