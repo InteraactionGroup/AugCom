@@ -64,7 +64,7 @@ describe('Modification des cases d\'une page', () => {
     tile.forms[0] = {text: 'chat', spokenText: null, image: {kind: 'library', library: 'essai', path: 'chat.svg'}, grammar: {}};
     putTile(board, home.id, tile);
     putTile(board, home.id, {...tile, x: 4});
-    expect(home.tiles).toHaveLength(6);
+    expect(home.tiles).toHaveLength(7);
     expect(board.metadata.libraries).toStrictEqual(['mulberry-symbols', 'essai']);
     expect(parseBoard(board)).toStrictEqual(board);
   });
@@ -78,7 +78,7 @@ describe('Modification des cases d\'une page', () => {
     expect(countFolders(board, fruits.id)).toBe(1);
     expect(deletePage(board, home.id)).toBe(false);
     expect(deletePage(board, fruits.id)).toBe(true);
-    expect(board.pages).toHaveLength(4);
+    expect(board.pages).toHaveLength(5);
     expect(home.tiles.find(tile => tile.forms[0].text === 'fruits')!.targetPageId).toBeNull();
     expect(parseBoard(board)).toStrictEqual(board);
   });

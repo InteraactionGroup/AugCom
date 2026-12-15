@@ -9,6 +9,7 @@
 
 .board-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--ac-space-2);
   align-items: center;
   padding: var(--ac-space-1) var(--ac-space-2);
@@ -16,7 +17,15 @@
   border-block-end: var(--ac-border-width) solid var(--ac-color-border);
 }
 
+.board-nav__links,
+.board-nav__tenses {
+  display: flex;
+  gap: var(--ac-space-2);
+}
+
 .board-nav__title {
+  flex: 1 1 4rem;
+  min-width: 0;
   margin: 0;
   overflow: hidden;
   font-size: var(--ac-text-xl);
@@ -28,8 +37,17 @@
   }
 }
 
-.board-nav__edit {
-  margin-inline-start: auto;
+// Écran étroit : les temps passent sous le titre, sur toute la largeur.
+@media (max-width: 40rem) {
+  .board-nav__tenses {
+    order: 1;
+    flex-basis: 100%;
+
+    .ac-button {
+      flex: 1;
+      padding-inline: var(--ac-space-1);
+    }
+  }
 }
 
 .board {
@@ -42,6 +60,8 @@
 }
 
 .forms-dialog {
+  max-height: calc(100dvh - 2 * var(--ac-space-3));
+  overflow: auto;
   max-width: min(40rem, calc(100vw - 2 * var(--ac-space-3)));
   padding: var(--ac-space-4);
   border: var(--ac-border-width) solid var(--ac-color-border-strong);

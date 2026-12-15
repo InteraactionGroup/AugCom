@@ -65,6 +65,12 @@ export class SettingsComponent {
     });
   }
 
+  protected setAgreement(agreement: boolean): void {
+    this.workspace.updateSettings(settings => {
+      settings.grammar.agreement = agreement;
+    });
+  }
+
   /** Voix choisie pour la langue de l'interface (`null` = voix par défaut de la langue). */
   protected setVoice(uri: string | null): void {
     const language = this.i18n.language();

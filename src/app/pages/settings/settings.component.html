@@ -102,6 +102,18 @@
       <p class="ac-field__hint">{{ 'settings.selectionHint' | t }}</p>
     </section>
 
+    <section class="ac-card" aria-labelledby="settings-grammar">
+      <h2 id="settings-grammar">{{ 'settings.grammar' | t }}</h2>
+      <div class="ac-choices">
+        <label>
+          <input type="checkbox" data-testid="agreement" [checked]="settings().grammar.agreement"
+                 (change)="setAgreement($any($event.target).checked)">
+          {{ 'settings.agreement' | t }}
+        </label>
+      </div>
+      <p class="ac-field__hint">{{ 'settings.agreementHint' | t }}</p>
+    </section>
+
     <section class="ac-card" aria-labelledby="settings-editing">
       <h2 id="settings-editing">{{ 'settings.editing' | t }}</h2>
       <div class="ac-choices">

@@ -1,11 +1,12 @@
 import {computed, inject, Injectable, signal} from '@angular/core';
+import {agreedForm, availableTenses, TenseChoice, Word} from '../../core/grammar/agreement';
 import {I18nService} from '../../core/i18n/i18n.service';
 import {ImageRef, InteractionKind, Page, Tile, WordForm} from '../../core/model/board.model';
 import {SpeechService} from '../../core/speech/speech.service';
 import {WorkspaceService} from '../../core/storage/workspace.service';
 
-/** Un mot de la barre de phrase. */
-export interface SentenceItem {
+/** Un mot de la barre de phrase ; sa nature et sa grammaire règlent l'accord des mots suivants. */
+export interface SentenceItem extends Word {
   /** Identifiant propre à l'élément (un même mot peut figurer deux fois). */
   key: number;
   tileId: string;
@@ -52,14 +53,35 @@ export class CommunicationState {
     return board.pages.find(item => item.id === board.homePageId) ?? board.pages[0];
   });
 
+  private readonly agreement = computed(() => this.workspace.settings().grammar.agreement);
+  /** Temps que la grille sait conjuguer (aucun si l'accord est désactivé dans les réglages). */
+  readonly tenses = computed(() => (this.agreement() ? availableTenses(this.workspace.board()?.pages.flatMap(page => page.tiles) ?? []) : []));
+  private readonly chosenTense = signal<TenseChoice>('present');
+  readonly tense = computed(() => (this.tenses().includes(this.chosenTense()) ? this.chosenTense() : 'present'));
+
+  /**
+   * Forme montrée par chaque case de la page, accordée à la phrase en cours. Elle se déduit
+   * de la phrase : effacer un mot suffit à la corriger.
+   */
+  private readonly shownForms = computed(() => new Map((this.page()?.tiles ?? []).map(tile => [tile.id, this.agree(tile)])));
+
   readonly atHome = computed(() => {
     const board = this.workspace.board();
     return !board || this.page()?.id === board.homePageId;
   });
 
+  formOf(tile: Tile): WordForm {
+    return this.shownForms().get(tile.id) ?? tile.forms[0];
+  }
+
+  chooseTense(tense: TenseChoice): void {
+    this.chosenTense.set(tense);
+  }
+
   /** Exécute les actions d'une interaction sur une case, puis ouvre son dossier (clic seulement). */
   trigger(tile: Tile, kind: InteractionKind): void {
-    const form = tile.forms[0];
+    // Lue avant les actions : ajouter le mot à la phrase change déjà la forme des cases.
+    const form = this.formOf(tile);
     for (const action of tile.interactions[kind]) {
       switch (action) {
         case 'display':
@@ -129,8 +151,24 @@ export class CommunicationState {
     this.speech.stop();
   }
 
+  private agree(tile: Tile): WordForm {
+    const [first] = tile.forms;
+    if (!this.agreement()) return first;
+    const form = agreedForm(tile, this.sentence(), this.tense());
+    // Une forme sans image garde celle de la case : le pictogramme ne disparaît pas en cours de phrase.
+    return form.image || !first.image ? form : {...form, image: first.image};
+  }
+
   private addToSentence(tile: Tile, form: WordForm): void {
-    const item: SentenceItem = {key: this.nextKey++, tileId: tile.id, text: form.text, spoken: this.spokenText(form), image: form.image};
+    const item: SentenceItem = {
+      key: this.nextKey++,
+      tileId: tile.id,
+      text: form.text,
+      spoken: this.spokenText(form),
+      image: form.image,
+      partOfSpeech: tile.partOfSpeech,
+      grammar: form.grammar,
+    };
     this.sentence.update(items => [...items, item]);
   }
 

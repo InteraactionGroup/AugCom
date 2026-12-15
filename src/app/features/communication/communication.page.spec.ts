@@ -39,9 +39,9 @@ describe('Écran de communication', () => {
   const title = () => el.querySelector('.board-nav__title')?.textContent?.trim();
   const settle = () => fixture.whenStable();
 
-  it('affiche la page d\'accueil de la grille : titre h1 et 5 cases', () => {
+  it('affiche la page d\'accueil de la grille : titre h1 et cases dans l\'ordre de lecture', () => {
     expect(title()).toBe('Accueil');
-    expect(tiles().map(button => button.querySelector('.tile__text')?.textContent)).toStrictEqual(['moi', 'fruits', 'vous', 'lieux', 'non']);
+    expect(tiles().map(button => button.querySelector('.tile__text')?.textContent)).toStrictEqual(['moi', 'fruits', 'vous', 'phrases', 'lieux', 'non']);
     expect(el.querySelector('[data-testid=nav-back]')?.getAttribute('aria-disabled')).toBe('true');
   });
 
@@ -112,6 +112,61 @@ describe('Écran de communication', () => {
     expect(words()).toStrictEqual(['je']);
   });
 
+  it('les cases s\'accordent à la phrase ; effacer un mot corrige l\'accord ; temps ; réglage', async () => {
+    const workspace = TestBed.inject(WorkspaceService);
+    const shown = () => tiles().map(button => button.querySelector('.tile__text')!.textContent);
+    const press = async (target: HTMLElement) => {
+      target.click();
+      await settle();
+    };
+    const tense = (name: string) => el.querySelector<HTMLElement>(`[data-tense=${name}]`)!;
+    await press(tile('phrases'));
+    await press(el.querySelector<HTMLElement>('[data-testid=clear]')!);
+    const eat = shown().indexOf('manger');
+    await press(tiles()[shown().indexOf('nous')]);
+    expect(shown()[eat]).toBe('mangeons');
+    speak.mockClear();
+    await press(tiles()[eat]);
+    expect(speak).toHaveBeenCalledWith('mangeons', expect.anything(), 'fr', false);
+    expect(words()).toStrictEqual(['nous', 'mangeons']);
+    expect(shown()[eat]).toBe('manger');
+    await press(el.querySelector<HTMLElement>('[data-testid=backspace]')!);
+    expect(shown()[eat]).toBe('mangeons');
+
+    await press(tense('future'));
+    expect(tense('future').getAttribute('aria-pressed')).toBe('true');
+    expect(shown()[eat]).toBe('mangerons');
+    expect(words()).toStrictEqual(['nous']);
+
+    // Formes au même texte : une seule fois dans la fenêtre.
+    tiles()[shown().indexOf('boirons')].dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', shiftKey: true, bubbles: true}));
+    await settle();
+    const offered = [...el.querySelectorAll('.forms-dialog__list button')].map(item => item.textContent!.trim());
+    expect(offered).toContain('bois');
+    expect(new Set(offered).size).toBe(offered.length);
+
+    workspace.updateSettings(settings => {
+      settings.grammar.agreement = false;
+    });
+    await settle();
+    expect(shown()[eat]).toBe('manger');
+    expect(el.querySelector('[data-testid=tenses]')).toBeNull();
+  });
+
+  it('une forme accordée sans image garde le pictogramme de la case', async () => {
+    const workspace = TestBed.inject(WorkspaceService);
+    workspace.updateBoard(board => {
+      const tile = board.pages[0].tiles[4];
+      tile.partOfSpeech = 'verb';
+      tile.forms.push({text: 'refuse', spokenText: null, image: null, grammar: {person: 'first', number: 'singular'}});
+    });
+    await settle();
+    const before = tile('non').querySelector('img')!.getAttribute('src');
+    tile('moi').click();
+    await settle();
+    expect(tile('refuse').querySelector('img')!.getAttribute('src')).toBe(before);
+  });
+
   it('double appui : seules les actions du double appui sont exécutées', async () => {
     const workspace = TestBed.inject(WorkspaceService);
     workspace.updateSettings(settings => {
@@ -164,7 +219,7 @@ describe('Écran de communication', () => {
       target.dispatchEvent(new KeyboardEvent('keydown', {key: name, bubbles: true, cancelable: true, ...init}));
 
     it('la grille est un seul arrêt de tabulation : seule la case active a tabindex="0"', () => {
-      expect(tiles().map(button => button.tabIndex)).toStrictEqual([0, -1, -1, -1, -1]);
+      expect(tiles().map(button => button.tabIndex)).toStrictEqual([0, -1, -1, -1, -1, -1]);
     });
 
     it('les flèches déplacent le focus et le tabindex suit la case active', async () => {
@@ -178,7 +233,7 @@ describe('Écran de communication', () => {
       key(document.activeElement!, 'End');
       await settle();
       expect(document.activeElement?.textContent).toContain('non');
-      expect(tiles().map(button => button.tabIndex)).toStrictEqual([-1, -1, -1, -1, 0]);
+      expect(tiles().map(button => button.tabIndex)).toStrictEqual([-1, -1, -1, -1, -1, 0]);
     });
 
     it('une touche fléchée au bord de la grille est absorbée sans déplacer le focus', async () => {
@@ -216,7 +271,7 @@ describe('Écran de communication', () => {
       board.pages[0].tiles[4].hidden = true;
     });
     await settle();
-    expect(tiles().length).toBe(4);
+    expect(tiles().length).toBe(5);
   });
 
   it('suit les réglages d\'affichage : texte seul, puis image seule avec le texte gardé pour les lecteurs d\'écran', async () => {

@@ -18,18 +18,28 @@
   @case ('ready') {
     <app-sentence-bar/>
 
-    <nav class="board-nav" [attr.aria-label]="'comm.nav.label' | t">
-      <button type="button" class="ac-button ac-button--icon" data-testid="nav-back"
-              [attr.aria-label]="'comm.nav.back' | t" [title]="'comm.nav.back' | t"
-              [attr.aria-disabled]="state.atHome()" (click)="state.back()">
-        <app-icon name="back"/>
-      </button>
-      <button type="button" class="ac-button ac-button--icon" data-testid="nav-home"
-              [attr.aria-label]="'comm.nav.home' | t" [title]="'comm.nav.home' | t"
-              [attr.aria-disabled]="state.atHome()" (click)="state.home()">
-        <app-icon name="home"/>
-      </button>
+    <div class="board-nav">
+      <nav class="board-nav__links" [attr.aria-label]="'comm.nav.label' | t">
+        <button type="button" class="ac-button ac-button--icon" data-testid="nav-back"
+                [attr.aria-label]="'comm.nav.back' | t" [title]="'comm.nav.back' | t"
+                [attr.aria-disabled]="state.atHome()" (click)="state.back()">
+          <app-icon name="back"/>
+        </button>
+        <button type="button" class="ac-button ac-button--icon" data-testid="nav-home"
+                [attr.aria-label]="'comm.nav.home' | t" [title]="'comm.nav.home' | t"
+                [attr.aria-disabled]="state.atHome()" (click)="state.home()">
+          <app-icon name="home"/>
+        </button>
+      </nav>
       <h1 class="board-nav__title" tabindex="-1">{{ state.page()?.name }}</h1>
+      @if (state.tenses().length > 1) {
+        <div class="board-nav__tenses" role="group" [attr.aria-label]="'comm.tense.label' | t" data-testid="tenses">
+          @for (tense of state.tenses(); track tense) {
+            <button type="button" class="ac-button" [attr.data-tense]="tense" [attr.aria-pressed]="state.tense() === tense"
+                    (click)="state.chooseTense(tense)">{{ tenseKey(tense) | t }}</button>
+          }
+        </div>
+      }
       @if (workspace.settings().editing.showButton) {
         <a class="ac-button ac-button--icon board-nav__edit" data-testid="edit-board" routerLink="/edition"
            [queryParams]="{page: state.page()?.id}"
@@ -37,7 +47,7 @@
           <app-icon name="edit"/>
         </a>
       }
-    </nav>
+    </div>
 
     @if (state.page(); as page) {
       <div class="board" data-testid="board" role="group" [attr.aria-label]="'comm.board.label' | t: {page: page.name}"
@@ -47,7 +57,7 @@
            [style.background-color]="page.background"
            (keydown)="boardKeyDown($event)" (focusin)="boardFocusIn($event)">
         @for (tile of tiles(); track tile.id) {
-          <app-tile [tile]="tile" [settings]="workspace.settings()" [focusable]="tile.id === focusableTileId()"
+          <app-tile [tile]="tile" [form]="state.formOf(tile)" [settings]="workspace.settings()" [focusable]="tile.id === focusableTileId()"
                     [style.grid-area]="tileArea(tile)" (activate)="activate(tile, $event)"/>
         }
       </div>
@@ -58,7 +68,7 @@
       @if (state.formsTile(); as tile) {
         <h2 id="forms-title">{{ 'comm.forms.title' | t: {word: tile.forms[0].text} }}</h2>
         <ul class="forms-dialog__list">
-          @for (form of tile.forms; track $index) {
+          @for (form of choices(); track $index) {
             <li>
               <button type="button" class="ac-button ac-button--large" (click)="state.chooseForm(tile, form)">
                 @if (images.url(form.image); as url) {

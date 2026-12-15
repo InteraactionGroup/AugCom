@@ -8,7 +8,7 @@ Ce document décrit le modèle, la base IndexedDB et le format de fichier `.augc
 |---|---|---|
 | `Profile` | `profile.model.ts` | un utilisateur de l'appareil : `id`, `name`, `avatarMediaId`, dates |
 | `MediaRecord` | `profile.model.ts` | image personnelle (`Blob`) d'un profil |
-| `ProfileSettings` | `settings.model.ts` | langue de l'interface, grille ouverte, sélection (appui long, double clic), synthèse vocale (une voix par langue : `speech.voices`), affichage des cases, palettes |
+| `ProfileSettings` | `settings.model.ts` | langue de l'interface, grille ouverte, sélection (appui long, double clic), synthèse vocale (une voix par langue : `speech.voices`), affichage des cases, accord automatique, palettes |
 | `Board` | `board.model.ts` | grille : `pages`, `homePageId`, `metadata` (auteur, licence, bibliothèques), `schemaVersion` |
 | `Page` | `board.model.ts` | quadrillage `columns` × `rows`, `gap`, `background`, `tiles` |
 | `Tile` | `board.model.ts` | case : position `x`/`y` et taille `width`/`height` (en cases), `targetPageId` (dossier), `partOfSpeech`, `hidden`, `forms`, `style`, `interactions` |
@@ -18,7 +18,7 @@ Correspondance avec la v1 : `GridElement` et `GridElementGenerated` sont fusionn
 
 **Validation** (`board-validation.ts`) : `parseBoard()` vérifie entièrement une grille venue de la base ou d'un fichier et la renvoie typée, sans propriété inconnue. Elle refuse, avec le chemin de la valeur fautive : identifiants en double, page d'accueil ou dossier vers une page inconnue, case hors de sa page ou qui en chevauche une autre, case sans forme, action inconnue, couleur invalide, chemin d'image absolu ou remontant (`..`), page de plus de 40 × 40. Les réglages, eux, sont normalisés (`normalizeSettings()`) : une valeur abîmée reprend sa valeur par défaut.
 
-**Grille de départ** (`starter-board.ts`) : la grille d'exemple de la v1 (`legacy/src/assets/defaultsave.json` : 5 pages, 13 cases, pictogrammes Mulberry), en français ou en anglais selon la langue du profil.
+**Grille de départ** (`starter-board.ts`) : la grille d'exemple de la v1 (`legacy/src/assets/defaultsave.json` : 5 pages, 13 cases, pictogrammes Mulberry) et une page « Phrases » (`starter-words.ts`, pour l'accord et la conjugaison), en français ou en anglais selon la langue du profil.
 
 ## Base IndexedDB (`core/storage/app-database.ts`)
 

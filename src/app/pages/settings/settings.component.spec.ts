@@ -95,6 +95,18 @@ describe('Réglages et thème', () => {
     i18n.setLanguage('fr');
   });
 
+  it('l\'accord automatique se désactive', async () => {
+    const fixture = TestBed.createComponent(SettingsComponent);
+    const workspace = TestBed.inject(WorkspaceService);
+    await workspace.start();
+    await fixture.whenStable();
+    const box = (fixture.nativeElement as HTMLElement).querySelector<HTMLInputElement>('[data-testid=agreement]')!;
+    expect(box.checked).toBe(true);
+    box.click();
+    expect(workspace.settings().grammar.agreement).toBe(false);
+    await workspace.flush();
+  });
+
   it('masquer le bouton de modification est enregistré ; l\'édition reste accessible depuis les réglages', async () => {
     const fixture = TestBed.createComponent(SettingsComponent);
     const workspace = TestBed.inject(WorkspaceService);

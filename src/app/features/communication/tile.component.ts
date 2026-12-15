@@ -1,7 +1,7 @@
 import {ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, output} from '@angular/core';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
 import {ImageUrlService} from '../../core/media/image-url.service';
-import {InteractionKind, Tile} from '../../core/model/board.model';
+import {InteractionKind, Tile, WordForm} from '../../core/model/board.model';
 import {ProfileSettings} from '../../core/model/settings.model';
 
 /**
@@ -44,13 +44,14 @@ export class TileComponent {
   protected readonly images = inject(ImageUrlService);
 
   readonly tile = input.required<Tile>();
+  /** Forme du mot à montrer : accordée à la phrase en cours. */
+  readonly form = input.required<WordForm>();
   readonly settings = input.required<ProfileSettings>();
   /** Seule la case active de la grille est atteinte par Tab (tabindex mobile). */
   readonly focusable = input(false);
   readonly activate = output<InteractionKind>();
 
   protected readonly display = computed(() => this.settings().display);
-  protected readonly form = computed(() => this.tile().forms[0]);
   protected readonly imageUrl = computed(() => this.images.url(this.form().image));
   protected readonly showImage = computed(() => this.display().tileContent !== 'textOnly');
   /** Le texte reste lu par les lecteurs d'écran même en « image seule », ou s'il n'y a pas d'image. */

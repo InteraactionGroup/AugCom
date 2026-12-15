@@ -13,10 +13,11 @@ import {
   viewChild,
 } from '@angular/core';
 import {RouterLink} from '@angular/router';
-import {I18nService} from '../../core/i18n/i18n.service';
+import {TenseChoice} from '../../core/grammar/agreement';
+import {I18nService, TranslationKey} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
 import {ImageUrlService} from '../../core/media/image-url.service';
-import {InteractionKind, Tile} from '../../core/model/board.model';
+import {InteractionKind, Tile, WordForm} from '../../core/model/board.model';
 import {WorkspaceService} from '../../core/storage/workspace.service';
 import {IconComponent} from '../../shared/icon.component';
 import {CommunicationState} from './communication.state';
@@ -63,6 +64,13 @@ export class CommunicationPage {
     return tiles.some(tile => tile.id === id) ? id : tiles[0]?.id ?? null;
   });
 
+  /** Formes proposées dans la fenêtre : « bois » (je) et « bois » (tu) n'y figurent qu'une fois. */
+  protected readonly choices = computed(() => {
+    const forms = this.state.formsTile()?.forms ?? [];
+    const key = (form: WordForm) => JSON.stringify([form.text, form.spokenText, form.image]);
+    return forms.filter((form, i) => forms.findIndex(other => key(other) === key(form)) === i);
+  });
+
   /** Message lu par les lecteurs d'écran (changement de page). */
   protected readonly announcement = signal('');
 
@@ -102,6 +110,10 @@ export class CommunicationPage {
 
   protected activate(tile: Tile, kind: InteractionKind): void {
     this.state.trigger(tile, kind);
+  }
+
+  protected tenseKey(tense: TenseChoice): TranslationKey {
+    return `comm.tense.${tense}`;
   }
 
   protected tileArea(tile: Tile): string {

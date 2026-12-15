@@ -394,7 +394,7 @@ async function scenarios(browser, base, missing, check, server) {
   // toucher des cases compose la phrase ; un dossier s'ouvre, le retour ramène à l'accueil.
   await a.viewport(1024, 768);
   const comm = JSON.parse(await run(a, `location.hash='#/';
-    await until(()=>document.querySelectorAll('app-tile button').length===5);
+    await until(()=>document.querySelectorAll('app-tile button').length===6);
     const tiles=()=>[...document.querySelectorAll('app-tile button')];
     const sizes=tiles().map(t=>t.getBoundingClientRect()).map(r=>Math.min(r.width,r.height));
     const fits=document.documentElement.scrollHeight<=innerHeight&&document.documentElement.scrollWidth<=innerWidth;
@@ -460,7 +460,7 @@ async function scenarios(browser, base, missing, check, server) {
   // Clavier dans la grille, avec de vraies touches : flèches, puis Entrée ouvre le dossier,
   // le focus passe à la première case de la nouvelle page.
   await a.viewport(1024, 768);
-  await run(a, `location.hash='#/';await until(()=>document.querySelectorAll('app-tile button').length===5);
+  await run(a, `location.hash='#/';await until(()=>document.querySelectorAll('app-tile button').length===6);
     document.querySelector('[data-testid=clear]').click();await sleep(100);
     document.querySelector('app-tile button').focus();return 1;`);
   await a.pressKey('ArrowRight');
@@ -478,7 +478,7 @@ async function scenarios(browser, base, missing, check, server) {
   // Édition : ajout d'une case avec un pictogramme, déplacement au clavier (vraies touches), conservation
   // après rechargement, case utilisable en communication, puis suppression (grille d'origine retrouvée).
   const added = JSON.parse(await run(a, `location.hash='#/';const link=await until(()=>document.querySelector('[data-testid=edit-board]'));
-    link.click();await until(()=>document.querySelectorAll('app-edit-tile').length===5);
+    link.click();await until(()=>document.querySelectorAll('app-edit-tile').length===6);
     const fits=document.documentElement.scrollHeight<=innerHeight;
     document.querySelector('[data-area-id=free-3-0]').click();
     const dialog=await until(()=>document.querySelector('app-tile-editor dialog[open]'));await sleep(100);
@@ -490,25 +490,25 @@ async function scenarios(browser, base, missing, check, server) {
     const small=[...dialog.querySelectorAll('button,select,input')].map(c=>c.matches('[type=checkbox],[type=file]')?c.closest('label'):c)
       .filter(c=>c.getBoundingClientRect().height<43.5).map(c=>c.id||c.textContent.trim());
     document.querySelector('[data-testid=tile-save]').click();
-    await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+    await until(()=>document.querySelectorAll('app-edit-tile').length===7);
     document.querySelector('[data-testid=edit-move]').click();await sleep(200);
     return JSON.stringify({fits,focus,small,moving:document.activeElement.textContent.trim()});`));
   await a.pressKey('ArrowRight');
   await a.pressKey('Enter');
   await run(a, `await until(()=>document.querySelector('[data-area-id=free-3-0]'));await sleep(900);return 1;`);
   await a.reload();
-  const edited = JSON.parse(await run(a, `await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+  const edited = JSON.parse(await run(a, `await until(()=>document.querySelectorAll('app-edit-tile').length===7);
     const kept=!!document.querySelector('[data-area-id=free-3-0]')&&!document.querySelector('[data-area-id=free-4-0]');
     document.querySelector('[data-testid=edit-done]').click();
-    await until(()=>document.querySelectorAll('app-tile button').length===6);
+    await until(()=>document.querySelectorAll('app-tile button').length===7);
     const tile=[...document.querySelectorAll('app-tile button')].find(t=>t.textContent.includes('soleil'));
     tile.click();await until(()=>document.querySelectorAll('app-sentence-bar li').length===1);
     document.querySelector('[data-testid=clear]').click();
     document.querySelector('[data-testid=edit-board]').click();
-    await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+    await until(()=>document.querySelectorAll('app-edit-tile').length===7);
     [...document.querySelectorAll('app-edit-tile button')].find(t=>t.textContent.includes('soleil')).click();await sleep(100);
     document.querySelector('[data-testid=edit-delete]').click();
-    await until(()=>document.querySelectorAll('app-edit-tile').length===5);await sleep(900);
+    await until(()=>document.querySelectorAll('app-edit-tile').length===6);await sleep(900);
     return JSON.stringify({kept});`));
   check('édition : case ajoutée avec un pictogramme, déplacée au clavier, conservée au rechargement, utilisable, supprimée',
     added.fits && added.focus === 'tile-text' && added.small.length === 0 && added.moving === 'soleil' && edited.kept,
@@ -530,23 +530,23 @@ async function scenarios(browser, base, missing, check, server) {
     type('#page-name','Mes jeux');type('#page-columns','4');await sleep(100);q('[data-testid=page-save]').click();
     await until(()=>q('main h1').textContent.includes('Mes jeux')&&document.querySelectorAll('.empty').length===8);
     const fits=document.documentElement.scrollHeight<=innerHeight;
-    q('[data-testid=edit-done]').click();await until(()=>document.querySelectorAll('app-tile button').length===6);
+    q('[data-testid=edit-done]').click();await until(()=>document.querySelectorAll('app-tile button').length===7);
     [...document.querySelectorAll('app-tile button')].find(t=>t.textContent.includes('jeux')).click();
     await until(()=>q('.board-nav__title').textContent.trim()==='Mes jeux');
     q('[data-testid=clear]').click();q('[data-testid=edit-board]').click();
     await until(()=>q('main h1').textContent.includes('Modifier la page Mes jeux'));
     q('[data-testid=page-settings]').click();await until(()=>q('[data-testid=page-delete]'));q('[data-testid=page-delete]').click();
-    await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+    await until(()=>document.querySelectorAll('app-edit-tile').length===7);
     [...document.querySelectorAll('app-edit-tile button')].find(t=>t.textContent.includes('jeux')).click();await sleep(100);
-    q('[data-testid=edit-delete]').click();await until(()=>document.querySelectorAll('app-edit-tile').length===5);
+    q('[data-testid=edit-delete]').click();await until(()=>document.querySelectorAll('app-edit-tile').length===6);
     const pages=q('#edit-page').options.length;
     location.hash='#/reglages';(await until(()=>q('[data-testid=edit-button]'))).click();
-    location.hash='#/';await until(()=>document.querySelectorAll('app-tile button').length===5);
+    location.hash='#/';await until(()=>document.querySelectorAll('app-tile button').length===6);
     const hidden=!q('[data-testid=edit-board]');
     location.hash='#/reglages';(await until(()=>q('[data-testid=edit-button]'))).click();await sleep(900);
     return JSON.stringify({tooSmall,fits,pages,hidden});`));
   check('pages : créée depuis une case, réglée, ouverte en communication, supprimée ; crayon masqué par le réglage',
-    pagesMade.tooSmall.length === 0 && pagesMade.fits && pagesMade.pages === 5 && pagesMade.hidden, JSON.stringify(pagesMade));
+    pagesMade.tooSmall.length === 0 && pagesMade.fits && pagesMade.pages === 6 && pagesMade.hidden, JSON.stringify(pagesMade));
 
   // Image personnelle : photo réduite, affichée en communication après rechargement, puis supprimée des données.
   const photo = JSON.parse(await run(a, `const q=s=>document.querySelector(s);
@@ -559,7 +559,7 @@ async function scenarios(browser, base, missing, check, server) {
     const input=q('#image-file');const height=input.closest('label').getBoundingClientRect().height;
     input.files=transfer.files;input.dispatchEvent(new Event('change'));
     await until(()=>q('[data-testid=tile-image]'));q('[data-testid=tile-save]').click();
-    await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+    await until(()=>document.querySelectorAll('app-edit-tile').length===7);
     q('[data-testid=edit-done]').click();await until(()=>q('app-tile'));await sleep(900);
     return JSON.stringify({height});`));
   await a.reload();
@@ -567,9 +567,9 @@ async function scenarios(browser, base, missing, check, server) {
     const tile=await until(()=>[...document.querySelectorAll('app-tile button')].find(t=>t.textContent.includes('papa')));
     const img=await until(()=>tile.querySelector('img'));await until(()=>img.complete&&img.naturalWidth>0);
     const size=img.naturalWidth+'x'+img.naturalHeight;
-    q('[data-testid=edit-board]').click();await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+    q('[data-testid=edit-board]').click();await until(()=>document.querySelectorAll('app-edit-tile').length===7);
     [...document.querySelectorAll('app-edit-tile button')].find(t=>t.textContent.includes('papa')).click();await sleep(100);
-    q('[data-testid=edit-delete]').click();await until(()=>document.querySelectorAll('app-edit-tile').length===5);
+    q('[data-testid=edit-delete]').click();await until(()=>document.querySelectorAll('app-edit-tile').length===6);
     location.hash='#/donnees';(await until(()=>q('[data-testid=images-delete]'))).click();
     (await until(()=>q('[data-testid=images-confirm]'))).click();
     await until(()=>q('[data-testid=image-counts]')?.textContent.includes(': 0,'));
@@ -638,7 +638,7 @@ async function scenarios(browser, base, missing, check, server) {
     JSON.stringify({palette, colored}));
 
   // Plusieurs cases : choix au clavier (vraies touches), couleur commune, annulation en une fois.
-  await run(a, `const q=s=>document.querySelector(s);location.hash='#/edition';await until(()=>document.querySelectorAll('app-edit-tile').length===5);
+  await run(a, `const q=s=>document.querySelector(s);location.hash='#/edition';await until(()=>document.querySelectorAll('app-edit-tile').length===6);
     q('[data-testid=edit-multiple]').click();await sleep(100);q('app-edit-tile button').focus();return 1;`);
   await a.pressKey('Enter');
   await a.pressKey('ArrowRight');
@@ -661,6 +661,24 @@ async function scenarios(browser, base, missing, check, server) {
     many.chosen === 2 && many.focus === 'tiles-editor-title' && many.small === 0 && many.overflow <= 0 && many.colored === 2 && many.undone === 0,
     JSON.stringify(many));
 
+  // Accord et conjugaison sur la page « Phrases » : pronom, verbe, infinitif, article, adjectif, temps ; tout tient à l'écran.
+  const agreement = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const shown=()=>[...document.querySelectorAll('app-tile .tile__text')].map(t=>t.textContent);
+    const tap=async word=>{[...document.querySelectorAll('app-tile button')].find(b=>b.querySelector('.tile__text').textContent===word).click();await sleep(60);};
+    const sentence=()=>[...document.querySelectorAll('app-sentence-bar li button')].map(b=>b.textContent.trim()).join(' ');
+    location.hash='#/';await until(()=>document.querySelectorAll('app-tile button').length===6);await tap('phrases');
+    await until(()=>shown().includes('manger'));q('[data-testid=clear]').click();await sleep(60);
+    for(const word of ['elle','veut','manger','les'])await tap(word);await tap('pommes');const first=sentence();
+    q('[data-testid=clear]').click();await sleep(60);q('[data-tense=past]').click();await sleep(60);
+    for(const word of ['nous','mangions'])await tap(word);const second=sentence();
+    q('[data-testid=backspace]').click();await sleep(60);const corrected=shown().includes('mangions');
+    const fits=document.documentElement.scrollHeight<=innerHeight;
+    const small=[...document.querySelectorAll('app-tile button,[data-tense]')].filter(b=>b.getBoundingClientRect().height<43.5).length;
+    q('[data-tense=present]').click();q('[data-testid=clear]').click();q('[data-testid=nav-home]').click();await sleep(100);
+    return JSON.stringify({first,second,corrected,fits,small});`));
+  check('accord et conjugaison : « elle veut manger les pommes », passé, correction en effaçant un mot, sans défilement',
+    agreement.first === 'elle veut manger les pommes' && agreement.second === 'nous mangions' && agreement.corrected && agreement.fits && agreement.small === 0,
+    JSON.stringify(agreement));
+
   // Grilles : création d'une grille vide, retour à la grille d'exemple, rechargement, suppression.
   const boards = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const cards=()=>[...document.querySelectorAll('[data-testid=board-card]')];
     location.hash='#/grilles';await until(()=>cards().length===2);const opened=cards().findIndex(c=>c.querySelector('[data-testid=board-open]'));
@@ -670,11 +688,11 @@ async function scenarios(browser, base, missing, check, server) {
     location.hash='#/grilles';await until(()=>cards().length===3);
     const created=!!cards()[2].querySelector('[data-testid=board-open]');
     cards()[opened].querySelector('[data-testid=board-use]').click();
-    await until(()=>location.hash==='#/'&&document.querySelectorAll('app-tile button').length===5);await sleep(900);
+    await until(()=>location.hash==='#/'&&document.querySelectorAll('app-tile button').length===6);await sleep(900);
     return JSON.stringify({created});`));
   await a.reload();
   const boardsAfter = JSON.parse(await run(a, `const cards=()=>[...document.querySelectorAll('[data-testid=board-card]')];
-    await until(()=>document.querySelectorAll('app-tile button').length===5);
+    await until(()=>document.querySelectorAll('app-tile button').length===6);
     location.hash='#/grilles';await until(()=>cards().length===3);
     cards()[2].querySelector('[data-testid=board-delete]').click();
     (await until(()=>document.querySelector('[data-testid=delete-confirm]'))).click();
@@ -701,7 +719,7 @@ async function scenarios(browser, base, missing, check, server) {
     await until(()=>cards()[${profiles.count}].querySelector('[data-testid=profile-delete]')).then(b=>b.click());
     (await until(()=>q('[data-testid=profile-delete-confirm]'))).click();await until(()=>cards().length===${profiles.count});await sleep(100);
     const focus=document.activeElement?.tagName;
-    location.hash='#/';await until(()=>document.querySelectorAll('app-tile button').length===5);
+    location.hash='#/';await until(()=>document.querySelectorAll('app-tile button').length===6);
     return JSON.stringify({kept,focus});`));
   check('profils : création avec une grille vide, langue propre à chacun, profil retrouvé au rechargement, retour au premier, suppression',
     profiles.empty && profilesAfter.kept && profilesAfter.focus === 'H1', JSON.stringify({profiles, profilesAfter}));
@@ -781,7 +799,7 @@ async function scenarios(browser, base, missing, check, server) {
   let offline;
   try {
     await a.navigate(base + '#/');
-    offline = JSON.parse(await run(a, `await until(()=>document.querySelectorAll('app-tile button').length===5);
+    offline = JSON.parse(await run(a, `await until(()=>document.querySelectorAll('app-tile button').length===6);
       document.querySelector('app-tile button').click();await sleep(100);
       const words=[...document.querySelectorAll('app-sentence-bar li button')].map(b=>b.textContent.trim());
       location.hash='#/a-propos';

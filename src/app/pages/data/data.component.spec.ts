@@ -58,7 +58,7 @@ describe('DataComponent', () => {
     const workspace = TestBed.inject(WorkspaceService);
     const file = await TestBed.inject(BackupService).createBoardExport(workspace.board()!.id);
     await chooseFile(fixture, el, serializeAugcomFile(file));
-    expect(el.querySelector('[data-testid=import-summary]')?.textContent).toContain('Grille « Grille d\'exemple » (5 pages)');
+    expect(el.querySelector('[data-testid=import-summary]')?.textContent).toContain('Grille « Grille d\'exemple » (6 pages)');
 
     el.querySelector<HTMLButtonElement>('[data-testid=import-confirm]')!.click();
     await new Promise(resolve => setTimeout(resolve, 200));

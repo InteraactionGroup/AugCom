@@ -56,6 +56,10 @@ export interface ProfileSettings {
     /** Montrer le bouton de modification (crayon) sur l'écran de communication. */
     showButton: boolean;
   };
+  grammar: {
+    /** Accorder et conjuguer les cases selon la phrase en cours. */
+    agreement: boolean;
+  };
   palettes: Palette[];
 }
 
@@ -116,6 +120,7 @@ export function defaultSettings(language: Language = 'fr'): ProfileSettings {
       tileText: null,
     },
     editing: {showButton: true},
+    grammar: {agreement: true},
     palettes: DEFAULT_PALETTES.map(palette => ({name: palette.name, colors: [...palette.colors]})),
   };
 }
@@ -128,6 +133,7 @@ export function normalizeSettings(value: unknown): ProfileSettings {
   const speech = asRecord(source['speech']);
   const display = asRecord(source['display']);
   const editing = asRecord(source['editing']);
+  const grammar = asRecord(source['grammar']);
   const limits = SETTINGS_LIMITS;
 
   return {
@@ -154,6 +160,9 @@ export function normalizeSettings(value: unknown): ProfileSettings {
     },
     editing: {
       showButton: typeof editing['showButton'] === 'boolean' ? editing['showButton'] : defaults.editing.showButton,
+    },
+    grammar: {
+      agreement: typeof grammar['agreement'] === 'boolean' ? grammar['agreement'] : defaults.grammar.agreement,
     },
     palettes: normalizePalettes(source['palettes'], defaults.palettes),
   };

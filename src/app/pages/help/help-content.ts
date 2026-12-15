@@ -41,7 +41,7 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: 'autres-formes',
     title: 'help.forms.title',
-    paragraphs: ['help.forms.p1', 'help.forms.p2'],
+    paragraphs: ['help.forms.p1', 'help.forms.p3', 'help.forms.p4', 'help.forms.p2'],
     shortcuts: {
       caption: 'help.gestures.caption',
       rows: [

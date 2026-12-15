@@ -59,8 +59,8 @@ describe('Écran d\'édition', () => {
   }
 
   it('affiche les cases et les places libres, avec un seul arrêt de tabulation', () => {
-    expect(el.querySelectorAll('app-edit-tile')).toHaveLength(5);
-    expect(el.querySelectorAll('.empty')).toHaveLength(5);
+    expect(el.querySelectorAll('app-edit-tile')).toHaveLength(6);
+    expect(el.querySelectorAll('.empty')).toHaveLength(4);
     expect([...el.querySelectorAll<HTMLElement>('[data-area-id]')].filter(b => b.tabIndex === 0)).toHaveLength(1);
     expect(free(3, 0).getAttribute('aria-label')).toBe('Ajouter une case, ligne 1, colonne 4');
   });
@@ -85,10 +85,15 @@ describe('Écran d\'édition', () => {
 
     await workspace.flush();
     const stored = await TestBed.inject(AugcomRepository).getBoard(workspace.board()!.id);
-    expect(stored!.pages[0].tiles).toHaveLength(6);
+    expect(stored!.pages[0].tiles).toHaveLength(7);
   });
 
   it('refuse un texte vide et une taille impossible', async () => {
+    // Libère la place sous « moi », occupée par le dossier « phrases ».
+    workspace.updateBoard(board => {
+      board.pages[0].tiles = board.pages[0].tiles.filter(tile => tile.forms[0].text !== 'phrases');
+    });
+    await fixture.whenStable();
     await click(button('moi'));
     await click('edit-modify');
     await type('#tile-text', '  ');
@@ -155,12 +160,12 @@ describe('Écran d\'édition', () => {
     expect(home().tiles).toStrictEqual(initial);
     await click(button('moi'));
     await click('edit-duplicate');
-    expect(home().tiles).toHaveLength(6);
+    expect(home().tiles).toHaveLength(7);
     await click('edit-delete');
     await click(button('fruits'));
     await click('edit-delete');
-    expect(home().tiles).toHaveLength(4);
-    expect(workspace.board()!.pages).toHaveLength(5);
+    expect(home().tiles).toHaveLength(5);
+    expect(workspace.board()!.pages).toHaveLength(6);
     expect((document.activeElement as HTMLElement).dataset['areaId']).toBe('free-1-0');
     await click('edit-undo');
     await click('edit-undo');
@@ -178,8 +183,8 @@ describe('Écran d\'édition', () => {
     await type('#page-columns', '3');
     await click('page-save');
     const board = workspace.board()!;
-    expect(board.pages).toHaveLength(6);
-    expect(board.pages[5]).toMatchObject({name: 'Jeux', columns: 3, rows: 2, tiles: []});
+    expect(board.pages).toHaveLength(7);
+    expect(board.pages[6]).toMatchObject({name: 'Jeux', columns: 3, rows: 2, tiles: []});
     expect(el.querySelector('h1')!.textContent).toBe('Modifier la page Jeux');
     expect(document.activeElement).toBe(el.querySelector('h1'));
 
@@ -187,11 +192,11 @@ describe('Écran d\'édition', () => {
     expect(el.querySelector('[data-testid=page-folders]')!.textContent).toContain('Aucune case');
     await click('page-home');
     await click('page-save');
-    expect(workspace.board()!.homePageId).toBe(board.pages[5].id);
+    expect(workspace.board()!.homePageId).toBe(board.pages[6].id);
     await click('edit-undo');
     expect(workspace.board()!.homePageId).toBe(board.pages[0].id);
     await click('edit-undo');
-    expect(workspace.board()!.pages).toHaveLength(5);
+    expect(workspace.board()!.pages).toHaveLength(6);
 
     expect(el.querySelector('h1')!.textContent).toBe('Modifier la page Accueil');
     await click('page-settings');
@@ -215,7 +220,7 @@ describe('Écran d\'édition', () => {
     await click('page-settings');
     expect(el.querySelector('[data-testid=page-folders]')!.textContent).toContain(': 1.');
     await click('page-delete');
-    expect(workspace.board()!.pages).toHaveLength(4);
+    expect(workspace.board()!.pages).toHaveLength(5);
     expect(find('fruits')!.targetPageId).toBeNull();
     expect(el.querySelector('h1')!.textContent).toBe('Modifier la page Accueil');
     await click('edit-undo');
@@ -231,11 +236,11 @@ describe('Écran d\'édition', () => {
     folder.dispatchEvent(new Event('change'));
     await fixture.whenStable();
     await click('tile-save');
-    const created = workspace.board()!.pages[5];
+    const created = workspace.board()!.pages[6];
     expect(created).toMatchObject({name: 'jeux', columns: 5, rows: 2, tiles: []});
     expect(find('jeux')!.targetPageId).toBe(created.id);
     await click('edit-undo');
-    expect(workspace.board()!.pages).toHaveLength(5);
+    expect(workspace.board()!.pages).toHaveLength(6);
     expect(find('jeux')).toBeUndefined();
   });
 
@@ -379,7 +384,7 @@ describe('Écran d\'édition', () => {
     const before = structuredClone(home().tiles);
     await click('edit-multiple');
     await click('edit-select-all');
-    expect(status()).toContain('Cases choisies : 5');
+    expect(status()).toContain('Cases choisies : 6');
     await click('edit-modify');
     const gesture = (kind: string) => el.querySelector<HTMLElement>(`[data-testid=actions-${kind}]`)!;
     expect(gesture('click').querySelector('summary')!.textContent).toContain('différent selon les cases');
@@ -396,7 +401,7 @@ describe('Écran d\'édition', () => {
     await click(button('non'));
     await click('edit-delete');
     expect(home().tiles.map(tile => tile.forms[0].text)).toStrictEqual(['non']);
-    expect(status()).toContain('Cases supprimées : 4');
+    expect(status()).toContain('Cases supprimées : 5');
     await click('edit-undo');
     expect(home().tiles).toStrictEqual(before);
 
@@ -436,7 +441,7 @@ describe('Écran d\'édition', () => {
     await click('tile-save');
     expect(find('moi')).toMatchObject({partOfSpeech: 'pronoun'});
     expect(find('moi')!.forms).toStrictEqual([
-      {text: 'moi', spokenText: null, image, grammar: {}},
+      {text: 'moi', spokenText: null, image, grammar: {person: 'first', number: 'singular'}},
       {text: 'je', spokenText: 'jeu', image, grammar: {person: 'first'}},
     ]);
 

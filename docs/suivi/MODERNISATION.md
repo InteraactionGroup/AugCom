@@ -266,7 +266,7 @@ Vérifié le 15/12/2026 : 158/158 tests unitaires, E2E 27/27 dans Chrome, Edge e
 
 L'édition des grilles est complète.
 
-## 3 decies. Profils (en place le 15/12/2026, à valider)
+## 3 decies. Profils (commités le 15/12/2026, 40b29c35)
 
 Page `#/profils` (« Profils » dans le menu) :
 - ouvrir, créer (grille d'exemple ou vide), modifier (nom, photo), exporter ou supprimer un profil ; la suppression se confirme et le dernier profil ne se supprime pas ;
@@ -275,6 +275,20 @@ Page `#/profils` (« Profils » dans le menu) :
 - **correction** : un profil illisible ne bloque plus l'application, on peut en ouvrir un autre ou le supprimer.
 
 Vérifié le 15/12/2026 : 164/164 tests unitaires, E2E 28/28 dans Chrome, Edge et Firefox.
+
+## 3 undecies. Accord et conjugaison (commités le 15/12/2026)
+
+Remplace l'action `pronomChangeInfo` de la v1 : l'accord **se déduit de la phrase affichée**, sans action à cocher. Effacer un mot le corrige.
+- verbe : personne et nombre du dernier pronom ou nom (un nom = troisième personne) ; infinitif après un autre verbe ;
+- nom : nombre du déterminant qui le précède ; adjectif : genre et nombre du nom ou du pronom, ou du déterminant s'il est avant le nom ;
+- temps : présent, passé (passé, sinon imparfait), futur ; choix affiché si la grille a des verbes à plusieurs temps, non enregistré (présent à l'ouverture) ;
+- la forme est choisie parmi celles de la case ; sans forme adaptée, la première est gardée ; une forme sans image garde celle de la case ;
+- réglage « Accorder les mots selon la phrase », actif par défaut ;
+- grille d'exemple : dossier « phrases » (page « Phrases », 25 cases en français, 22 en anglais), « moi » et « vous » pronoms, pluriel des fruits ; nouveaux profils et nouvelles grilles d'exemple seulement.
+
+**Limites** : pas d'élision (« je » + « aime ») ; le sujet est le dernier pronom ou nom, même s'il est complément (« la pomme de nous ») ou coordonné (« toi et moi ») ; pas d'accord du participe passé.
+
+Vérifié le 15/12/2026 : 174/174 tests unitaires, E2E 29/29 dans Chrome, Edge et Firefox.
 
 ## 4. Phases suivantes (à valider une par une)
 

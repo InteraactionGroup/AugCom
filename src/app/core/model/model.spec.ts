@@ -41,10 +41,10 @@ describe('createId', () => {
 });
 
 describe('Grille de départ', () => {
-  it('reprend la grille d\'exemple de la v1 : 5 pages, 13 cases, accueil en premier', () => {
+  it('reprend la grille d\'exemple de la v1, plus la page « Phrases » ; accueil en premier', () => {
     const board = createStarterBoard('profil-1', 'fr');
-    expect(board.pages.map(page => page.name)).toStrictEqual(['Accueil', 'Fruits', 'Lieux', 'Dedans', 'Dehors']);
-    expect(board.pages.flatMap(page => page.tiles).length).toBe(13);
+    expect(board.pages.map(page => page.name)).toStrictEqual(['Accueil', 'Fruits', 'Lieux', 'Dedans', 'Dehors', 'Phrases']);
+    expect(board.pages.map(page => page.tiles.length)).toStrictEqual([6, 2, 2, 2, 2, 25]);
     expect(board.homePageId).toBe(board.pages[0].id);
     expect(board.profileId).toBe('profil-1');
   });
@@ -55,13 +55,14 @@ describe('Grille de départ', () => {
     const folders = board.pages.flatMap(page => page.tiles)
       .filter(tile => tile.targetPageId)
       .map(tile => `${tile.forms[0].text} → ${byName.get(tile.targetPageId!)}`);
-    expect(folders).toStrictEqual(['fruits → Fruits', 'lieux → Lieux', 'dedans → Dedans', 'dehors → Dehors']);
+    expect(folders).toStrictEqual(['fruits → Fruits', 'lieux → Lieux', 'phrases → Phrases', 'dedans → Dedans', 'dehors → Dehors']);
   });
 
   it('existe en anglais', () => {
     const board = createStarterBoard('p', 'en');
     expect(board.name).toBe('Sample board');
-    expect(board.pages[0].tiles.map(tile => tile.forms[0].text)).toStrictEqual(['me', 'fruit', 'you', 'places', 'no']);
+    expect(board.pages[0].tiles.map(tile => tile.forms[0].text)).toStrictEqual(['me', 'fruit', 'you', 'places', 'no', 'sentences']);
+    expect(parseBoard(clone(board))).toStrictEqual(board);
   });
 
   it('est valide et sort de la validation à l\'identique', () => {
