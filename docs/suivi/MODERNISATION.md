@@ -152,7 +152,7 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 - mots-clés français LifeCompanion de qualité inégale (traductions automatiques) ;
 - service worker à vérifier sur iPad (Safari) et sur le serveur réel (HTTPS, sous `/stable/`).
 
-## 3 septies. Phase 7 — Documentation utilisateur (en place le 14/12/2026, à valider)
+## 3 septies. Phase 7 — Documentation utilisateur (commitée le 14/12/2026, 07cf4f83 + correctif 357d762a)
 
 **Objectif.** Guide et lexique dans l'application, site de présentation à jour.
 
@@ -168,6 +168,44 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 
 **Reste à faire** : publier `docs/site/` sur `gh-pages` au déploiement ; captures d'écran pour le site ; compléter l'aide au fil des reports (édition, profils, imports, impression).
 
+## 3 octies. Point d'étape du 14/12/2026 au soir et suite
+
+**Fait dans la journée** : les phases 0 à 7 de la feuille de route, toutes commitées et poussées sur `AddClaudeCodeAugcom` (PR brouillon #498, CI verte sur 357d762a).
+
+| Phase | Commit |
+|---|---|
+| 0 | f2958ee9 |
+| 1 | 425051d2 |
+| 2 | 7ce6c745 |
+| 3 | a65ac088 |
+| 4 | 0aeb2b7e |
+| 5 | 96f328a0 |
+| 6 | d65ab35f |
+| 7 | 07cf4f83, plus le correctif 357d762a (menu à 320 px avec les polices Linux de la CI) |
+
+Bilan des tests : 115/115 unitaires ; E2E 19/19 dans Chrome, Edge et Firefox.
+
+**À reprendre** (ordre à choisir avec l'utilisateur) :
+1. **Report des fonctions de la v1 encore absentes** :
+   - édition des grilles (cases, pages, dossiers, images personnelles, recherche de pictogrammes déjà prête) ;
+   - profils à l'écran ;
+   - accord et conjugaison ;
+   - imports Speak For Yourself / TD Snap, LifeCompanion, Proloquo ;
+   - exports PDF et `.xlsx`, impression ;
+   - générateur de grille.
+
+   Chaque report met l'aide à jour.
+2. **Pictogrammes** :
+   - confirmer les licences marquées `toConfirm` ;
+   - choisir l'hébergement du paquet (1,5 Go) ;
+   - construire le paquet complet.
+3. **Vérifications manuelles** :
+   - NVDA, VoiceOver (iPad), TalkBack ;
+   - zoom à 200 et 400 % ;
+   - Safari et iPad ;
+   - service worker sur le serveur réel (HTTPS, `/stable/`).
+4. **Déploiement de la 2.0** : archive de préversion sur `lig-augcom.imag.fr/stable`, puis publication de `docs/site/` sur `gh-pages`.
+
 ## 4. Phases suivantes (à valider une par une)
 
 | Phase | Contenu | État |
@@ -178,7 +216,7 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 | 4. Accessibilité | clavier complet, focus, grandes cibles, contrôles automatiques, `docs/ACCESSIBILITE.md` | commitée (voir §3 quater) |
 | 5. Traduction | langue enregistrée dans le profil, langue du navigateur au premier lancement, voix par langue, erreurs traduites | commitée (voir §3 quinquies) |
 | 6. Performance et PWA | index chargés à la demande, Web Worker, manifest, hors ligne, pictogrammes hors du dépôt, licences | commitée (voir §3 sexies) |
-| 7. Documentation utilisateur | guide et lexique dans l'application, site de présentation | en place, à valider (voir §3 septies) |
+| 7. Documentation utilisateur | guide et lexique dans l'application, site de présentation | commitée (voir §3 septies) |
 
 ## 5. Questions ouvertes
 
