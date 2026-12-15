@@ -81,6 +81,27 @@
     </section>
   }
 
+  @if (imageCounts(); as counts) {
+    <section class="ac-card" aria-labelledby="data-images">
+      <h2 id="data-images">{{ 'data.images.title' | t }}</h2>
+      <p data-testid="image-counts">{{ 'data.images.counts' | t: {total: counts.total, unused: counts.unused} }}</p>
+      @if (confirmingImages()) {
+        <div class="ac-message">
+          <p>{{ 'data.images.confirm' | t: {count: counts.unused} }}</p>
+          <div class="ac-actions">
+            <button type="button" class="ac-button ac-button--danger" data-testid="images-confirm" [disabled]="busy()"
+                    (click)="deleteUnusedImages()">{{ 'data.images.confirmDelete' | t }}</button>
+            <button type="button" class="ac-button" (click)="confirmingImages.set(false)">{{ 'data.import.cancel' | t }}</button>
+          </div>
+        </div>
+      } @else if (counts.unused) {
+        <button type="button" class="ac-button" data-testid="images-delete" [disabled]="busy()" (click)="confirmingImages.set(true)">
+          {{ 'data.images.delete' | t }}
+        </button>
+      }
+    </section>
+  }
+
   <section class="ac-card" aria-labelledby="data-storage">
     <h2 id="data-storage">{{ 'data.storage.title' | t }}</h2>
     @switch (protection()) {

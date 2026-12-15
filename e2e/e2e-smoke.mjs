@@ -473,7 +473,7 @@ async function scenarios(browser, base, missing, check, server) {
     document.querySelector('[data-testid=picker-search]').click();
     (await until(()=>document.querySelector('[data-testid=picker-results] button'))).click();
     const img=await until(()=>document.querySelector('[data-testid=tile-image]'));await until(()=>img.complete&&img.naturalWidth>0);
-    const small=[...dialog.querySelectorAll('button,select,input')].map(c=>c.matches('[type=checkbox]')?c.closest('label'):c)
+    const small=[...dialog.querySelectorAll('button,select,input')].map(c=>c.matches('[type=checkbox],[type=file]')?c.closest('label'):c)
       .filter(c=>c.getBoundingClientRect().height<43.5).map(c=>c.id||c.textContent.trim());
     document.querySelector('[data-testid=tile-save]').click();
     await until(()=>document.querySelectorAll('app-edit-tile').length===6);
@@ -504,7 +504,7 @@ async function scenarios(browser, base, missing, check, server) {
   // Le crayon masqué dans les réglages disparaît de l'écran de communication.
   const pagesMade = JSON.parse(await run(a, `const q=s=>document.querySelector(s);
     const type=(s,v)=>{const i=q(s);i.value=v;i.dispatchEvent(new Event(i.tagName==='SELECT'?'change':'input'));};
-    const small=dialog=>[...dialog.querySelectorAll('button,select,input')].map(c=>c.matches('[type=checkbox]')?c.closest('label'):c)
+    const small=dialog=>[...dialog.querySelectorAll('button,select,input')].map(c=>c.matches('[type=checkbox],[type=file]')?c.closest('label'):c)
       .filter(c=>c.getBoundingClientRect().height<43.5).map(c=>c.id||c.textContent.trim());
     q('[data-area-id=free-3-0]').click();await until(()=>q('app-tile-editor dialog[open]'));
     type('#tile-text','jeux');type('#tile-folder','new');await sleep(100);q('[data-testid=tile-save]').click();
@@ -533,6 +533,35 @@ async function scenarios(browser, base, missing, check, server) {
     return JSON.stringify({tooSmall,fits,pages,hidden});`));
   check('pages : créée depuis une case, réglée, ouverte en communication, supprimée ; crayon masqué par le réglage',
     pagesMade.tooSmall.length === 0 && pagesMade.fits && pagesMade.pages === 5 && pagesMade.hidden, JSON.stringify(pagesMade));
+
+  // Image personnelle : photo réduite, affichée en communication après rechargement, puis supprimée des données.
+  const photo = JSON.parse(await run(a, `const q=s=>document.querySelector(s);
+    location.hash='#/edition';(await until(()=>q('[data-area-id=free-3-0]'))).click();await until(()=>q('app-tile-editor dialog[open]'));
+    const text=q('#tile-text');text.value='papa';text.dispatchEvent(new Event('input'));
+    const canvas=document.createElement('canvas');canvas.width=2000;canvas.height=1500;
+    const c=canvas.getContext('2d');c.fillStyle='#3366cc';c.fillRect(0,0,2000,1500);
+    const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg'));
+    const transfer=new DataTransfer();transfer.items.add(new File([blob],'photo.jpg',{type:'image/jpeg'}));
+    const input=q('#image-file');const height=input.closest('label').getBoundingClientRect().height;
+    input.files=transfer.files;input.dispatchEvent(new Event('change'));
+    await until(()=>q('[data-testid=tile-image]'));q('[data-testid=tile-save]').click();
+    await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+    q('[data-testid=edit-done]').click();await until(()=>q('app-tile'));await sleep(900);
+    return JSON.stringify({height});`));
+  await a.reload();
+  const photoKept = JSON.parse(await run(a, `const q=s=>document.querySelector(s);
+    const tile=await until(()=>[...document.querySelectorAll('app-tile button')].find(t=>t.textContent.includes('papa')));
+    const img=await until(()=>tile.querySelector('img'));await until(()=>img.complete&&img.naturalWidth>0);
+    const size=img.naturalWidth+'x'+img.naturalHeight;
+    q('[data-testid=edit-board]').click();await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+    [...document.querySelectorAll('app-edit-tile button')].find(t=>t.textContent.includes('papa')).click();await sleep(100);
+    q('[data-testid=edit-delete]').click();await until(()=>document.querySelectorAll('app-edit-tile').length===5);
+    location.hash='#/donnees';(await until(()=>q('[data-testid=images-delete]'))).click();
+    (await until(()=>q('[data-testid=images-confirm]'))).click();
+    await until(()=>q('[data-testid=image-counts]')?.textContent.includes(': 0,'));
+    return JSON.stringify({size});`));
+  check('image personnelle : photo réduite à 800 px, affichée en communication après rechargement, supprimée une fois inutilisée',
+    photo.height >= 43.5 && photoKept.size === '800x600', JSON.stringify({photo, photoKept}));
 
   // Contrôles d'accessibilité automatiques sur chaque page (complément, pas un audit complet).
   const audit = [];
@@ -629,7 +658,7 @@ async function scenarios(browser, base, missing, check, server) {
     JSON.stringify({sw, controlled, offline}));
 
   // Aucune requête hors de l'application (fonctionnement hors ligne).
-  const external = JSON.parse(await run(a, `return JSON.stringify(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>!n.startsWith(location.origin)));`));
+  const external = JSON.parse(await run(a, `return JSON.stringify(performance.getEntriesByType('resource').map(e=>e.name).filter(n=>!n.replace(/^blob:/,'').startsWith(location.origin)));`));
   check('aucune requête vers un serveur externe', external.length === 0, external.join(', '));
 
   check('aucune erreur JavaScript ni console.error pendant les parcours', a.errors.length === 0, a.errors.slice(0, 5).join(' | '));

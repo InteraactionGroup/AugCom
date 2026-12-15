@@ -1,5 +1,6 @@
 import {TestBed} from '@angular/core/testing';
 import {createId} from '../../core/model/ids';
+import {PersonalImageService} from '../../core/media/personal-image.service';
 import {APP_DB_NAME, AppDatabase} from '../../core/storage/app-database';
 import {BackupService} from '../../core/storage/backup.service';
 import {serializeAugcomFile} from '../../core/storage/augcom-file';
@@ -63,6 +64,23 @@ describe('DataComponent', () => {
     await fixture.whenStable();
     expect(el.querySelector('[role=status]')?.textContent).toContain('Ajouté : profils : 0, grilles : 1.');
     expect(el.querySelector('[data-testid=counts]')?.textContent).toContain('Grilles de ce profil : 2');
+  });
+
+  it('images inutilisées : comptées, supprimées après confirmation seulement', async () => {
+    const workspace = TestBed.inject(WorkspaceService);
+    const images = TestBed.inject(PersonalImageService);
+    await workspace.start();
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><rect width="10" height="10"/></svg>';
+    await images.save(await images.prepare(new Blob([svg], {type: 'image/svg+xml'}), 'essai'));
+    const {fixture, el} = await render();
+    const counts = () => el.querySelector('[data-testid=image-counts]')?.textContent;
+    await vi.waitFor(() => expect(counts()).toContain('Images de ce profil : 1, dont inutilisées : 1.'));
+    el.querySelector<HTMLButtonElement>('[data-testid=images-delete]')!.click();
+    await fixture.whenStable();
+    expect(await images.list()).toHaveLength(1);
+    el.querySelector<HTMLButtonElement>('[data-testid=images-confirm]')!.click();
+    await vi.waitFor(() => expect(counts()).toContain('Images de ce profil : 0'));
+    expect(el.querySelector('[role=status]')?.textContent).toContain('Images supprimées : 1.');
   });
 
   it('safeFileName retire les caractères interdits', () => {

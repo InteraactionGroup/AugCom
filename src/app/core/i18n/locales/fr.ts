@@ -112,6 +112,12 @@ export const FR = {
   'tileEditor.image.search': 'Chercher un pictogramme',
   'tileEditor.image.choose': '{word} ({library})',
   'tileEditor.image.missing': 'Aucun paquet de pictogrammes n\'est installé : la recherche n\'est pas possible.',
+  'personalImage.file': 'Choisir une image sur cet appareil',
+  'personalImage.hint': 'L\'image est réduite et reste sur cet appareil ; le lieu et la date de prise de vue sont retirés.',
+  'personalImage.camera': 'Prendre une photo',
+  'personalImage.preparing': 'Préparation de l\'image…',
+  'personalImage.library': 'Mes images ({count})',
+  'personalImage.saveError': 'L\'image n\'a pas pu être enregistrée : la case n\'est pas modifiée. L\'appareil manque peut-être de place.',
   'tileEditor.folder': 'Ouvre la page',
   'tileEditor.folder.none': 'Aucune (simple mot)',
   'tileEditor.folder.new': 'Nouvelle page, au nom de la case',
@@ -137,7 +143,7 @@ export const FR = {
   'help.edit.delete': 'Dupliquer ou supprimer : touchez une case, puis le bouton voulu. Supprimer un dossier ne supprime pas la page qu\'il ouvre.',
   'help.edit.undo': 'Annuler : la flèche courbe annule les modifications, de la plus récente à la plus ancienne, tant que l\'on reste sur cet écran.',
   'help.edit.page': 'Pages : « Nouvelle page » en ajoute une ; « Réglages de la page » change son nom, son nombre de colonnes et de lignes, son fond, en fait la page d\'accueil ou la supprime. Pour relier une page, choisissez-la dans « Ouvre la page » d\'une case.',
-  'help.edit.p2': 'Les images personnelles arriveront dans une prochaine version.',
+  'help.edit.p2': 'Images personnelles : dans la fenêtre d\'une case, choisissez une image sur l\'appareil, prenez une photo (tablette, téléphone) ou reprenez une image de « Mes images ». Elles restent sur cet appareil et sont comprises dans les sauvegardes et les grilles exportées : pensez-y avant de partager une grille avec des photos de personnes. La page « Données » permet de supprimer celles qui ne servent plus.',
   'help.edit.link': 'Modifier la grille',
 
   // Réglages
@@ -209,6 +215,13 @@ export const FR = {
   'data.import.cancel': 'Annuler',
   'data.import.done': 'Ajouté : profils : {profiles}, grilles : {boards}.',
   'data.import.error': 'L\'ajout a échoué.',
+  'data.images.title': 'Images personnelles',
+  'data.images.counts': 'Images de ce profil : {total}, dont inutilisées : {unused}.',
+  'data.images.delete': 'Supprimer les images inutilisées',
+  'data.images.confirm': 'Images qui ne figurent dans aucune grille de ce profil : {count}. Leur suppression est définitive.',
+  'data.images.confirmDelete': 'Supprimer définitivement',
+  'data.images.deleted': 'Images supprimées : {count}.',
+  'data.images.error': 'La suppression des images a échoué.',
   'data.storage.title': 'Protection des données',
   'data.storage.persisted': 'Le navigateur protège les données d\'AugCom contre l\'effacement automatique.',
   'data.storage.notPersisted': 'Le navigateur peut effacer les données d\'AugCom s\'il manque de place : faites des sauvegardes régulières.',
@@ -400,6 +413,7 @@ export const FR = {
   'error.unknownBoard': 'Grille inconnue : {id}.',
   'error.noProfile': 'Aucun profil ouvert.',
   'error.noBoard': 'Aucune grille ouverte.',
+  'error.imageUnreadable': 'Ce fichier ne peut pas être lu comme une image. Essayez une photo ou une image JPEG, PNG ou WebP.',
 } as const;
 
 /** Clé d'un texte de l'interface. */

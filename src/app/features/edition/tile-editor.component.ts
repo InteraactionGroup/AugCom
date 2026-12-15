@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  DestroyRef,
   ElementRef,
   inject,
   input,
@@ -14,10 +15,13 @@ import {
 import {I18nService} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
 import {ImageUrlService} from '../../core/media/image-url.service';
+import {PersonalImageService} from '../../core/media/personal-image.service';
 import {canPlace} from '../../core/model/board-editing';
 import {ImageRef, Page, Tile, TileStyle, WordForm} from '../../core/model/board.model';
+import {MediaRecord} from '../../core/model/profile.model';
 import {WorkspaceService} from '../../core/storage/workspace.service';
 import {contrastRatio, toHexColor} from '../../shared/color';
+import {PersonalImageChoice, PersonalImagePickerComponent} from './personal-image-picker.component';
 import {PictogramPickerComponent} from './pictogram-picker.component';
 
 type ColorPart = keyof TileStyle;
@@ -45,13 +49,15 @@ export interface TileChange {
  */
 @Component({
   selector: 'app-tile-editor',
-  imports: [TranslatePipe, PictogramPickerComponent],
+  imports: [TranslatePipe, PersonalImagePickerComponent, PictogramPickerComponent],
   templateUrl: './tile-editor.component.html',
   styleUrl: './edit-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TileEditorComponent {
   protected readonly images = inject(ImageUrlService);
+  private readonly personalImages = inject(PersonalImageService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly workspace = inject(WorkspaceService);
   private readonly i18n = inject(I18nService);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
@@ -70,6 +76,11 @@ export class TileEditorComponent {
   protected readonly NEW_PAGE = NEW_PAGE;
   protected readonly newPage = signal(false);
   private readonly submitted = signal(false);
+  protected readonly saving = signal(false);
+  /** Échec de l'enregistrement de l'image (mémoire du navigateur pleine, par exemple). */
+  protected readonly imageError = signal(false);
+  /** Nouvelles images choisies dans cette fenêtre, enregistrées seulement avec la case. */
+  private readonly newImages = new Map<string, MediaRecord>();
   protected readonly textMissing = computed(() => this.submitted() && !this.form().text.trim());
   protected readonly fits = computed(() => {
     const {id, x, y, width, height} = this.draft();
@@ -109,6 +120,11 @@ export class TileEditorComponent {
     this.updateForm({image});
   }
 
+  protected setPersonalImage({record, isNew}: PersonalImageChoice): void {
+    if (isNew) this.newImages.set(record.id, record);
+    this.setImage({kind: 'media', mediaId: record.id});
+  }
+
   protected setFolder(pageId: string): void {
     this.newPage.set(pageId === NEW_PAGE);
     this.update({targetPageId: this.newPage() ? null : pageId || null});
@@ -139,15 +155,31 @@ export class TileEditorComponent {
     return this.i18n.t(`tileEditor.color.${part}`);
   }
 
-  protected submit(event: Event): void {
+  protected async submit(event: Event): Promise<void> {
     event.preventDefault();
     this.submitted.set(true);
     if (!this.form().text.trim()) {
       this.textInput().nativeElement.focus();
       return;
     }
-    if (!this.fits()) return;
+    if (!this.fits() || this.saving()) return;
     this.updateForm({text: this.form().text.trim()});
+    // L'image d'abord : une grille ne doit jamais citer une image absente de la base.
+    const {image, text} = this.form();
+    const record = image?.kind === 'media' ? this.newImages.get(image.mediaId) : undefined;
+    if (record) {
+      this.saving.set(true);
+      this.imageError.set(false);
+      try {
+        await this.personalImages.save({...record, name: text});
+      } catch {
+        this.imageError.set(true);
+        return;
+      } finally {
+        this.saving.set(false);
+      }
+      if (this.destroyRef.destroyed) return;
+    }
     this.saved.emit({tile: this.draft(), newPage: this.newPage()});
   }
 

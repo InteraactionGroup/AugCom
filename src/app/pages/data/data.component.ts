@@ -1,6 +1,7 @@
 import {ChangeDetectionStrategy, Component, computed, DOCUMENT, inject, OnInit, signal} from '@angular/core';
 import {I18nService, TranslationKey, TranslationParams} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
+import {PersonalImageService} from '../../core/media/personal-image.service';
 import {AUGCOM_FILE_EXTENSION, AugcomFile, AugcomFileError, parseAugcomFile, serializeAugcomFile} from '../../core/storage/augcom-file';
 import {BackupService} from '../../core/storage/backup.service';
 import {WorkspaceService} from '../../core/storage/workspace.service';
@@ -30,6 +31,7 @@ type StorageProtection = 'persisted' | 'notPersisted' | 'unknown';
 })
 export class DataComponent implements OnInit {
   private readonly backup = inject(BackupService);
+  private readonly personalImages = inject(PersonalImageService);
   private readonly document = inject(DOCUMENT);
   protected readonly workspace = inject(WorkspaceService);
   protected readonly i18n = inject(I18nService);
@@ -40,6 +42,9 @@ export class DataComponent implements OnInit {
   protected readonly candidate = signal<AugcomFile | null>(null);
   protected readonly protection = signal<StorageProtection>('unknown');
   protected readonly usageMb = signal<string | null>(null);
+  /** Images personnelles du profil : nombre total et inutilisées ; `null` tant qu'elles ne sont pas comptées. */
+  protected readonly imageCounts = signal<{total: number; unused: number} | null>(null);
+  protected readonly confirmingImages = signal(false);
   protected readonly accept = `${AUGCOM_FILE_EXTENSION},application/json`;
 
   protected readonly saveKey = computed<TranslationKey>(() => `save.${this.workspace.saveStatus()}`);
@@ -58,12 +63,12 @@ export class DataComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    void this.workspace.start(this.i18n.language());
+    void this.workspace.start(this.i18n.language()).then(() => this.countImages());
     void this.readStorageState();
   }
 
   protected retry(): void {
-    void this.workspace.reload();
+    void this.workspace.reload().then(() => this.countImages());
   }
 
   protected async downloadBackup(): Promise<void> {
@@ -118,8 +123,20 @@ export class DataComponent implements OnInit {
       const result = await this.backup.restore(file);
       this.candidate.set(null);
       this.message.set({kind: 'success', key: 'data.import.done', params: {profiles: result.profiles, boards: result.boards}});
+      await this.countImages();
       await this.readStorageState();
     }, 'data.import.error');
+  }
+
+  /** Suppression définitive, demandée puis confirmée. */
+  protected async deleteUnusedImages(): Promise<void> {
+    this.confirmingImages.set(false);
+    await this.run(async () => {
+      const count = await this.personalImages.deleteUnused();
+      this.message.set({kind: 'success', key: 'data.images.deleted', params: {count}});
+      await this.countImages();
+      await this.readStorageState();
+    }, 'data.images.error');
   }
 
   protected cancelImport(): void {
@@ -147,6 +164,15 @@ export class DataComponent implements OnInit {
       this.message.set({kind: 'error', key: errorKey, detail: error});
     } finally {
       this.busy.set(false);
+    }
+  }
+
+  private async countImages(): Promise<void> {
+    try {
+      const [all, unused] = [await this.personalImages.list(), await this.personalImages.listUnused()];
+      this.imageCounts.set({total: all.length, unused: unused.length});
+    } catch {
+      this.imageCounts.set(null);
     }
   }
 

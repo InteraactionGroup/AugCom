@@ -18,7 +18,7 @@ export interface Profile {
 export interface MediaRecord {
   id: string;
   profileId: string;
-  /** Nom du fichier d'origine (affiché, et repris à l'export). */
+  /** Nom affiché dans la liste des images : mot de la case pour laquelle elle a été ajoutée. */
   name: string;
   /** Type MIME (`image/png`…). */
   type: string;

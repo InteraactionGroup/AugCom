@@ -57,7 +57,7 @@ JSON versionné :
 
 ## Interface
 
-Page « Données et sauvegarde » (`#/donnees`, `pages/data/`) : profil et grille ouverts, état de l'enregistrement, sauvegarde complète, export de la grille ouverte, import avec résumé et confirmation, protection des données (`navigator.storage.persist()`) et espace utilisé.
+Page « Données et sauvegarde » (`#/donnees`, `pages/data/`) : profil et grille ouverts, état de l'enregistrement, sauvegarde complète, export de la grille ouverte, import avec résumé et confirmation, images personnelles inutilisées (nombre, suppression après confirmation), protection des données (`navigator.storage.persist()`) et espace utilisé.
 
 ## Points de vigilance
 

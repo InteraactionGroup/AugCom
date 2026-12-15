@@ -54,7 +54,7 @@ Le contrôle a été validé le 14/12/2026 en lui faisant examiner une page avec
 | 3.1.2 Langue d'un passage | Code | noms des langues balisés (`lang` sur chaque bouton de langue) |
 | 3.2.1 / 3.2.2 Au focus, à la saisie | Code | aucun changement de contexte au focus ; un réglage s'applique sans changer de page |
 | 3.2.3 / 3.2.4 Navigation et identification cohérentes | Code | même en-tête sur toutes les pages |
-| 3.3.1 Identification des erreurs | Auto | fichier refusé : message explicite (`role="status"`), erreur de chargement (`role="alert"`) |
+| 3.3.1 Identification des erreurs | Auto | fichier refusé : message explicite (`role="status"`), erreur de chargement, champ invalide ou image illisible dans l'édition (`role="alert"`) |
 | 3.3.2 Étiquettes ou instructions | Auto | chaque champ a un libellé ; aide pour l'import |
 | 3.3.7 Saisie redondante / 3.3.8 Authentification | Sans objet | ni saisie répétée ni authentification |
 | 4.1.2 Nom, rôle, valeur | Auto + Code | vrais `button`, `a`, `input`, `select` ; `aria-pressed`, `aria-current="page"` dans la navigation |

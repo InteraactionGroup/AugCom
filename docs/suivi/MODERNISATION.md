@@ -216,7 +216,7 @@ Bilan des tests : 115/115 unitaires ; E2E 19/19 dans Chrome, Edge et Firefox.
 
 Vérifié le 15/12/2026 : 129/129 tests unitaires, E2E 20/20 dans Chrome, Edge et Firefox, captures à 1024 × 768 et 320 × 640.
 
-**Partie 2, pages (en place le 15/12/2026, à valider)** :
+**Partie 2, pages (commitée le 15/12/2026, 00cd42f5)** :
 - « Nouvelle page » (même quadrillage et même fond que la page montrée) ; « Réglages de la page » : nom, colonnes et lignes (1 à 40, jamais plus petit que les cases présentes), espace entre les cases, fond, page d'accueil, suppression ;
 - supprimer une page transforme les dossiers qui l'ouvraient en simples mots (leur nombre est affiché avant) ; la page d'accueil ne se supprime pas ; tout s'annule ;
 - dans la fenêtre d'une case, « Ouvre la page » propose de créer la page au nom de la case, en une seule modification ;
@@ -225,8 +225,15 @@ Vérifié le 15/12/2026 : 129/129 tests unitaires, E2E 20/20 dans Chrome, Edge e
 
 Vérifié le 15/12/2026 : 135/135 tests unitaires, E2E 21/21 dans Chrome, Edge et Firefox.
 
+**Partie 3, images personnelles (en place le 15/12/2026, à valider)** :
+- dans la fenêtre d'une case : choisir un fichier, prendre une photo (champ affiché sur les écrans tactiles), reprendre une image déjà enregistrée (« Mes images ») ;
+- image réduite à 800 px de côté au plus (1 000 px dans la v1) et réencodée en JPEG, ou en PNG si elle a des zones transparentes ; le réencodage retire les métadonnées (lieu, date) ;
+- enregistrée dans la base avec la case seulement : annuler la fenêtre n'enregistre rien ; en cas d'échec (place insuffisante), message et case inchangée ;
+- supprimer une case garde son image, pour permettre l'annulation et la réutilisation ; la page « Données » compte les images inutilisées du profil et les supprime après confirmation.
+
+Vérifié le 15/12/2026 : 142/142 tests unitaires, E2E 22/22 dans Chrome, Edge et Firefox. **À vérifier à la main** : appareil photo et photos HEIC sur iPad, appareil photo sur Android. **[risque]** un autre onglet ouvert sur l'édition peut perdre une image qu'il pourrait encore rétablir par « Annuler ».
+
 **Reste à faire** :
-- partie 3 : images personnelles (fichier, réduction de la taille) ;
 - partie 4 : interactions, autres formes et nature du mot (avec l'accord et la conjugaison), palettes de couleurs, modification de plusieurs cases à la fois ;
 - créer, renommer, choisir et supprimer une grille.
 

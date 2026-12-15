@@ -1,5 +1,6 @@
 import {DestroyRef, inject, Injectable, signal} from '@angular/core';
 import {ImageRef} from '../model/board.model';
+import {MediaRecord} from '../model/profile.model';
 import {AugcomRepository} from '../storage/augcom-repository';
 
 /** Dossier du paquet de pictogrammes, servi à côté de l'application (`public/pictogrammes/`). */
@@ -39,6 +40,13 @@ export class ImageUrlService {
       }
     }
     return this.failedUrls().has(url) ? null : url;
+  }
+
+  /** Rend affichable une image personnelle qui n'est pas encore enregistrée dans la base. */
+  register(record: MediaRecord): void {
+    if (this.mediaUrls().has(record.id)) return;
+    const url = URL.createObjectURL(record.blob);
+    this.mediaUrls.update(map => new Map(map).set(record.id, url));
   }
 
   markFailed(url: string): void {

@@ -2,6 +2,7 @@ import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter} from '@angular/router';
 import {createId} from '../../core/model/ids';
+import {PersonalImageService} from '../../core/media/personal-image.service';
 import {PictogramService} from '../../core/pictograms/pictogram.service';
 import {APP_DB_NAME, AppDatabase} from '../../core/storage/app-database';
 import {AugcomRepository} from '../../core/storage/augcom-repository';
@@ -236,6 +237,60 @@ describe('Écran d\'édition', () => {
     await click('edit-undo');
     expect(workspace.board()!.pages).toHaveLength(5);
     expect(find('jeux')).toBeUndefined();
+  });
+
+  /** Choisit une image de synthèse (PNG opaque) dans le champ de fichier de la fenêtre ouverte. */
+  async function chooseImage(content?: string) {
+    const canvas = document.createElement('canvas');
+    canvas.getContext('2d')!.fillRect(0, 0, 300, 150);
+    const picture = await new Promise<Blob>(resolve => canvas.toBlob(blob => resolve(blob!)));
+    const transfer = new DataTransfer();
+    transfer.items.add(new File([content ?? picture], 'IMG_1.png', {type: 'image/png'}));
+    const input = el.querySelector<HTMLInputElement>('#image-file')!;
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(el.querySelector('[data-testid=tile-image], [data-testid=image-error]')).not.toBeNull());
+  }
+
+  it('image personnelle : enregistrée avec la case seulement, puis proposée dans « Mes images »', async () => {
+    const images = TestBed.inject(PersonalImageService);
+    await click(free(3, 0));
+    await chooseImage();
+    await click('tile-cancel');
+    expect(await images.list()).toStrictEqual([]);
+
+    await click(free(3, 0));
+    await type('#tile-text', 'papa');
+    await chooseImage();
+    await click('tile-save');
+    await vi.waitFor(() => expect(find('papa')).toBeDefined());
+    const [record] = await images.list();
+    expect(record).toMatchObject({name: 'papa', type: 'image/jpeg'});
+    expect(find('papa')!.forms[0].image).toStrictEqual({kind: 'media', mediaId: record.id});
+
+    await click(free(4, 0));
+    await vi.waitFor(() => expect(el.querySelector('details')).not.toBeNull());
+    el.querySelector('details')!.open = true;
+    await vi.waitFor(() => expect(el.querySelector('[data-testid=image-library] button')).not.toBeNull());
+    await click(el.querySelector<HTMLElement>('[data-testid=image-library] button')!);
+    await type('#tile-text', 'mon papa');
+    await click('tile-save');
+    expect(find('mon papa')!.forms[0].image).toStrictEqual({kind: 'media', mediaId: record.id});
+    expect(await images.list()).toHaveLength(1);
+  });
+
+  it('image illisible ou impossible à enregistrer : message, case inchangée', async () => {
+    await click(free(3, 0));
+    await type('#tile-text', 'papa');
+    await chooseImage('pas une image');
+    expect(el.querySelector('[data-testid=image-error]')!.textContent).toContain('ne peut pas être lu');
+    await chooseImage();
+    await vi.waitFor(() => expect(el.querySelector('[data-testid=tile-image]')).not.toBeNull());
+    vi.spyOn(TestBed.inject(PersonalImageService), 'save').mockRejectedValue(new Error('plein'));
+    await click('tile-save');
+    await vi.waitFor(() => expect(el.querySelector('[data-testid=image-save-error]')).not.toBeNull());
+    expect(el.querySelector('dialog')!.open).toBe(true);
+    expect(find('papa')).toBeUndefined();
   });
 
   it('passe à une autre page et montre les cases masquées', async () => {

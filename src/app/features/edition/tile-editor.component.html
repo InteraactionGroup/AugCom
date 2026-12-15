@@ -31,6 +31,7 @@
         }
       </div>
       <app-pictogram-picker [word]="form().text" (picked)="setImage($event)"/>
+      <app-personal-image-picker (picked)="setPersonalImage($event)"/>
     </fieldset>
 
     <div class="ac-field">
@@ -87,8 +88,11 @@
       {{ 'tileEditor.hidden' | t }}
     </label>
 
+    @if (imageError()) {
+      <p class="ac-message ac-message--error" role="alert" data-testid="image-save-error">{{ 'personalImage.saveError' | t }}</p>
+    }
     <div class="ac-actions editor__actions">
-      <button type="submit" class="ac-button ac-button--primary" data-testid="tile-save">{{ 'tileEditor.save' | t }}</button>
+      <button type="submit" class="ac-button ac-button--primary" data-testid="tile-save" [attr.aria-disabled]="saving()">{{ 'tileEditor.save' | t }}</button>
       <button type="button" class="ac-button" data-testid="tile-cancel" (click)="cancelled.emit()">{{ 'tileEditor.cancel' | t }}</button>
     </div>
   </form>
