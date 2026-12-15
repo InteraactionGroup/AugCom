@@ -52,8 +52,8 @@ describe('Accord et conjugaison', () => {
   it('le temps choisi s\'applique au verbe conjugué seulement', () => {
     expect(compose('je vouloir manger', 'fr', 'past')).toBe('je voulais manger');
     expect(compose('vous jouer', 'fr', 'future')).toBe('vous jouerez');
-    // « j'étais » n'est pas proposé (« je étais » serait faux) : le verbe garde sa forme habituelle.
-    expect(compose('je être', 'fr', 'past')).toBe('je être');
+    // L'élision (« j'étais ») est faite ensuite, par `elide`.
+    expect(compose('je être', 'fr', 'past')).toBe('je étais');
   });
 
   it('en anglais', () => {

@@ -153,6 +153,33 @@ describe('Écran de communication', () => {
     expect(el.querySelector('[data-testid=tenses]')).toBeNull();
   });
 
+  it('élisions : écrites et lues, défaites en effaçant un mot, absentes si l\'accord est désactivé', async () => {
+    const workspace = TestBed.inject(WorkspaceService);
+    const press = async (target: HTMLElement) => {
+      target.click();
+      await settle();
+    };
+    await press(tile('phrases'));
+    await press(el.querySelector<HTMLElement>('[data-testid=clear]')!);
+    await press(tiles().find(button => button.querySelector('.tile__text')!.textContent === 'je')!);
+    await press(el.querySelector<HTMLElement>('[data-tense=past]')!);
+    await press(tile('étais'));
+    expect(words()).toStrictEqual(['j\'', 'étais']);
+    speak.mockClear();
+    await press(el.querySelector<HTMLElement>('[data-testid=speak-sentence]')!);
+    expect(speak).toHaveBeenCalledWith('j\'étais', expect.anything(), 'fr', false);
+    workspace.updateSettings(settings => {
+      settings.grammar.agreement = false;
+    });
+    await settle();
+    expect(words()).toStrictEqual(['je', 'étais']);
+    workspace.updateSettings(settings => {
+      settings.grammar.agreement = true;
+    });
+    await press(el.querySelector<HTMLElement>('[data-testid=backspace]')!);
+    expect(words()).toStrictEqual(['je']);
+  });
+
   it('une forme accordée sans image garde le pictogramme de la case', async () => {
     const workspace = TestBed.inject(WorkspaceService);
     workspace.updateBoard(board => {

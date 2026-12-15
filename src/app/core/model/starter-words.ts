@@ -17,11 +17,10 @@ function word(part: PartOfSpeech, text: string, grammar: Grammar = {}, image: st
   return {part, image, forms: [{text, grammar}]};
 }
 
-/** Verbe français : six formes par temps, séparées par des espaces (`-` : forme absente). */
+/** Verbe français : six formes par temps, séparées par des espaces. */
 function verbe(infinitive: string, image: string | null, tenses: {present: string; imperfect: string; future: string}): StarterWord {
   const conjugated = Object.entries(tenses).flatMap(([tense, forms]) => forms.split(' ')
-    .map((text, i) => ({text, grammar: {...SIX_PERSONS[i], tense}}))
-    .filter(form => form.text !== '-'));
+    .map((text, i) => ({text, grammar: {...SIX_PERSONS[i], tense}})));
   return {part: 'verb', image, forms: [{text: infinitive, grammar: {tense: 'infinitive'}}, ...conjugated]};
 }
 
@@ -70,10 +69,7 @@ const IMAGES = {
   happy: 'EN-symbols/happy_man.svg',
 };
 
-/**
- * Page « Phrases » : de quoi essayer l'accord et la conjugaison. Les mots sont choisis pour
- * que « je » ne soit jamais suivi d'une voyelle, AugCom n'écrivant pas les élisions (« j' »).
- */
+/** Page « Phrases » : de quoi essayer l'accord, la conjugaison et les élisions (« j'étais »). */
 export const STARTER_WORDS: Record<Language, StarterWord[]> = {
   fr: [
     word('pronoun', 'je', {person: 'first', number: 'singular'}),
@@ -86,7 +82,7 @@ export const STARTER_WORDS: Record<Language, StarterWord[]> = {
     word('pronoun', 'elles', {person: 'third', number: 'plural', gender: 'feminine'}),
     verbe('être', null, {
       present: 'suis es est sommes êtes sont',
-      imperfect: '- étais était étions étiez étaient',
+      imperfect: 'étais étais était étions étiez étaient',
       future: 'serai seras sera serons serez seront',
     }),
     verbe('vouloir', IMAGES.want, {

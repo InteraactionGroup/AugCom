@@ -286,7 +286,7 @@ Remplace l'action `pronomChangeInfo` de la v1 : l'accord **se déduit de la phra
 - réglage « Accorder les mots selon la phrase », actif par défaut ;
 - grille d'exemple : dossier « phrases » (page « Phrases », 25 cases en français, 22 en anglais), « moi » et « vous » pronoms, pluriel des fruits ; nouveaux profils et nouvelles grilles d'exemple seulement.
 
-**Limites** : pas d'élision (« je » + « aime ») ; le sujet est le dernier pronom ou nom, même s'il est complément (« la pomme de nous ») ou coordonné (« toi et moi ») ; pas d'accord du participe passé.
+**Limites** : le sujet est le dernier pronom ou nom, même s'il est complément (« la pomme de nous ») ou coordonné (« toi et moi ») ; pas d'accord du participe passé.
 
 Vérifié le 15/12/2026 : 174/174 tests unitaires, E2E 29/29 dans Chrome, Edge et Firefox.
 
@@ -303,7 +303,7 @@ Conjugaisons françaises : voir §3 terdecies.
 
 Vérifié le 15/12/2026 : 183/183 tests unitaires, E2E 30/30 dans Chrome, Edge et Firefox (réponse simulée) ; vrai service essayé dans Chrome depuis l'application (cheval, petit, manger, livre, mot inconnu).
 
-## 3 terdecies. Conjugueur français (commité le 15/12/2026)
+## 3 terdecies. Conjugueur français (commité le 15/12/2026, 44f01148)
 
 Bouton « Conjuguer (présent, imparfait, futur) » dans la fenêtre d'une case, proposé si le mot a la fin d'un infinitif et que l'interface est en français :
 - fonctionne sans Internet ; les formes sont montrées, puis ajoutées à la case si on le demande ; rien n'est retiré ;
@@ -312,9 +312,21 @@ Bouton « Conjuguer (présent, imparfait, futur) » dans la fenêtre d'une case,
 - verbe sans modèle connu (« clore », « gésir »…) ou pronominal (« se laver ») : signalé, pas conjugué ;
 - orthographes retenues : « je paie », « je cèderai », « il épèle » (admises), « il appelle », « il jette ».
 
-**Limites** : un mot en -er ou en -ir qui n'est pas un verbe (« hiver ») est conjugué si on le demande ; pas de passé composé, conditionnel, subjonctif ni impératif ; élision toujours absente (« je aime »).
+**Limites** : un mot en -er ou en -ir qui n'est pas un verbe (« hiver ») est conjugué si on le demande ; pas de passé composé, conditionnel, subjonctif ni impératif.
 
 Vérifié le 15/12/2026 : 315 verbes comparés aux tableaux du Wiktionnaire, 5 619 formes confirmées, aucune erreur (« souvenir » et « enfuir », présentés là-bas à la forme pronominale ou impersonnelle, ont les mêmes formes) ; 212/212 tests unitaires, E2E 31/31 dans Chrome, Edge et Firefox.
+
+## 3 quaterdecies. Élisions (en place le 15/12/2026, à valider)
+
+Dans la barre de phrase et à la lecture : « je » + « aime » → « j'aime », « la » + « école » → « l'école ».
+- mots concernés : je, me, te, se, le, la, de, ne, que (et « parce que », « est-ce que »…), jusque, lorsque, puisque, quoique ; « si » devant « il » et « ils » ; « ce » devant « est » et « était » ;
+- h muet (« l'hôpital ») ou aspiré (« le haricot ») ; pas d'élision devant « oui », « onze », « yaourt », ni « le » devant « à » ;
+- les cases ne changent pas, effacer un mot défait l'élision ; une prononciation personnalisée est gardée ;
+- en français seulement ; désactivées avec l'accord automatique ; « étais » ajouté à la grille d'exemple.
+
+**Limites** : pas de contractions (« à le » → « au », « de les » → « des »), ni « cet », « mon amie », « bel », « vieil » ; un mot touché seul est prononcé seul (« je », puis « aime ») ; quelques mots rares en h sont mal classés.
+
+Vérifié le 15/12/2026 : règle du h comparée à 5 308 mots classés par le Wiktionnaire, environ 93 % d'accord, écarts sur des mots rares ; une soixantaine de mots courants relus ; 242/242 tests unitaires, E2E 31/31 dans Chrome, Edge et Firefox.
 
 ## 4. Phases suivantes (à valider une par une)
 

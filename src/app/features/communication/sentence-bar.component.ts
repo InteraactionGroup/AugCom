@@ -15,7 +15,7 @@ import {CommunicationState} from './communication.state';
   template: `
     <section class="sentence" [attr.aria-label]="'comm.sentence.label' | t">
       <ol class="sentence__words" #words aria-describedby="sentence-hint">
-        @for (item of state.sentence(); track item.key) {
+        @for (item of state.shownSentence(); track item.key) {
           <li>
             <button type="button" class="sentence__word" (click)="state.speakItem(item)">
               @if (images.url(item.image); as url) {

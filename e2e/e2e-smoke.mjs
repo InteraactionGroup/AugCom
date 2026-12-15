@@ -701,14 +701,15 @@ async function scenarios(browser, base, missing, check, server) {
     await until(()=>shown().includes('manger'));q('[data-testid=clear]').click();await sleep(60);
     for(const word of ['elle','veut','manger','les'])await tap(word);await tap('pommes');const first=sentence();
     q('[data-testid=clear]').click();await sleep(60);q('[data-tense=past]').click();await sleep(60);
+    for(const word of ['je','étais'])await tap(word);const elided=sentence();q('[data-testid=clear]').click();await sleep(60);
     for(const word of ['nous','mangions'])await tap(word);const second=sentence();
     q('[data-testid=backspace]').click();await sleep(60);const corrected=shown().includes('mangions');
     const fits=document.documentElement.scrollHeight<=innerHeight;
     const small=[...document.querySelectorAll('app-tile button,[data-tense]')].filter(b=>b.getBoundingClientRect().height<43.5).length;
     q('[data-tense=present]').click();q('[data-testid=clear]').click();q('[data-testid=nav-home]').click();await sleep(100);
-    return JSON.stringify({first,second,corrected,fits,small});`));
-  check('accord et conjugaison : « elle veut manger les pommes », passé, correction en effaçant un mot, sans défilement',
-    agreement.first === 'elle veut manger les pommes' && agreement.second === 'nous mangions' && agreement.corrected && agreement.fits && agreement.small === 0,
+    return JSON.stringify({first,elided,second,corrected,fits,small});`));
+  check('accord et conjugaison : « elle veut manger les pommes », passé, élision, correction en effaçant un mot, sans défilement',
+    agreement.first === 'elle veut manger les pommes' && agreement.elided === 'j\' étais' && agreement.second === 'nous mangions' && agreement.corrected && agreement.fits && agreement.small === 0,
     JSON.stringify(agreement));
 
   // Grilles : création d'une grille vide, retour à la grille d'exemple, rechargement, suppression.
