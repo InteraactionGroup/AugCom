@@ -6,18 +6,18 @@ Légende : **Auto** = vérifié par un test automatique (unitaire ou E2E, dans C
 
 ## Contrôles automatiques (`e2e/e2e-smoke.mjs`)
 
-Sur chaque page (`#/`, `#/reglages`, `#/donnees`, `#/aide`, `#/a-propos`, page introuvable) :
+Sur chaque page (`#/`, `#/edition`, `#/reglages`, `#/donnees`, `#/aide`, `#/a-propos`, page introuvable) :
 - un seul `h1` visible, niveaux de titres sans saut, zones `header`, `nav`, `main`, attribut `lang` ;
 - nom accessible pour chaque bouton, lien, champ et liste (texte, `aria-label`, `aria-labelledby`, `label`) ;
 - `alt` sur chaque image, identifiants uniques ;
 - cibles d'au moins 44 × 44 px (liens dans une phrase — paragraphe ou élément de liste — exceptés, comme le permet le critère 2.5.8) ;
 - aucun débordement horizontal à 320 px de large (équivalent d'un zoom à 400 %) et à 1280 px ;
 - contrastes des couleurs du système de design dans les thèmes clair, sombre et contrasté ;
-- parcours au clavier avec de vraies touches : lien d'évitement au premier Tab, flèches dans la grille, Entrée sur un dossier, focus visible sur la première case de la page ouverte.
+- parcours au clavier avec de vraies touches : lien d'évitement au premier Tab, flèches dans la grille, Entrée sur un dossier, focus visible sur la première case de la page ouverte ; édition : focus dans la fenêtre d'une case, champs ≥ 44 px de haut, déplacement d'une case avec une flèche et Entrée.
 
 Le contrôle a été validé le 14/12/2026 en lui faisant examiner une page avec des défauts injectés (bouton sans nom, image sans `alt`, cible de 21 × 20 px, saut de titre) : tous détectés. Il ne remplace pas un audit complet (axe-core, lecteurs d'écran).
 
-## État par critère (14/12/2026)
+## État par critère (15/12/2026)
 
 | Critère | État | Détail |
 |---|---|---|
@@ -26,7 +26,7 @@ Le contrôle a été validé le 14/12/2026 en lui faisant examiner une page avec
 | 1.3.2 Ordre séquentiel logique | Code | les cases sont dans l'ordre de lecture (ligne puis colonne), quel que soit l'ordre dans la grille enregistrée |
 | 1.3.4 Orientation | Auto | portrait et paysage (captures 768 × 1024 et 1024 × 768) |
 | 1.4.1 Utilisation de la couleur | Code | dossier signalé par un coin replié et le mot « (dossier) » pour les lecteurs d'écran ; boutons actifs marqués par `aria-pressed` et pas seulement la couleur |
-| 1.4.3 Contraste (minimum) | Auto | jetons des trois thèmes ; **Manuel** : couleurs choisies par l'utilisateur pour une case (non contrôlées) |
+| 1.4.3 Contraste (minimum) | Auto | jetons des trois thèmes ; **Manuel** : couleurs choisies par l'utilisateur pour une case (l'éditeur avertit sous 4,5:1, sans bloquer) |
 | 1.4.4 Redimensionnement du texte | Manuel | unités `rem` ; taille du texte des cases réglable (10 à 48 px) |
 | 1.4.10 Redistribution | Auto | 320 px sans défilement horizontal |
 | 1.4.11 Contraste du non-textuel | Auto | bordures de champs et anneau de focus ≥ 3:1 |
@@ -48,7 +48,7 @@ Le contrôle a été validé le 14/12/2026 en lui faisant examiner une page avec
 | 2.5.1 Gestes pour le contrôle du pointeur | Code | aucun geste multipoint ni tracé |
 | 2.5.2 Annulation du pointeur | Code | le clic s'exécute au relâchement ; l'appui long au bout du délai (exception : fonction essentielle, et le relâchement qui suit est ignoré) |
 | 2.5.3 Étiquette dans le nom | Auto | le nom accessible des cases et des boutons contient le texte visible |
-| 2.5.7 Mouvements de glissement | Code | aucun glissement (l'édition par glisser-déposer, à venir, devra avoir une alternative) |
+| 2.5.7 Mouvements de glissement | Code | aucun glissement : dans l'édition, une case se déplace en deux appuis (la choisir, puis toucher sa nouvelle place) |
 | 2.5.8 Taille de la cible (minimum) | Auto | 44 px partout (24 px exigés) |
 | 3.1.1 Langue de la page | Auto | `lang` suit la langue de l'interface, posé dès le premier affichage (langue enregistrée) ; la synthèse vocale parle la même langue |
 | 3.1.2 Langue d'un passage | Code | noms des langues balisés (`lang` sur chaque bouton de langue) |
@@ -62,8 +62,7 @@ Le contrôle a été validé le 14/12/2026 en lui faisant examiner une page avec
 
 ## À faire
 
-- **Manuel, prioritaire** : parcours complet avec NVDA (Windows, Firefox et Chrome), VoiceOver (iPad, Safari) et TalkBack (Android, Chrome) : écran de communication, fenêtre des autres formes, réglages, import.
+- **Manuel, prioritaire** : parcours complet avec NVDA (Windows, Firefox et Chrome), VoiceOver (iPad, Safari) et TalkBack (Android, Chrome) : écran de communication, fenêtre des autres formes, réglages, import, édition d'une case.
 - **Manuel** : zoom du navigateur à 200 % et 400 %, espacement du texte (1.4.12), mode « couleurs forcées » de Windows.
 - **Proposition** : ajouter axe-core (dépendance de développement) aux tests de bout en bout pour un audit plus complet — nécessite l'accord de l'équipe.
-- **Non** : contraste des couleurs choisies par l'utilisateur pour une case (à contrôler dans l'éditeur, quand il sera reporté).
 - **Non retenu** : sélection par fixation (dwell) — décision du 14/12/2026, les utilisateurs d'oculomètre passent par la fixation du système ; défilement pour contacteur — fonction absente de la v1, non retenue pour l'instant.

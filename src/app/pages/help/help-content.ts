@@ -52,6 +52,13 @@ export const HELP_SECTIONS: HelpSection[] = [
     },
   },
   {
+    id: 'modifier',
+    title: 'help.edit.title',
+    paragraphs: ['help.edit.p1', 'help.edit.p2'],
+    list: ['help.edit.add', 'help.edit.modify', 'help.edit.move', 'help.edit.delete', 'help.edit.undo'],
+    link: {route: '/edition', label: 'help.edit.link'},
+  },
+  {
     id: 'clavier',
     title: 'help.keyboard.title',
     paragraphs: ['help.keyboard.p1'],

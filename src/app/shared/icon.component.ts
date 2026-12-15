@@ -9,6 +9,12 @@ const ICONS = {
   home: ['M3 11l9-8 9 8', 'M5 10v10h5v-6h4v6h5V10'],
   close: ['M6 6l12 12', 'M18 6L6 18'],
   mute: ['M4 9h4l5-4v14l-5-4H4z', 'M17 9l5 6', 'M22 9l-5 6'],
+  edit: ['M4 20l1-5L16 4l4 4L9 19z', 'M13 7l4 4'],
+  move: ['M12 3v18', 'M3 12h18', 'M9 6l3-3 3 3', 'M9 18l3 3 3-3', 'M6 9l-3 3 3 3', 'M18 9l3 3-3 3'],
+  duplicate: ['M9 9h11v11H9z', 'M15 9V4H4v11h5'],
+  undo: ['M9 14L4 9l5-5', 'M4 9h10a6 6 0 0 1 0 12h-3'],
+  add: ['M12 5v14', 'M5 12h14'],
+  check: ['M5 13l4 4L19 7'],
 } as const;
 
 export type IconName = keyof typeof ICONS;

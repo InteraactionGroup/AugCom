@@ -1,0 +1,82 @@
+// Même occupation de l'écran que la communication : la grille prend la hauteur restante.
+:host {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.edit-head,
+.edit-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-space-2);
+  align-items: center;
+  padding: var(--ac-space-1) var(--ac-space-2);
+  background: var(--ac-color-surface);
+}
+
+.edit-head__title {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--ac-text-xl);
+  overflow-wrap: anywhere;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.edit-head__page {
+  display: flex;
+  gap: var(--ac-space-2);
+  align-items: center;
+  min-width: 0;
+  font-weight: 600;
+
+  select {
+    min-width: 0;
+    max-width: 14rem;
+    min-height: var(--ac-target-min);
+    padding: 0 var(--ac-space-2);
+    border: var(--ac-border-width) solid var(--ac-color-border-strong);
+    border-radius: var(--ac-radius);
+    background: var(--ac-color-surface);
+  }
+}
+
+.edit-status {
+  margin: 0;
+  padding: var(--ac-space-1) var(--ac-space-2);
+  border-block-end: var(--ac-border-width) solid var(--ac-color-border);
+  background: var(--ac-color-surface);
+}
+
+.board {
+  display: grid;
+  flex: 1;
+  min-height: 12rem;
+  padding: var(--ac-space-2);
+  overflow: auto;
+  background: var(--ac-color-board-bg);
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--ac-target-min);
+  padding: 0;
+  border: 2px dashed var(--ac-color-border-strong);
+  border-radius: var(--ac-radius-lg);
+  background: var(--ac-color-surface);
+  color: var(--ac-color-text-muted);
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:focus-visible {
+    outline-offset: -5px;
+  }
+}

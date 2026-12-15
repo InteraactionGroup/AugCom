@@ -1,5 +1,6 @@
 import {signal} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {provideRouter} from '@angular/router';
 import {createId} from '../../core/model/ids';
 import {SpeechService} from '../../core/speech/speech.service';
 import {APP_DB_NAME, AppDatabase} from '../../core/storage/app-database';
@@ -16,6 +17,7 @@ describe('Écran de communication', () => {
     TestBed.configureTestingModule({
       imports: [CommunicationPage],
       providers: [
+        provideRouter([]),
         {provide: APP_DB_NAME, useValue: `AugComDB-test-${createId()}`},
         {provide: SpeechService, useValue: {supported: true, voices: signal([]), speaking: signal(false), speak, stop: vi.fn()}},
       ],

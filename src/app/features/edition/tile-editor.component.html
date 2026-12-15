@@ -1,0 +1,94 @@
+<dialog #dialog class="editor" aria-labelledby="editor-title" (close)="cancelled.emit()">
+  <form novalidate (submit)="submit($event)">
+    <h2 id="editor-title">
+      {{ isNew() ? ('tileEditor.add' | t) : ('tileEditor.modify' | t: {word: tile().forms[0].text}) }}
+    </h2>
+
+    <div class="ac-field">
+      <label for="tile-text">{{ 'tileEditor.text' | t }}</label>
+      <input #textInput id="tile-text" type="text" autocomplete="off" required [value]="form().text"
+             [attr.aria-invalid]="textMissing()" [attr.aria-describedby]="textMissing() ? 'tile-text-error' : null"
+             (input)="setText(valueOf($event))">
+      @if (textMissing()) {
+        <p id="tile-text-error" class="ac-message ac-message--error" role="alert">{{ 'tileEditor.textRequired' | t }}</p>
+      }
+    </div>
+    <div class="ac-field">
+      <label for="tile-spoken">{{ 'tileEditor.spoken' | t }}</label>
+      <input id="tile-spoken" type="text" autocomplete="off" [value]="form().spokenText ?? ''" (input)="setSpoken(valueOf($event))">
+    </div>
+
+    <fieldset class="group">
+      <legend>{{ 'tileEditor.image' | t }}</legend>
+      <div class="image">
+        @if (images.url(form().image); as url) {
+          <img [src]="url" alt="" data-testid="tile-image" (error)="images.markFailed(url)">
+        } @else {
+          <p>{{ (form().image ? 'tileEditor.image.unavailable' : 'tileEditor.image.none') | t }}</p>
+        }
+        @if (form().image) {
+          <button type="button" class="ac-button" (click)="setImage(null)">{{ 'tileEditor.image.remove' | t }}</button>
+        }
+      </div>
+      <app-pictogram-picker [word]="form().text" (picked)="setImage($event)"/>
+    </fieldset>
+
+    <div class="ac-field">
+      <label for="tile-folder">{{ 'tileEditor.folder' | t }}</label>
+      <select id="tile-folder" (change)="setFolder(valueOf($event))">
+        <option value="" [selected]="!draft().targetPageId">{{ 'tileEditor.folder.none' | t }}</option>
+        @for (item of pages(); track item.id) {
+          <option [value]="item.id" [selected]="draft().targetPageId === item.id">{{ item.name }}</option>
+        }
+      </select>
+    </div>
+
+    <fieldset class="group">
+      <legend>{{ 'tileEditor.size' | t }}</legend>
+      <div class="row">
+        <div class="ac-field">
+          <label for="tile-width">{{ 'tileEditor.width' | t }}</label>
+          <input id="tile-width" type="number" min="1" [max]="page().columns - draft().x" [value]="draft().width"
+                 (input)="setSize('width', valueOf($event))">
+        </div>
+        <div class="ac-field">
+          <label for="tile-height">{{ 'tileEditor.height' | t }}</label>
+          <input id="tile-height" type="number" min="1" [max]="page().rows - draft().y" [value]="draft().height"
+                 (input)="setSize('height', valueOf($event))">
+        </div>
+      </div>
+      @if (!fits()) {
+        <p class="ac-message ac-message--error" role="alert" data-testid="size-error">{{ 'tileEditor.sizeError' | t }}</p>
+      }
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>{{ 'tileEditor.colors' | t }}</legend>
+      @for (part of colorParts; track part) {
+        <div class="color">
+          <label class="check">
+            <input type="checkbox" [checked]="draft().style[part] !== null" (change)="toggleColor(part, $any($event.target).checked)">
+            {{ 'tileEditor.color.custom' | t: {part: partName(part)} }}
+          </label>
+          @if (draft().style[part]; as color) {
+            <input type="color" [value]="hex(color)" [attr.aria-label]="'tileEditor.color.value' | t: {part: partName(part)}"
+                   (input)="setColor(part, valueOf($event))">
+          }
+        </div>
+      }
+      @if (lowContrast(); as ratio) {
+        <p class="ac-message ac-message--error" role="status" data-testid="contrast">{{ 'tileEditor.contrast' | t: {ratio} }}</p>
+      }
+    </fieldset>
+
+    <label class="check">
+      <input type="checkbox" [checked]="draft().hidden" (change)="setHidden($any($event.target).checked)">
+      {{ 'tileEditor.hidden' | t }}
+    </label>
+
+    <div class="ac-actions editor__actions">
+      <button type="submit" class="ac-button ac-button--primary" data-testid="tile-save">{{ 'tileEditor.save' | t }}</button>
+      <button type="button" class="ac-button" data-testid="tile-cancel" (click)="cancelled.emit()">{{ 'tileEditor.cancel' | t }}</button>
+    </div>
+  </form>
+</dialog>

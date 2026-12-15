@@ -1,0 +1,157 @@
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  linkedSignal,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
+import {I18nService} from '../../core/i18n/i18n.service';
+import {TranslatePipe} from '../../core/i18n/translate.pipe';
+import {ImageUrlService} from '../../core/media/image-url.service';
+import {canPlace} from '../../core/model/board-editing';
+import {ImageRef, Page, Tile, TileStyle, WordForm} from '../../core/model/board.model';
+import {WorkspaceService} from '../../core/storage/workspace.service';
+import {contrastRatio, toHexColor} from '../../shared/color';
+import {PictogramPickerComponent} from './pictogram-picker.component';
+
+type ColorPart = keyof TileStyle;
+
+/** Couleurs du thème, utilisées quand ni la case ni le profil n'en choisissent une. */
+const THEME_COLORS: Record<ColorPart, string> = {
+  background: '--ac-color-tile-bg',
+  border: '--ac-color-tile-border',
+  text: '--ac-color-tile-text',
+};
+const MIN_CONTRAST = 4.5;
+
+/**
+ * Fenêtre modale d'ajout ou de modification d'une case. Elle travaille sur une copie : rien
+ * n'est appliqué avant « Enregistrer ». Seule la première forme du mot se modifie ici ; les
+ * autres formes et les interactions de la case sont conservées.
+ */
+@Component({
+  selector: 'app-tile-editor',
+  imports: [TranslatePipe, PictogramPickerComponent],
+  templateUrl: './tile-editor.component.html',
+  styleUrl: './tile-editor.component.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class TileEditorComponent {
+  protected readonly images = inject(ImageUrlService);
+  private readonly workspace = inject(WorkspaceService);
+  private readonly i18n = inject(I18nService);
+  private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly textInput = viewChild.required<ElementRef<HTMLInputElement>>('textInput');
+
+  readonly tile = input.required<Tile>();
+  readonly isNew = input(false);
+  readonly page = input.required<Page>();
+  readonly pages = input.required<Page[]>();
+  readonly saved = output<Tile>();
+  readonly cancelled = output<void>();
+
+  protected readonly colorParts: readonly ColorPart[] = ['background', 'border', 'text'];
+  protected readonly draft = linkedSignal(() => structuredClone(this.tile()));
+  protected readonly form = computed(() => this.draft().forms[0]);
+  private readonly submitted = signal(false);
+  protected readonly textMissing = computed(() => this.submitted() && !this.form().text.trim());
+  protected readonly fits = computed(() => {
+    const {id, x, y, width, height} = this.draft();
+    return Number.isInteger(width) && Number.isInteger(height) && canPlace(this.page(), {x, y, width, height}, [id]);
+  });
+
+  /** Contraste du texte sur le fond, écrit dans la langue de l'interface, s'il est trop faible. */
+  protected readonly lowContrast = computed(() => {
+    const {background, text} = this.draft().style;
+    if (!background && !text) return null;
+    const ratio = contrastRatio(this.effectiveColor('background'), this.effectiveColor('text'));
+    if (ratio >= MIN_CONTRAST) return null;
+    // Arrondi vers le bas : 4,46 ne doit pas s'afficher « 4,5 ».
+    return new Intl.NumberFormat(this.i18n.language()).format(Math.floor(ratio * 10) / 10);
+  });
+
+  constructor() {
+    afterNextRender(() => {
+      this.dialog().nativeElement.showModal();
+      this.textInput().nativeElement.focus();
+    });
+  }
+
+  protected valueOf(event: Event): string {
+    return (event.target as HTMLInputElement | HTMLSelectElement).value;
+  }
+
+  protected setText(text: string): void {
+    this.updateForm({text});
+  }
+
+  protected setSpoken(text: string): void {
+    this.updateForm({spokenText: text.trim() ? text : null});
+  }
+
+  protected setImage(image: ImageRef | null): void {
+    this.updateForm({image});
+  }
+
+  protected setFolder(pageId: string): void {
+    this.update({targetPageId: pageId || null});
+  }
+
+  protected setSize(side: 'width' | 'height', value: string): void {
+    this.update({[side]: Number(value)});
+  }
+
+  protected setHidden(hidden: boolean): void {
+    this.update({hidden});
+  }
+
+  /** Couleur propre à la case (au départ, celle qui s'affiche déjà) ou retour à la couleur par défaut. */
+  protected toggleColor(part: ColorPart, custom: boolean): void {
+    this.setColor(part, custom ? toHexColor(this.effectiveColor(part)) : null);
+  }
+
+  protected setColor(part: ColorPart, color: string | null): void {
+    this.update({style: {...this.draft().style, [part]: color}});
+  }
+
+  protected hex(color: string): string {
+    return toHexColor(color);
+  }
+
+  protected partName(part: ColorPart): string {
+    return this.i18n.t(`tileEditor.color.${part}`);
+  }
+
+  protected submit(event: Event): void {
+    event.preventDefault();
+    this.submitted.set(true);
+    if (!this.form().text.trim()) {
+      this.textInput().nativeElement.focus();
+      return;
+    }
+    if (!this.fits()) return;
+    this.updateForm({text: this.form().text.trim()});
+    this.saved.emit(this.draft());
+  }
+
+  private effectiveColor(part: ColorPart): string {
+    const {tileBackground, tileBorder, tileText} = this.workspace.settings().display;
+    const profile = {background: tileBackground, border: tileBorder, text: tileText}[part];
+    return this.draft().style[part] ?? profile
+      ?? getComputedStyle(document.documentElement).getPropertyValue(THEME_COLORS[part]);
+  }
+
+  private update(changes: Partial<Tile>): void {
+    this.draft.update(tile => ({...tile, ...changes}));
+  }
+
+  private updateForm(changes: Partial<WordForm>): void {
+    this.draft.update(tile => ({...tile, forms: [{...tile.forms[0], ...changes}, ...tile.forms.slice(1)]}));
+  }
+}

@@ -1,7 +1,10 @@
 import {Tile} from '../../core/model/board.model';
 
+/** Emplacement repéré sur le quadrillage : une case, ou une place libre (édition). */
+export type GridArea = Pick<Tile, 'id' | 'x' | 'y' | 'width' | 'height'>;
+
 /** Cases dans l'ordre de lecture (ligne, puis colonne) : ordre du DOM, de Tab et des lecteurs d'écran. */
-export function readingOrder(tiles: readonly Tile[]): Tile[] {
+export function readingOrder<T extends GridArea>(tiles: readonly T[]): T[] {
   return [...tiles].sort((a, b) => a.y - b.y || a.x - b.x);
 }
 
@@ -24,7 +27,7 @@ function gap(start1: number, end1: number, start2: number, end2: number): number
  * Renvoie `undefined` si la touche n'est pas une touche de navigation, `null` si elle l'est
  * mais qu'aucune case n'existe dans cette direction (bord de la grille : pas de bouclage).
  */
-export function nextTile(tiles: readonly Tile[], current: Tile, key: string): Tile | null | undefined {
+export function nextTile<T extends GridArea>(tiles: readonly T[], current: T, key: string): T | null | undefined {
   const ordered = readingOrder(tiles);
   switch (key) {
     case 'Home':
@@ -39,7 +42,7 @@ export function nextTile(tiles: readonly Tile[], current: Tile, key: string): Ti
     default:
       return undefined;
   }
-  let best: Tile | null = null;
+  let best: T | null = null;
   let bestScore = Infinity;
   for (const tile of ordered) {
     if (tile.id === current.id) continue;

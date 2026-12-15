@@ -297,7 +297,7 @@ const until=async(f,t=8000)=>{const s=Date.now();let last;while(Date.now()-s<t){
 const run = (page, body) => page.eval(`(async()=>{${PAGE_HELPERS}\n${body}})()`);
 
 /** Routes vérifiées (l'adresse inconnue doit mener à la page « introuvable »). */
-const ROUTES = ['', 'reglages', 'donnees', 'aide', 'a-propos', 'adresse-inconnue'];
+const ROUTES = ['', 'edition', 'reglages', 'donnees', 'aide', 'a-propos', 'adresse-inconnue'];
 
 // ─── Scénarios ───────────────────────────────────────────────────────────────
 
@@ -460,6 +460,45 @@ async function scenarios(browser, base, missing, check, server) {
   check('clavier dans la grille : flèche droite, Entrée ouvre le dossier, focus visible sur sa première case, un seul arrêt de tabulation',
     keyRight.startsWith('fruits') && keyboard.focus.startsWith('banane') && keyboard.visible && keyboard.words.join(' ') === 'fruits'
     && keyboard.tabStops === 1, JSON.stringify({keyRight, keyboard}));
+
+  // Édition : ajout d'une case avec un pictogramme, déplacement au clavier (vraies touches), conservation
+  // après rechargement, case utilisable en communication, puis suppression (grille d'origine retrouvée).
+  const added = JSON.parse(await run(a, `location.hash='#/';const link=await until(()=>document.querySelector('[data-testid=edit-board]'));
+    link.click();await until(()=>document.querySelectorAll('app-edit-tile').length===5);
+    const fits=document.documentElement.scrollHeight<=innerHeight;
+    document.querySelector('[data-area-id=free-3-0]').click();
+    const dialog=await until(()=>document.querySelector('app-tile-editor dialog[open]'));await sleep(100);
+    const focus=document.activeElement.id;
+    const input=document.querySelector('#tile-text');input.value='soleil';input.dispatchEvent(new Event('input'));await sleep(100);
+    document.querySelector('[data-testid=picker-search]').click();
+    (await until(()=>document.querySelector('[data-testid=picker-results] button'))).click();
+    const img=await until(()=>document.querySelector('[data-testid=tile-image]'));await until(()=>img.complete&&img.naturalWidth>0);
+    const small=[...dialog.querySelectorAll('button,select,input')].map(c=>c.matches('[type=checkbox]')?c.closest('label'):c)
+      .filter(c=>c.getBoundingClientRect().height<43.5).map(c=>c.id||c.textContent.trim());
+    document.querySelector('[data-testid=tile-save]').click();
+    await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+    document.querySelector('[data-testid=edit-move]').click();await sleep(200);
+    return JSON.stringify({fits,focus,small,moving:document.activeElement.textContent.trim()});`));
+  await a.pressKey('ArrowRight');
+  await a.pressKey('Enter');
+  await run(a, `await until(()=>document.querySelector('[data-area-id=free-3-0]'));await sleep(900);return 1;`);
+  await a.reload();
+  const edited = JSON.parse(await run(a, `await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+    const kept=!!document.querySelector('[data-area-id=free-3-0]')&&!document.querySelector('[data-area-id=free-4-0]');
+    document.querySelector('[data-testid=edit-done]').click();
+    await until(()=>document.querySelectorAll('app-tile button').length===6);
+    const tile=[...document.querySelectorAll('app-tile button')].find(t=>t.textContent.includes('soleil'));
+    tile.click();await until(()=>document.querySelectorAll('app-sentence-bar li').length===1);
+    document.querySelector('[data-testid=clear]').click();
+    document.querySelector('[data-testid=edit-board]').click();
+    await until(()=>document.querySelectorAll('app-edit-tile').length===6);
+    [...document.querySelectorAll('app-edit-tile button')].find(t=>t.textContent.includes('soleil')).click();await sleep(100);
+    document.querySelector('[data-testid=edit-delete]').click();
+    await until(()=>document.querySelectorAll('app-edit-tile').length===5);await sleep(900);
+    return JSON.stringify({kept});`));
+  check('édition : case ajoutée avec un pictogramme, déplacée au clavier, conservée au rechargement, utilisable, supprimée',
+    added.fits && added.focus === 'tile-text' && added.small.length === 0 && added.moving === 'soleil' && edited.kept,
+    JSON.stringify({added, edited}));
 
   // Contrôles d'accessibilité automatiques sur chaque page (complément, pas un audit complet).
   const audit = [];

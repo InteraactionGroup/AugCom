@@ -206,6 +206,23 @@ Bilan des tests : 115/115 unitaires ; E2E 19/19 dans Chrome, Edge et Firefox.
    - service worker sur le serveur réel (HTTPS, `/stable/`).
 4. **Déploiement de la 2.0** : archive de préversion sur `lig-augcom.imag.fr/stable`, puis publication de `docs/site/` sur `gh-pages`.
 
+## 3 nonies. Report de la v1 — édition des grilles
+
+**Partie 1, cases (en place le 15/12/2026, à valider)** : écran `#/edition`, ouvert par le crayon de l'écran de communication sur la page affichée.
+- ajouter (place libre), modifier, déplacer (échange entre cases de même taille), dupliquer, supprimer ; annulation des 50 dernières modifications tant que l'on reste sur l'écran ;
+- fenêtre d'une case : mot, texte prononcé, pictogramme (recherche dans le paquet installé), page ouverte, taille, couleurs, case masquée ; avertissement si le contraste du texte est inférieur à 4,5 ;
+- déplacement en deux appuis (choisir, puis toucher la nouvelle place) au lieu du glisser-déposer de la v1 : même geste au doigt, au clavier et avec les aides techniques. Glisser-déposer en complément : à décider ;
+- pas de demande de confirmation à la suppression : elle s'annule. La page ouverte par un dossier supprimé est conservée.
+
+Vérifié le 15/12/2026 : 129/129 tests unitaires, E2E 20/20 dans Chrome, Edge et Firefox, captures à 1024 × 768 et 320 × 640.
+
+**Reste à faire** :
+- partie 2 : créer, renommer, dimensionner et supprimer des pages, page d'accueil de la grille ;
+- partie 3 : images personnelles (fichier, réduction de la taille) ;
+- partie 4 : interactions, autres formes et nature du mot (avec l'accord et la conjugaison), palettes de couleurs, modification de plusieurs cases à la fois ;
+- créer, renommer, choisir et supprimer une grille ;
+- protéger l'accès à l'édition pendant la communication : à décider.
+
 ## 4. Phases suivantes (à valider une par une)
 
 | Phase | Contenu | État |

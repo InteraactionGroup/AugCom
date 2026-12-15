@@ -13,6 +13,7 @@ import {NotFoundComponent} from './pages/not-found/not-found.component';
 export const routes: Routes = [
   // Écran principal : la grille de communication, en pleine hauteur.
   {path: '', component: CommunicationPage, title: 'title.communication', data: {fullBleed: true}},
+  {path: 'edition', loadComponent: () => import('./features/edition/edition.page').then(m => m.EditionPage), title: 'title.edition', data: {fullBleed: true}},
   {path: 'reglages', loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent), title: 'title.settings'},
   {path: 'donnees', loadComponent: () => import('./pages/data/data.component').then(m => m.DataComponent), title: 'title.data'},
   {path: 'aide', loadComponent: () => import('./pages/help/help.component').then(m => m.HelpComponent), title: 'title.help'},

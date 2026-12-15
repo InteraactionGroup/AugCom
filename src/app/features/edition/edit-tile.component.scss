@@ -1,0 +1,15 @@
+.tile--hidden {
+  border-style: dashed;
+}
+
+.tile__hidden {
+  font-size: var(--ac-text-sm);
+  font-style: italic;
+}
+
+// Case choisie : double trait à l'intérieur, visible quelle que soit la couleur de la case.
+.tile--selected {
+  box-shadow:
+    inset 0 0 0 5px var(--ac-color-tile-selected),
+    inset 0 0 0 8px var(--ac-color-focus-halo);
+}
