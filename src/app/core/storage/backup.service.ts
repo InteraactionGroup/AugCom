@@ -31,11 +31,12 @@ export class BackupService {
   private readonly repository = inject(AugcomRepository);
   private readonly workspace = inject(WorkspaceService);
 
-  /** Sauvegarde complète : tous les profils de l'appareil. */
-  async createBackup(): Promise<AugcomFile> {
+  /** Sauvegarde de tous les profils de l'appareil, ou d'un seul. */
+  async createBackup(profileId?: string): Promise<AugcomFile> {
     await this.workspace.flush();
     const profiles: ExportedProfile[] = [];
     for (const profile of await this.repository.listProfiles()) {
+      if (profileId && profile.id !== profileId) continue;
       const media = await this.repository.listMedia(profile.id);
       profiles.push({
         profile,
@@ -63,7 +64,10 @@ export class BackupService {
    * export de grille dans le profil ouvert. L'espace de travail est ensuite rechargé.
    */
   async restore(file: AugcomFile): Promise<RestoreResult> {
-    await this.workspace.flush();
+    // Avant d'ajouter quoi que ce soit : le rechargement final serait refusé.
+    if (!await this.workspace.flush()) {
+      throw new TranslatableError('error.unsavedChanges');
+    }
     let result: RestoreResult;
     if (file.kind === 'backup') {
       for (const exported of file.profiles) {

@@ -38,7 +38,7 @@ describe('App', () => {
   it('affiche la structure : lien d\'évitement, en-tête, navigation, contenu principal, pied de page', async () => {
     const el = await render('/donnees');
     expect(Array.from(el.querySelectorAll('header nav a')).map(a => a.getAttribute('href')))
-      .toStrictEqual(['/', '/grilles', '/reglages', '/donnees', '/aide']);
+      .toStrictEqual(['/', '/grilles', '/profils', '/reglages', '/donnees', '/aide']);
     expect(el.querySelector('header nav a[aria-current=page]')?.getAttribute('href')).toBe('/donnees');
     const skip = el.querySelector<HTMLAnchorElement>('a.skip-link');
     expect(skip?.getAttribute('href')).toBe('#main-content');

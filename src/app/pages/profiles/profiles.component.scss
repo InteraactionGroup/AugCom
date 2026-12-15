@@ -1,0 +1,57 @@
+:host {
+  display: block;
+}
+
+.profiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-space-2) var(--ac-space-3);
+  align-items: center;
+  margin-block-end: var(--ac-space-3);
+}
+
+.profile__text {
+  flex: 1 1 10rem;
+  min-width: 0;
+
+  h2 {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 0;
+    color: var(--ac-color-text-muted);
+  }
+}
+
+.avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border: var(--ac-border-width) solid var(--ac-color-border-strong);
+  border-radius: 50%;
+  background: var(--ac-color-surface-alt);
+  font-size: var(--ac-text-xl);
+  font-weight: 700;
+  object-fit: cover;
+}
+
+// Le champ natif est masqué à l'œil seulement : le libellé, en forme de bouton, montre son focus.
+.file {
+  position: relative;
+
+  &:focus-within {
+    outline: 3px solid var(--ac-color-focus);
+    outline-offset: 2px;
+  }
+}

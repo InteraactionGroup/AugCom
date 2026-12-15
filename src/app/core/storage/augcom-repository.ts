@@ -41,8 +41,13 @@ export class AugcomRepository {
       tx => requestResult<Profile | undefined>(tx.objectStore(STORES.profiles).get(id)));
   }
 
-  saveProfile(profile: Profile): Promise<void> {
-    return this.db.transaction(STORES.profiles, 'readwrite', async tx => {
+  /** Enregistre un profil et, dans la même transaction, sa nouvelle photo s'il y en a une. */
+  async saveProfile(profile: Profile, photo: MediaRecord | null = null): Promise<void> {
+    if (photo && photo.profileId !== profile.id) {
+      throw new TranslatableError('error.mediaNotOwned', {media: photo.id, profile: profile.id});
+    }
+    return this.db.transaction([STORES.profiles, STORES.media], 'readwrite', async tx => {
+      if (photo) tx.objectStore(STORES.media).put(photo);
       await requestResult(tx.objectStore(STORES.profiles).put(profile));
     });
   }

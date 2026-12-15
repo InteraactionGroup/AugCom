@@ -256,7 +256,7 @@ Vérifié le 15/12/2026 : 150/150 tests unitaires, E2E 25/25 dans Chrome, Edge e
 
 Vérifié le 15/12/2026 : 155/155 tests unitaires, E2E 26/26 dans Chrome, Edge et Firefox.
 
-**Partie 7, plusieurs cases à la fois (en place le 15/12/2026, à valider)** :
+**Partie 7, plusieurs cases à la fois (commitée le 15/12/2026, 3e3aecf0)** :
 - « Plusieurs cases » puis un appui sur chaque case (ou « Tout choisir ») ; Échap met fin au choix ;
 - changer ensemble couleurs, actions ou visibilité : seul ce qui est touché s'applique, le reste reste propre à chaque case ;
 - supprimer les cases choisies ; chaque opération s'annule en une fois ;
@@ -265,6 +265,16 @@ Vérifié le 15/12/2026 : 155/155 tests unitaires, E2E 26/26 dans Chrome, Edge e
 Vérifié le 15/12/2026 : 158/158 tests unitaires, E2E 27/27 dans Chrome, Edge et Firefox.
 
 L'édition des grilles est complète.
+
+## 3 decies. Profils (en place le 15/12/2026, à valider)
+
+Page `#/profils` (« Profils » dans le menu) :
+- ouvrir, créer (grille d'exemple ou vide), modifier (nom, photo), exporter ou supprimer un profil ; la suppression se confirme et le dernier profil ne se supprime pas ;
+- chaque profil a ses grilles, ses images, ses réglages et sa langue ; pas de mot de passe (dit à l'écran et dans l'aide) ;
+- **correction** : changer de profil ou restaurer un fichier est refusé si les dernières modifications ne s'enregistrent pas (avant, elles étaient perdues) ;
+- **correction** : un profil illisible ne bloque plus l'application, on peut en ouvrir un autre ou le supprimer.
+
+Vérifié le 15/12/2026 : 164/164 tests unitaires, E2E 28/28 dans Chrome, Edge et Firefox.
 
 ## 4. Phases suivantes (à valider une par une)
 

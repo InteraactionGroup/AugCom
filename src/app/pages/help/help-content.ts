@@ -67,6 +67,13 @@ export const HELP_SECTIONS: HelpSection[] = [
     link: {route: '/grilles', label: 'help.boards.link'},
   },
   {
+    id: 'profils',
+    title: 'help.profiles.title',
+    paragraphs: ['help.profiles.p1', 'help.profiles.p2'],
+    list: ['help.profiles.new', 'help.profiles.edit', 'help.profiles.export', 'help.profiles.delete'],
+    link: {route: '/profils', label: 'help.profiles.link'},
+  },
+  {
     id: 'clavier',
     title: 'help.keyboard.title',
     paragraphs: ['help.keyboard.p1'],

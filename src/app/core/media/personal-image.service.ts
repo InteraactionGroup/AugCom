@@ -23,11 +23,10 @@ export class PersonalImageService {
    * Réduit l'image et la réencode ; rien n'est enregistré. Le réencodage retire aussi les
    * métadonnées de la photo (lieu et date de prise de vue, appareil).
    */
-  async prepare(file: Blob, name: string): Promise<MediaRecord> {
-    const profile = this.workspace.profile();
-    if (!profile) throw new TranslatableError('error.noProfile');
+  async prepare(file: Blob, name: string, profileId = this.workspace.profile()?.id): Promise<MediaRecord> {
+    if (!profileId) throw new TranslatableError('error.noProfile');
     const blob = await reduceImage(file);
-    return {id: createId(), profileId: profile.id, name, type: blob.type, blob, createdAt: nowIso()};
+    return {id: createId(), profileId, name, type: blob.type, blob, createdAt: nowIso()};
   }
 
   save(record: MediaRecord): Promise<void> {

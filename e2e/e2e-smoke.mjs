@@ -301,7 +301,7 @@ const until=async(f,t=8000)=>{const s=Date.now();let last;while(Date.now()-s<t){
 const run = (page, body) => page.eval(`(async()=>{${PAGE_HELPERS}\n${body}})()`);
 
 /** Routes vérifiées (l'adresse inconnue doit mener à la page « introuvable »). */
-const ROUTES = ['', 'edition', 'grilles', 'reglages', 'donnees', 'aide', 'a-propos', 'adresse-inconnue'];
+const ROUTES = ['', 'edition', 'grilles', 'profils', 'reglages', 'donnees', 'aide', 'a-propos', 'adresse-inconnue'];
 
 // ─── Scénarios ───────────────────────────────────────────────────────────────
 
@@ -682,6 +682,29 @@ async function scenarios(browser, base, missing, check, server) {
     return JSON.stringify({focus:document.activeElement?.tagName});`));
   check('grilles : grille vide créée et ouverte, retour à la grille d\'exemple conservé au rechargement, suppression confirmée',
     boards.created && boardsAfter.focus === 'H1', JSON.stringify({boards, boardsAfter}));
+
+  // Profils : création (grille vide, en anglais), chacun garde sa langue et ses grilles, rechargement, suppression.
+  const profiles = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const cards=()=>[...document.querySelectorAll('[data-testid=profile-card]')];
+    location.hash='#/profils';await until(()=>cards().length>0);const count=cards().length;
+    const opened=cards().findIndex(c=>c.querySelector('[data-testid=profile-open-mark]'));
+    const name=q('#new-profile');name.value='Léa';name.dispatchEvent(new Event('input'));q('input[name=content][value=empty]').click();await sleep(100);
+    q('[data-testid=profile-create]').click();await until(()=>cards().length===count+1&&cards()[count].querySelector('[data-testid=profile-open-mark]'));
+    q('.app-header__languages [lang=en]').click();await until(()=>document.documentElement.lang==='en');
+    location.hash='#/';const empty=await until(()=>q('.board-nav__title'))&&document.querySelectorAll('app-tile').length===0;await sleep(900);
+    return JSON.stringify({count,opened,empty});`));
+  await a.reload();
+  const profilesAfter = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const cards=()=>[...document.querySelectorAll('[data-testid=profile-card]')];
+    location.hash='#/profils';await until(()=>cards().length===${profiles.count + 1}&&q('[data-testid=profile-open-mark]'));
+    const kept=!!cards()[${profiles.count}].querySelector('[data-testid=profile-open-mark]')&&document.documentElement.lang==='en';
+    cards()[${profiles.opened}].querySelector('[data-testid=profile-open]').click();
+    await until(()=>cards()[${profiles.opened}].querySelector('[data-testid=profile-open-mark]')&&document.documentElement.lang==='fr');
+    await until(()=>cards()[${profiles.count}].querySelector('[data-testid=profile-delete]')).then(b=>b.click());
+    (await until(()=>q('[data-testid=profile-delete-confirm]'))).click();await until(()=>cards().length===${profiles.count});await sleep(100);
+    const focus=document.activeElement?.tagName;
+    location.hash='#/';await until(()=>document.querySelectorAll('app-tile button').length===5);
+    return JSON.stringify({kept,focus});`));
+  check('profils : création avec une grille vide, langue propre à chacun, profil retrouvé au rechargement, retour au premier, suppression',
+    profiles.empty && profilesAfter.kept && profilesAfter.focus === 'H1', JSON.stringify({profiles, profilesAfter}));
 
   // Contrôles d'accessibilité automatiques sur chaque page (complément, pas un audit complet).
   const audit = [];

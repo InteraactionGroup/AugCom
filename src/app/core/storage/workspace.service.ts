@@ -4,7 +4,7 @@ import {Language} from '../i18n/i18n.service';
 import {Board} from '../model/board.model';
 import {parseBoard} from '../model/board-validation';
 import {createId, nowIso} from '../model/ids';
-import {Profile} from '../model/profile.model';
+import {MediaRecord, Profile} from '../model/profile.model';
 import {defaultSettings, normalizeSettings, ProfileSettings} from '../model/settings.model';
 import {createStarterBoard} from '../model/starter-board';
 import {AugcomRepository} from './augcom-repository';
@@ -85,18 +85,57 @@ export class WorkspaceService {
     return this.started;
   }
 
-  /** Recharge depuis la base (après une restauration, par exemple). */
+  /**
+   * Recharge depuis la base (après une restauration, par exemple). Refusé si les dernières
+   * modifications ne s'enregistrent pas : le rechargement les perdrait.
+   */
   async reload(): Promise<void> {
-    await this.flush();
+    await this.flushAll();
     this.started = this.load(this.settingsSignal().language);
     return this.started;
   }
 
   /** Ouvre un autre profil (les modifications en cours sont d'abord enregistrées). */
   async switchProfile(profileId: string): Promise<void> {
-    await this.flush();
+    await this.flushAll();
     await this.repository.setActiveProfileId(profileId);
     await this.reload();
+  }
+
+  /** Crée un profil avec une première grille (faite par `makeBoard`) et l'ouvre. */
+  async createProfile(name: string, language: Language, makeBoard: (profileId: string, language: Language) => Board): Promise<void> {
+    await this.flushAll();
+    await this.switchProfile((await this.storeProfile(name, language, makeBoard)).id);
+  }
+
+  /** Change le nom ou la photo d'un profil, ouvert ou non ; `photo` : nouvelle image à enregistrer avec lui. */
+  async updateProfile(id: string, changes: Pick<Profile, 'name' | 'avatarMediaId'>, photo: MediaRecord | null = null): Promise<void> {
+    const current = this.profilesSignal().find(profile => profile.id === id);
+    if (!current) {
+      throw new TranslatableError('error.unknownProfile', {id});
+    }
+    const next: Profile = {...current, ...changes, updatedAt: nowIso()};
+    await this.repository.saveProfile(next, photo);
+    this.profilesSignal.update(profiles => profiles.map(profile => (profile.id === id ? next : profile)));
+    if (this.profileSignal()?.id === id) this.profileSignal.set(next);
+  }
+
+  /**
+   * Supprime définitivement un profil, ses grilles, ses images et ses réglages (pas le
+   * dernier profil). S'il est ouvert, un autre s'ouvre d'abord.
+   */
+  async deleteProfile(id: string): Promise<void> {
+    const other = this.profilesSignal().find(profile => profile.id !== id);
+    if (!other) {
+      throw new TranslatableError('error.lastProfile');
+    }
+    if (this.profileSignal()?.id === id) {
+      await this.switchProfile(other.id);
+    }
+    await this.repository.deleteProfile(id);
+    this.profilesSignal.update(profiles => profiles.filter(profile => profile.id !== id));
+    // Le profil supprimé était peut-être celui qui empêchait le chargement.
+    if (this.stateSignal() === 'error') await this.reload();
   }
 
   /**
@@ -207,6 +246,13 @@ export class WorkspaceService {
     return board;
   }
 
+  /** Enregistre grille et réglages, ou lève une erreur affichable. */
+  private async flushAll(): Promise<void> {
+    if (!await this.flush()) {
+      throw new TranslatableError('error.unsavedChanges');
+    }
+  }
+
   /** Enregistre la grille ouverte, ou lève une erreur affichable. */
   private async flushBoard(): Promise<void> {
     if (!await this.boardSaver.flush()) {
@@ -219,6 +265,8 @@ export class WorkspaceService {
     this.errorSignal.set(null);
     try {
       const profile = await this.activeOrFirstProfile(language);
+      // Connus même si la suite échoue : on peut alors ouvrir un autre profil.
+      this.profilesSignal.set(await this.repository.listProfiles());
       let settings = await this.repository.getSettings(profile.id);
       let boards = await this.repository.listBoards(profile.id);
       if (boards.length === 0) {
@@ -231,11 +279,9 @@ export class WorkspaceService {
         settings = {...settings, activeBoardId: board.id};
         await this.repository.saveSettings(profile.id, settings);
       }
-      const profiles = await this.repository.listProfiles();
       this.boardSaver.discard();
       this.settingsSaver.discard();
       this.profileSignal.set(profile);
-      this.profilesSignal.set(profiles);
       this.settingsSignal.set(settings);
       this.boardsSignal.set(boards);
       this.boardSignal.set(board);
@@ -258,11 +304,16 @@ export class WorkspaceService {
       await this.repository.setActiveProfileId(first.id);
       return first;
     }
-    const now = nowIso();
-    const profile: Profile = {id: createId(), name: FIRST_PROFILE_NAME[language], avatarMediaId: null, createdAt: now, updatedAt: now};
-    const board = createStarterBoard(profile.id, language);
-    await this.repository.createProfile(profile, {...defaultSettings(language), activeBoardId: board.id}, [board]);
+    const profile = await this.storeProfile(FIRST_PROFILE_NAME[language], language, createStarterBoard);
     await this.repository.setActiveProfileId(profile.id);
+    return profile;
+  }
+
+  private async storeProfile(name: string, language: Language, makeBoard: (profileId: string, language: Language) => Board): Promise<Profile> {
+    const now = nowIso();
+    const profile: Profile = {id: createId(), name, avatarMediaId: null, createdAt: now, updatedAt: now};
+    const board = makeBoard(profile.id, language);
+    await this.repository.createProfile(profile, {...defaultSettings(language), activeBoardId: board.id}, [board]);
     return profile;
   }
 }

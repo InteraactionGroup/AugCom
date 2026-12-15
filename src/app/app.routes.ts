@@ -15,6 +15,7 @@ export const routes: Routes = [
   {path: '', component: CommunicationPage, title: 'title.communication', data: {fullBleed: true}},
   {path: 'edition', loadComponent: () => import('./features/edition/edition.page').then(m => m.EditionPage), title: 'title.edition', data: {fullBleed: true}},
   {path: 'grilles', loadComponent: () => import('./pages/boards/boards.component').then(m => m.BoardsComponent), title: 'title.boards'},
+  {path: 'profils', loadComponent: () => import('./pages/profiles/profiles.component').then(m => m.ProfilesComponent), title: 'title.profiles'},
   {path: 'reglages', loadComponent: () => import('./pages/settings/settings.component').then(m => m.SettingsComponent), title: 'title.settings'},
   {path: 'donnees', loadComponent: () => import('./pages/data/data.component').then(m => m.DataComponent), title: 'title.data'},
   {path: 'aide', loadComponent: () => import('./pages/help/help.component').then(m => m.HelpComponent), title: 'title.help'},
