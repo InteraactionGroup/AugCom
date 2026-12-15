@@ -290,7 +290,7 @@ Remplace l'action `pronomChangeInfo` de la v1 : l'accord **se déduit de la phra
 
 Vérifié le 15/12/2026 : 174/174 tests unitaires, E2E 29/29 dans Chrome, Edge et Firefox.
 
-## 3 duodecies. Formes des mots avec DBnary (commitées le 15/12/2026)
+## 3 duodecies. Formes des mots avec DBnary (commitées le 15/12/2026, 8be69916)
 
 Bouton « Chercher les autres formes (Internet) » dans la fenêtre d'une case :
 - le mot (et lui seul) est envoyé à DBnary, uniquement quand on appuie ; ni cookie ni adresse de la page ; pages « À propos » et « Aide » corrigées en ce sens ;
@@ -299,9 +299,22 @@ Bouton « Chercher les autres formes (Internet) » dans la fenêtre d'une case :
 
 **Fait, vérifié le 15/12/2026** : le service n'a plus de conjugaisons. Aucune forme française ou anglaise n'a de personne (seuls le catalan et le serbo-croate en ont) et les verbes n'ont que l'infinitif ; la v1, qui en lisait le présent, ne peut donc plus rien remplir pour les verbes. En anglais, seuls les pluriels et les comparatifs sont donnés.
 
-**Question** : conjugaisons françaises par des règles dans l'application (verbes réguliers et table des irréguliers courants), sans Internet ?
+Conjugaisons françaises : voir §3 terdecies.
 
 Vérifié le 15/12/2026 : 183/183 tests unitaires, E2E 30/30 dans Chrome, Edge et Firefox (réponse simulée) ; vrai service essayé dans Chrome depuis l'application (cheval, petit, manger, livre, mot inconnu).
+
+## 3 terdecies. Conjugueur français (commité le 15/12/2026)
+
+Bouton « Conjuguer (présent, imparfait, futur) » dans la fenêtre d'une case, proposé si le mot a la fin d'un infinitif et que l'interface est en français :
+- fonctionne sans Internet ; les formes sont montrées, puis ajoutées à la case si on le demande ; rien n'est retiré ;
+- règles pour les verbes en -er (manger, commencer, acheter, préférer, appeler, essuyer…), en -ir comme « finir » et en -dre comme « attendre » ; table pour les irréguliers ;
+- « faire du vélo » : le verbe est conjugué, la suite est gardée ;
+- verbe sans modèle connu (« clore », « gésir »…) ou pronominal (« se laver ») : signalé, pas conjugué ;
+- orthographes retenues : « je paie », « je cèderai », « il épèle » (admises), « il appelle », « il jette ».
+
+**Limites** : un mot en -er ou en -ir qui n'est pas un verbe (« hiver ») est conjugué si on le demande ; pas de passé composé, conditionnel, subjonctif ni impératif ; élision toujours absente (« je aime »).
+
+Vérifié le 15/12/2026 : 315 verbes comparés aux tableaux du Wiktionnaire, 5 619 formes confirmées, aucune erreur (« souvenir » et « enfuir », présentés là-bas à la forme pronominale ou impersonnelle, ont les mêmes formes) ; 212/212 tests unitaires, E2E 31/31 dans Chrome, Edge et Firefox.
 
 ## 4. Phases suivantes (à valider une par une)
 

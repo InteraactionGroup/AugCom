@@ -1,5 +1,6 @@
 import {Language} from '../i18n/i18n.service';
-import {GENDERS, Grammar, NUMBERS, PartOfSpeech, Tile, WordForm} from '../model/board.model';
+import {GENDERS, Grammar, NUMBERS, PartOfSpeech, PERSONS, Tile, WordForm} from '../model/board.model';
+import {Conjugation} from './conjugation';
 
 /** Un sens du mot cherché : sa nature et ses formes, la première étant celle du dictionnaire. */
 export interface DictionaryEntry {
@@ -85,6 +86,13 @@ function entryForms(rows: readonly DictionaryRow[], part: PartOfSpeech, language
   const rank = ({grammar}: DictionaryEntry['forms'][number]) =>
     (grammar.number === 'singular' ? 0 : grammar.number === 'plural' ? 2 : 4) + (grammar.gender === 'feminine' ? 1 : 0);
   return forms.sort((a, b) => rank(a) - rank(b));
+}
+
+/** Verbe conjugué, sous la forme d'une entrée : l'infinitif, puis les formes qui existent. */
+export function conjugationEntry(infinitive: string, conjugation: Conjugation): DictionaryEntry {
+  const conjugated = (['present', 'imperfect', 'future'] as const).flatMap(tense => conjugation[tense].flatMap((text, i) =>
+    (text === null ? [] : [{text, grammar: {person: PERSONS[i % 3], number: NUMBERS[i < 3 ? 0 : 1], tense}}])));
+  return {partOfSpeech: 'verb', forms: [{text: infinitive.trim(), grammar: {tense: 'infinitive'}}, ...conjugated]};
 }
 
 /**

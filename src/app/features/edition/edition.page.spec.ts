@@ -167,6 +167,26 @@ describe('Écran d\'édition', () => {
     expect(find('non')).toMatchObject({partOfSpeech: 'noun', forms: [{text: 'non'}, {text: 'nons', grammar: {number: 'plural'}}]});
   });
 
+  it('conjugue un verbe : proposé pour un infinitif, montré puis ajouté ; verbe inconnu signalé', async () => {
+    await click(free(3, 0));
+    await type('#tile-text', 'pomme');
+    expect(el.querySelector('[data-testid=conjugate]')).toBeNull();
+    await type('#tile-text', 'clore');
+    await click('conjugate');
+    expect(el.querySelector('[data-testid=conjugation-status]')!.textContent).toContain('ne sait pas conjuguer');
+    expect(el.querySelector('[data-testid=conjugation-add]')).toBeNull();
+    await type('#tile-text', 'danser');
+    expect(el.querySelector('[data-testid=conjugation-status]')!.textContent!.trim()).toBe('');
+    await click('conjugate');
+    expect(el.querySelector('[data-testid=conjugation]')!.textContent).toContain('danse, danses, danse, dansons, dansez, dansent');
+    await click('conjugation-add');
+    await click('tile-save');
+    const tile = find('danser')!;
+    expect(tile.partOfSpeech).toBe('verb');
+    expect(tile.forms).toHaveLength(19);
+    expect(tile.forms[18]).toMatchObject({text: 'danseront', grammar: {person: 'third', number: 'plural', tense: 'future'}});
+  });
+
   it('avertit d\'un contraste trop faible', async () => {
     workspace.updateBoard(board => {
       board.pages[0].tiles[0].style = {background: '#ffffff', border: null, text: '#eeeeee'};

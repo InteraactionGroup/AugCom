@@ -38,6 +38,7 @@
       <input id="tile-spoken" type="text" autocomplete="off" [value]="form().spokenText ?? ''" (input)="setSpoken(valueOf($event))">
     </div>
 
+    <app-verb-conjugation [word]="draft().forms[0].text" (chosen)="useEntry($event)"/>
     <app-word-lookup [word]="draft().forms[0].text" (chosen)="useEntry($event)"/>
 
     <fieldset class="group">

@@ -680,6 +680,19 @@ async function scenarios(browser, base, missing, check, server) {
   check('formes tirées de DBnary : demandées par un bouton seulement, sens choisi, formes ajoutées à la case',
     dictionary.before === 0 && dictionary.asked === 1 && dictionary.label === 'Nom (masculin) : non, nons' && dictionary.height >= 43.5, JSON.stringify(dictionary));
 
+  // Conjugaison dans l'éditeur, sans réseau : formes montrées puis ajoutées ; fenêtre abandonnée.
+  const conjugated = JSON.parse(await run(a, `const q=s=>document.querySelector(s);
+    location.hash='#/edition';(await until(()=>q('[data-area-id=free-3-0]'))).click();await until(()=>q('app-tile-editor dialog[open]'));
+    const text=q('#tile-text');text.value='venir';text.dispatchEvent(new Event('input'));(await until(()=>q('[data-testid=conjugate]'))).click();
+    const shown=(await until(()=>q('[data-testid=conjugation]'))).textContent;const add=q('[data-testid=conjugation-add]');
+    const height=Math.min(add.getBoundingClientRect().height,q('[data-testid=conjugate]').getBoundingClientRect().height);add.click();
+    await until(()=>q('[data-testid=tile-forms]').textContent.includes('viendront'));
+    const dialog=q('app-tile-editor dialog'),fits=dialog.scrollWidth<=dialog.clientWidth;
+    q('[data-testid=tile-cancel]').click();await until(()=>!q('app-tile-editor'));
+    return JSON.stringify({shown:shown.includes('viens, viens, vient, venons, venez, viennent'),height,fits});`));
+  check('conjugaison : formes montrées puis ajoutées à la case, sans débordement',
+    conjugated.shown && conjugated.fits && conjugated.height >= 43.5, JSON.stringify(conjugated));
+
   // Accord et conjugaison sur la page « Phrases » : pronom, verbe, infinitif, article, adjectif, temps ; tout tient à l'écran.
   const agreement = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const shown=()=>[...document.querySelectorAll('app-tile .tile__text')].map(t=>t.textContent);
     const tap=async word=>{[...document.querySelectorAll('app-tile button')].find(b=>b.querySelector('.tile__text').textContent===word).click();await sleep(60);};

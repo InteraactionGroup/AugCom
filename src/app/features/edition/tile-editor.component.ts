@@ -40,6 +40,7 @@ import {PersonalImageChoice, PersonalImagePickerComponent} from './personal-imag
 import {PictogramPickerComponent} from './pictogram-picker.component';
 import {TileActionsComponent} from './tile-actions.component';
 import {COLOR_PARTS, ColorPart, effectiveColor, lowContrast} from './tile-colors';
+import {VerbConjugationComponent} from './verb-conjugation.component';
 import {WordLookupComponent} from './word-lookup.component';
 
 /** Valeur de la liste « Ouvre la page » pour une page à créer. */
@@ -60,7 +61,7 @@ export interface TileChange {
  */
 @Component({
   selector: 'app-tile-editor',
-  imports: [TranslatePipe, ColorFieldComponent, PersonalImagePickerComponent, PictogramPickerComponent, TileActionsComponent, WordLookupComponent],
+  imports: [TranslatePipe, ColorFieldComponent, PersonalImagePickerComponent, PictogramPickerComponent, TileActionsComponent, VerbConjugationComponent, WordLookupComponent],
   templateUrl: './tile-editor.component.html',
   styleUrl: './edit-dialog.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
