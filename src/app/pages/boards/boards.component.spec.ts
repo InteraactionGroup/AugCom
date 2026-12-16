@@ -1,6 +1,7 @@
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {provideRouter, Router} from '@angular/router';
 import {createId} from '../../core/model/ids';
+import {PictogramService} from '../../core/pictograms/pictogram.service';
 import {APP_DB_NAME, AppDatabase} from '../../core/storage/app-database';
 import {AugcomRepository} from '../../core/storage/augcom-repository';
 import {WorkspaceService} from '../../core/storage/workspace.service';
@@ -71,6 +72,38 @@ describe('Mes grilles', () => {
     expect(await stored()).toStrictEqual(['Grille d\'exemple', 'École']);
     await workspace.flush();
     expect((await repository.getSettings(workspace.profile()!.id)).activeBoardId).toBe(workspace.board()!.id);
+  });
+
+  it('crée une grille à partir d\'une liste de mots', async () => {
+    const match = {library: 'essai', path: 'soleil.svg', keyword: 'soleil', score: 0};
+    vi.spyOn(TestBed.inject(PictogramService), 'match').mockResolvedValue({words: new Map([['soleil', match]]), verbs: new Map()});
+    const create = () => el.querySelector('[data-testid=board-create]')!.getAttribute('aria-disabled');
+    const resize = async (columns: string, rows: string) => {
+      for (const [id, value] of [['#word-columns', columns], ['#word-rows', rows]]) {
+        const input = el.querySelector<HTMLInputElement>(id)!;
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+      }
+      await fixture.whenStable();
+    };
+    type('new-name', 'Météo');
+    el.querySelector<HTMLInputElement>('input[name=content][value=words]')!.click();
+    await fixture.whenStable();
+    expect(create()).toBe('true');
+    type('word-list', 'soleil, pluie, vent fort');
+    await fixture.whenStable();
+    expect(el.querySelector('[data-testid=word-list-summary]')!.textContent).toContain('Nombre de cases : 3. Taille de la grille : 2 × 2.');
+    expect(create()).toBe('false');
+
+    await resize('2', '1');
+    expect(el.querySelector('[data-testid=word-list-error]')!.textContent).toContain('3 mots');
+    expect(create()).toBe('true');
+    await resize('3', '');
+    click('board-create');
+    await vi.waitFor(() => expect(navigate).toHaveBeenCalledWith('/edition', {state: {generated: {found: 1, total: 3}}}));
+    expect(workspace.board()).toMatchObject({name: 'Météo', pages: [{columns: 3, rows: 1}]});
+    expect(workspace.board()!.pages[0].tiles.map(tile => tile.forms[0].text)).toStrictEqual(['soleil', 'pluie', 'vent fort']);
+    expect(await stored()).toStrictEqual(['Grille d\'exemple', 'Météo']);
   });
 
   it('renomme la grille ouverte, en gardant ses modifications en attente', async () => {

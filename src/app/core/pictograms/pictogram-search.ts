@@ -1,4 +1,4 @@
-import {PictogramIndex} from './pictogram-catalog';
+import {PictogramEntry, PictogramIndex} from './pictogram-catalog';
 
 /** Résultat de recherche : image et mot-clé qui a été trouvé. */
 export interface PictogramMatch {
@@ -60,6 +60,19 @@ export function keywordScore(query: string, keyword: string): number | null {
 }
 
 /**
+ * Rang d'un mot-clé pour son image (0 = le meilleur), ou `null` s'il est à ignorer. Des index
+ * français sont traduits de l'anglais mot à mot : la lettre « A » y devient « une », et la
+ * mangeoire (« manger » en anglais) y passerait avant l'image de « manger ».
+ */
+function keywordRank(entry: PictogramEntry, word: string, position: number, language: string): number | null {
+  const english = language === 'en' ? undefined : entry.keywords['en']?.[0];
+  if (!english) return position;
+  const original = normalizeWord(english);
+  if (original === word) return position + 0.5;
+  return /^[a-z]$/.test(original) ? null : position;
+}
+
+/**
  * Pictogramme de chaque mot dont un mot-clé est identique (accents et majuscules ignorés) ;
  * un mot sans pictogramme est absent du résultat. À choisir entre plusieurs images : la
  * première bibliothèque, puis l'image dont c'est le mot-clé principal.
@@ -70,9 +83,11 @@ export function matchWords(indexes: readonly PictogramIndex[], words: readonly s
   for (const index of indexes) {
     const inLibrary = new Map<string, {match: PictogramMatch; rank: number}>();
     for (const entry of index.entries) {
-      (entry.keywords[language] ?? Object.values(entry.keywords).flat()).forEach((keyword, rank) => {
+      (entry.keywords[language] ?? Object.values(entry.keywords).flat()).forEach((keyword, position) => {
         const word = normalizeWord(keyword);
-        if (!wanted.has(word) || found.has(word) || (inLibrary.get(word)?.rank ?? Infinity) <= rank) return;
+        if (!wanted.has(word) || found.has(word)) return;
+        const rank = keywordRank(entry, word, position, language);
+        if (rank === null || (inLibrary.get(word)?.rank ?? Infinity) <= rank) return;
         inLibrary.set(word, {match: {library: index.library, path: entry.path, keyword, score: 0}, rank});
       });
     }

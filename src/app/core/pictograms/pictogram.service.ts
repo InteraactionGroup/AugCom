@@ -70,18 +70,20 @@ export class PictogramService {
 
   /**
    * Pictogramme de chaque mot qui en a un de même nom (voir `matchWords`) et, en français,
-   * celui de l'infinitif des formes conjuguées (voir `matchVerbForms`).
+   * celui de l'infinitif des formes conjuguées (voir `matchVerbForms`). Les images de la
+   * bibliothèque `preferred` passent avant celles des autres.
    */
-  async match(words: string[], language: string): Promise<Required<Pick<SearchResponse, 'words' | 'verbs'>>> {
-    const {words: same, verbs} = words.length ? await this.ask(words, language) : {};
+  async match(words: string[], language: string, preferred: string | null = null): Promise<Required<Pick<SearchResponse, 'words' | 'verbs'>>> {
+    const {words: same, verbs} = words.length ? await this.ask(words, language, undefined, 0, preferred) : {};
     return {words: same ?? new Map(), verbs: verbs ?? new Map()};
   }
 
-  private async ask(query: string | string[], language: string, libraries?: readonly string[], limit = 0): Promise<Omit<SearchResponse, 'id'>> {
+  private async ask(query: string | string[], language: string, libraries?: readonly string[], limit = 0, preferred: string | null = null): Promise<Omit<SearchResponse, 'id'>> {
     await this.load();
     const catalog = this.catalogSignal();
     if (!catalog) return {matches: []};
-    const chosen = catalog.libraries.filter(library => !libraries || libraries.includes(library.id));
+    const chosen = catalog.libraries.filter(library => !libraries || libraries.includes(library.id))
+      .sort((a, b) => Number(b.id === preferred) - Number(a.id === preferred));
     const request: SearchRequest = {
       id: this.nextId++, query, language, limit,
       libraries: chosen.map(library => ({id: library.id, indexUrl: this.url(`${library.id}/index.json`)})),

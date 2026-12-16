@@ -75,6 +75,22 @@ describe('Pictogramme d\'une liste de mots', () => {
   });
 });
 
+describe('Mots-clés français traduits de l\'anglais', () => {
+  const translated: PictogramIndex = {library: 'm', entries: [
+    {path: 'mangeoire.svg', keywords: {en: ['manger'], fr: ['manger']}},
+    {path: 'manger.svg', keywords: {en: ['eat , to'], fr: ['manger']}},
+    {path: 'a.svg', keywords: {en: ['A', 'letter'], fr: ['une', 'lettre']}},
+    {path: 'b.svg', keywords: {en: ['b'], fr: ['b']}},
+    {path: 'sport.svg', keywords: {en: ['sport'], fr: ['sport']}},
+  ]};
+
+  it('écarte les faux amis, garde les mots communs aux deux langues', () => {
+    const found = matchWords([translated], ['manger', 'une', 'b', 'sport'], 'fr');
+    expect([...found].map(([word, match]) => [word, match.path])).toEqual([['manger', 'manger.svg'], ['b', 'b.svg'], ['sport', 'sport.svg']]);
+    expect(matchWords([translated], ['manger'], 'en').get('manger')!.path).toBe('mangeoire.svg');
+  });
+});
+
 describe('Pictogramme de l\'infinitif', () => {
   const verbs = (...keywords: string[]): PictogramIndex => ({library: 'v', entries: keywords.map(word => ({path: `${word}.svg`, keywords: {fr: [word]}}))});
   const found = (keywords: string[], words: string[]) =>
@@ -162,6 +178,24 @@ describe('PictogramService (sans worker)', () => {
     await service.search('sole', 'fr');
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(service.url('essai/soleil.svg')).toBe(new URL('pictogrammes/essai/soleil.svg', document.baseURI).href);
+  });
+
+  it('liste de mots : la bibliothèque préférée passe avant les autres, qui complètent', async () => {
+    const entries = (library: string, words: string[]) => ({library, entries: words.map(word => ({path: `${word}.svg`, keywords: {fr: [word]}}))});
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.endsWith('/catalogue.json')) {
+        return Response.json({...catalogJson, libraries: ['a', 'b'].map(id => ({...catalogJson.libraries[0], id}))});
+      }
+      return Response.json(url.includes('/a/') ? entries('a', ['soleil', 'pluie']) : entries('b', ['soleil']));
+    });
+    const service = TestBed.inject(PictogramService);
+    const libraries = async (preferred: string | null) => {
+      const {words} = await service.match(['soleil', 'pluie'], 'fr', preferred);
+      return [words.get('soleil')!.library, words.get('pluie')!.library];
+    };
+    expect(await libraries(null)).toStrictEqual(['a', 'a']);
+    expect(await libraries('b')).toStrictEqual(['b', 'a']);
   });
 
   it('catalogue abîmé : état « error »', async () => {

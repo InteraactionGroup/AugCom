@@ -377,7 +377,7 @@ Vérifié le 15/12/2026 : PDF produits avec Chrome en A4 paysage (relu) et portr
 1. ~~Commiter l'impression et la correction de l'E2E, vérifier la CI~~ : fait le 16/12/2026.
 2. ~~Import TD Snap (`.spb`, `.sps`)~~ : commité le 16/12/2026 (§ 3 octodecies).
 3. Imports LifeCompanion (`.lcc`), puis Proloquo.
-4. ~~Export `.xlsx`~~ : commité le 16/12/2026 (§ 3 novodecies). Reste le générateur de grille.
+4. ~~Export `.xlsx`~~ : commité le 16/12/2026 (§ 3 novodecies). Générateur de grille : § 3 tervicies.
 
 **À faire à la main** : impression sur une vraie imprimante, depuis Firefox et l'iPad ; AugCom sur iPad et Android ; lecteurs d'écran.
 
@@ -478,6 +478,26 @@ Premier clic sur chaque page, réseau lent (200 Ko/s, 150 ms) et processeur rale
 | Premier affichage de la grille | 3,52 s | 3,60 s |
 
 308/308 tests unitaires, E2E 33/33 dans Chrome, Edge et Firefox.
+
+## 3 tervicies. Générateur de grille (commité le 16/12/2026)
+
+Page « Grilles », « Nouvelle grille », contenu « Liste de mots » : une case par mot, dans l'ordre, avec son pictogramme. La grille s'ouvre ensuite en modification, avec le nombre de mots illustrés. Code : `core/generator/`, `pages/boards/word-list-form.component.ts`.
+
+**Différences avec la v1** :
+- pas de page à part ; taille calculée si elle n'est pas donnée ;
+- expressions acceptées (« pomme de terre ») : une par ligne ou séparées par des virgules ; une seule ligne sans virgule se découpe aux espaces, comme dans la v1 ;
+- la grille s'ajoute au profil (la v1 remplaçait la grille ouverte) ;
+- image cherchée sans l'article, au singulier, puis à l'infinitif ; pas d'image « approchante » (la v1 prenait le premier nom qui contenait le mot), une image fausse gênant plus qu'une image absente ;
+- bibliothèque préférée au choix parmi toutes celles du paquet ;
+- **non repris** : la dictée de la liste. Le clavier des tablettes et Windows (Windows + H) dictent dans tout champ ; celle du navigateur envoie la voix à un serveur. À décider.
+
+**Corrigé en l'essayant avec de vraies bibliothèques** (Mulberry et ARASAAC) :
+- faux amis des mots-clés traduits de l'anglais : « manger » donnait une mangeoire, « une » la lettre A, « je » la lettre I (`matchWords`, aussi utilisé par l'import TD Snap) ;
+- 3 363 images vides (0 octet) d'ARASAAC en couleurs étaient annoncées par le paquet ; elles l'étaient déjà dans la v1 (liste identique dans Git). `build-pack.mjs` les ignore : 49 493 images au lieu de 52 856. Le choix d'une bibliothèque complète reste à faire avant de publier le paquet.
+
+**Limites** : « encore », « fini » ou « j'ai faim » n'ont pas d'image dans ces bibliothèques sous ce nom ; nature des mots non remplie (pas d'accord ni de conjugaison automatiques).
+
+317/317 tests unitaires, E2E 34/34 dans Chrome, Edge et Firefox.
 
 ## 4. Phases suivantes (à valider une par une)
 

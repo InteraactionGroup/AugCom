@@ -100,13 +100,17 @@ for (const library of libraries) {
   }
   const present = [];
   let missing = 0;
+  // Fichiers vides (plus de 3 000 dans la v1) : annoncés, ils prendraient la place d'une image d'une autre bibliothèque.
+  let empty = 0;
   for (const entry of byPath.values()) {
-    if (fs.existsSync(path.join(folder, entry.path))) present.push(entry);
-    else missing++;
+    const stats = fs.statSync(path.join(folder, entry.path), {throwIfNoEntry: false});
+    if (!stats) missing++;
+    else if (stats.size === 0) empty++;
+    else present.push(entry);
   }
   const duplicates = entries.length - byPath.size;
   const languages = [...new Set(present.flatMap(entry => Object.keys(entry.keywords)))].sort();
-  console.log(`${library.id} : ${present.length} images${missing ? `, ${missing} absentes du disque (ignorées)` : ''}`
+  console.log(`${library.id} : ${present.length} images${missing ? `, ${missing} absentes du disque (ignorées)` : ''}${empty ? `, ${empty} vides (ignorées)` : ''}`
     + `${duplicates ? `, ${duplicates} entrées en double (fusionnées)` : ''}, mots-clés ${languages.join('/')}`
     + (library.toConfirm ? ' — LICENCE À CONFIRMER avant publication' : ''));
   catalog.libraries.push({

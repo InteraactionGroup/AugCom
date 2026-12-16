@@ -96,8 +96,11 @@
             </label>
           }
         </fieldset>
+        @if (newContent() === 'words') {
+          <app-word-list-form [(form)]="wordList"/>
+        }
         <button type="submit" class="ac-button ac-button--primary" data-testid="board-create"
-                [attr.aria-disabled]="busy() || !newName().trim()">{{ 'boards.create' | t }}</button>
+                [attr.aria-disabled]="!canCreate()">{{ 'boards.create' | t }}</button>
       </form>
     </section>
 

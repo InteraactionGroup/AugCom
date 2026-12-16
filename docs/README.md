@@ -24,7 +24,7 @@ Les règles de travail et l'état détaillé du projet sont dans [`CLAUDE.md`](.
 ## Utilisateur
 - **AugCom 2.0** : le guide et le lexique sont dans l'application (page « Aide », `#/aide`, en français et en anglais) ; contenu dans `src/app/pages/help/help-content.ts` et les dictionnaires `fr.ts`/`en.ts` (clés `help.*`).
 - [site/](site/) : pages du site de présentation pour la 2.0 (mode d'emploi, développeurs), à copier sur `gh-pages` au déploiement.
-- Version 1 : [GENERER-UNE-GRILLE-FR.md](utilisateur/GENERER-UNE-GRILLE-FR.md) · [GRID-GENERATOR-EN.md](utilisateur/GRID-GENERATOR-EN.md) (générateur de grille, pas encore reporté) ; mode d'emploi de la v1 sur <https://interaactiongroup.github.io/AugCom/>.
+- Version 1 : [GENERER-UNE-GRILLE-FR.md](utilisateur/GENERER-UNE-GRILLE-FR.md) · [GRID-GENERATOR-EN.md](utilisateur/GRID-GENERATOR-EN.md) (générateur de grille de la v1 ; celui de la 2.0 est dans la page « Grilles ») ; mode d'emploi de la v1 sur <https://interaactiongroup.github.io/AugCom/>.
 
 ## Suivi
 - [MODERNISATION.md](suivi/MODERNISATION.md) : état de référence, phases d'AugCom 2.0, ce qui est fait, vérifié et reste à décider.

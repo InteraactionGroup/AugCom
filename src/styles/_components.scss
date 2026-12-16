@@ -122,6 +122,15 @@
     background: var(--ac-color-surface);
   }
 
+  textarea {
+    max-width: 40rem;
+    padding: var(--ac-space-2);
+    border: var(--ac-border-width) solid var(--ac-color-border-strong);
+    border-radius: var(--ac-radius);
+    background: var(--ac-color-surface);
+    resize: vertical;
+  }
+
   input[type='range'] {
     min-height: var(--ac-target-min);
     max-width: 24rem;

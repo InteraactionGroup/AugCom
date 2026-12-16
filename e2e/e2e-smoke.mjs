@@ -784,6 +784,30 @@ async function scenarios(browser, base, missing, check, server) {
   check('grilles : grille vide créée et ouverte, mots exportés en .xlsx, retour à la grille d\'exemple conservé au rechargement, suppression confirmée',
     boards.created && boards.xlsx && boardsAfter.focus === 'H1', JSON.stringify({boards, boardsAfter}));
 
+  // Générateur : une grille à partir d'une liste de mots, sur petit écran ; un mot connu a son image.
+  await a.viewport(320, 640);
+  const words = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const cards=()=>[...document.querySelectorAll('[data-testid=board-card]')];
+    location.hash='#/grilles';await until(()=>cards().length===2);const opened=cards().findIndex(c=>c.querySelector('[data-testid=board-open]'));
+    const type=(s,v)=>{const e=q(s);e.value=v;e.dispatchEvent(new Event('input'));};
+    q('input[name=content][value=words]').click();await until(()=>q('[data-testid=word-list]'));
+    type('[data-testid=new-name]','Maison');type('[data-testid=word-list]','une maison, zzyzx, pomme de terre');
+    q('app-word-list-form details').open=true;await sleep(200);
+    const small=[...document.querySelectorAll('app-word-list-form :is(textarea,input,select,summary)')].filter(e=>e.getBoundingClientRect().height<44).map(e=>e.id||e.tagName);
+    const overflow=document.documentElement.scrollWidth-innerWidth;
+    q('[data-testid=board-create]').click();
+    await until(()=>location.hash==='#/edition'&&document.querySelectorAll('app-edit-tile').length===3);
+    const image=await until(()=>q('app-edit-tile img')?.naturalWidth>0);
+    const made={image,status:q('[data-testid=edit-status]').textContent.trim(),names:[...document.querySelectorAll('app-edit-tile')].map(t=>t.textContent.trim())};
+    location.hash='#/grilles';await until(()=>cards().length===3);
+    cards()[2].querySelector('[data-testid=board-delete]').click();
+    (await until(()=>q('[data-testid=delete-confirm]'))).click();await until(()=>cards().length===2);
+    cards()[opened].querySelector('[data-testid=board-use]').click();await until(()=>location.hash==='#/');await sleep(900);
+    return JSON.stringify({small,overflow,...made});`));
+  await a.viewport(1280, 900);
+  check('générateur : grille créée à partir d\'une liste de mots, pictogramme trouvé, champs ≥ 44 px à 320 px',
+    !words.small.length && words.overflow <= 0 && words.image && /^Grille créée : [12] mots sur 3 /.test(words.status)
+    && words.names.join('|') === 'une maison|zzyzx|pomme de terre', JSON.stringify(words));
+
   // Profils : création (grille vide, en anglais), chacun garde sa langue et ses grilles, rechargement, suppression.
   const profiles = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const cards=()=>[...document.querySelectorAll('[data-testid=profile-card]')];
     location.hash='#/profils';await until(()=>cards().length>0);const count=cards().length;

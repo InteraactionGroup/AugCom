@@ -1,6 +1,7 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, inject, Injector, signal} from '@angular/core';
+import {afterNextRender, ChangeDetectionStrategy, Component, computed, DOCUMENT, ElementRef, inject, Injector, signal} from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
 import {boardSheets} from '../../core/exports/board-spreadsheet';
+import {WordBoardService} from '../../core/generator/word-board.service';
 import {I18nService, TranslationKey, TranslationParams} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
 import {Board} from '../../core/model/board.model';
@@ -10,6 +11,7 @@ import {BackupService} from '../../core/storage/backup.service';
 import {WorkspaceService} from '../../core/storage/workspace.service';
 import {downloadBlob, downloadJson, safeFileName} from '../../shared/download';
 import {createXlsx} from '../../shared/xlsx';
+import {EMPTY_WORD_LIST, readWordList, WordListForm, WordListFormComponent} from './word-list-form.component';
 
 type Panel = 'rename' | 'delete';
 
@@ -20,17 +22,18 @@ interface Message {
   detail?: unknown;
 }
 
-const CONTENTS = ['empty', 'sample'] as const;
+const CONTENTS = ['empty', 'words', 'sample'] as const;
 type Content = typeof CONTENTS[number];
 
 /**
  * Page « Mes grilles » (`#/grilles`) : grilles du profil ouvert (utiliser, modifier,
- * renommer, dupliquer, exporter, en fichier ou en tableau, supprimer) et création d'une grille vide ou d'exemple.
+ * renommer, dupliquer, exporter, en fichier ou en tableau, supprimer) et création d'une grille vide,
+ * d'exemple ou à partir d'une liste de mots (générateur).
  * La suppression est définitive : elle se confirme, et la dernière grille ne se supprime pas.
  */
 @Component({
   selector: 'app-boards',
-  imports: [TranslatePipe, RouterLink],
+  imports: [TranslatePipe, RouterLink, WordListFormComponent],
   templateUrl: './boards.component.html',
   styles: `
     :host { display: block; }
@@ -45,6 +48,7 @@ export class BoardsComponent {
   protected readonly workspace = inject(WorkspaceService);
   protected readonly i18n = inject(I18nService);
   private readonly backup = inject(BackupService);
+  private readonly wordBoards = inject(WordBoardService);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
@@ -60,6 +64,9 @@ export class BoardsComponent {
   protected readonly name = signal('');
   protected readonly newName = signal('');
   protected readonly newContent = signal<Content>('empty');
+  protected readonly wordList = signal<WordListForm>(EMPTY_WORD_LIST);
+  protected readonly canCreate = computed(() => !this.busy() && !!this.newName().trim()
+    && (this.newContent() !== 'words' || readWordList(this.wordList()).size !== null));
 
   constructor() {
     void this.workspace.start(this.i18n.language());
@@ -159,12 +166,26 @@ export class BoardsComponent {
     event.preventDefault();
     const name = this.newName().trim();
     const profile = this.workspace.profile();
-    if (!name || !profile) return Promise.resolve();
+    if (!this.canCreate() || !profile) return Promise.resolve();
+    if (this.newContent() === 'words') return this.createFromWords(profile.id, name);
     return this.run(async () => {
       const make = this.newContent() === 'sample' ? createStarterBoard : createEmptyBoard;
       const board = await this.workspace.addBoard({...make(profile.id, this.i18n.language()), name});
       await this.workspace.selectBoard(board.id);
       await this.router.navigateByUrl('/edition');
+    });
+  }
+
+  private createFromWords(profileId: string, name: string): Promise<void> {
+    const {words, size} = readWordList(this.wordList());
+    if (!size) return Promise.resolve();
+    return this.run(async () => {
+      const {board, found} = await this.wordBoards.create({
+        profileId, name, words, size, language: this.i18n.language(), library: this.wordList().library || null,
+      });
+      await this.workspace.addBoard(board);
+      await this.workspace.selectBoard(board.id);
+      await this.router.navigateByUrl('/edition', {state: {generated: {found, total: words.length}}});
     });
   }
 

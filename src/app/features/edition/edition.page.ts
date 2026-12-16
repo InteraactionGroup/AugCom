@@ -8,7 +8,7 @@ import {
   Injector,
   signal,
 } from '@angular/core';
-import {ActivatedRoute, RouterLink} from '@angular/router';
+import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {I18nService, TranslationKey} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
 import {countFolders, createPage, createTile, freeCells, TilesChange} from '../../core/model/board-editing';
@@ -81,6 +81,9 @@ export class EditionPage {
   constructor() {
     void this.workspace.start(inject(I18nService).language());
     this.state.openPage(inject(ActivatedRoute).snapshot.queryParamMap.get('page'));
+    // Grille qui vient d'être créée à partir d'une liste de mots : dire combien ont une image.
+    const generated = inject(Router).currentNavigation()?.extras.state?.['generated'] as {found: number; total: number} | undefined;
+    if (generated) this.status.set({key: 'edit.status.generated', params: {...generated}});
   }
 
   protected gridArea(area: GridArea): string {
