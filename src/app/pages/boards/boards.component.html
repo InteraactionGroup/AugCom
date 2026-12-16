@@ -54,21 +54,26 @@
                       [attr.aria-label]="label('boards.use', board)" (click)="open(board, '/')">{{ 'boards.use' | t }}</button>
               <button type="button" class="ac-button" data-testid="board-edit" [attr.aria-disabled]="busy()"
                       [attr.aria-label]="label('edit.modify', board)" (click)="open(board, '/edition')">{{ 'edit.modify' | t }}</button>
-              <button type="button" class="ac-button" data-testid="board-rename" [attr.data-rename]="board.id"
-                      [attr.aria-label]="label('boards.rename', board)" (click)="openPanel(board, 'rename')">{{ 'boards.rename' | t }}</button>
-              <button type="button" class="ac-button" data-testid="board-duplicate" [attr.aria-disabled]="busy()"
-                      [attr.aria-label]="label('edit.duplicate', board)" (click)="duplicate(board)">{{ 'edit.duplicate' | t }}</button>
-              <button type="button" class="ac-button" data-testid="board-export" [attr.aria-disabled]="busy()"
-                      [attr.aria-label]="label('boards.export', board)" (click)="export(board)">{{ 'boards.export' | t }}</button>
-              <button type="button" class="ac-button" data-testid="board-spreadsheet" [attr.aria-disabled]="busy()"
-                      [attr.aria-label]="label('boards.spreadsheet', board)" (click)="exportSpreadsheet(board)">{{ 'boards.spreadsheet' | t }}</button>
               <a class="ac-button" data-testid="board-print" routerLink="/impression" [queryParams]="{grille: board.id}"
                  [attr.aria-label]="label('boards.print', board)">{{ 'boards.print' | t }}</a>
-              @if (workspace.boards().length > 1) {
-                <button type="button" class="ac-button" data-testid="board-delete" [attr.data-delete]="board.id"
-                        [attr.aria-label]="label('edit.delete', board)" (click)="openPanel(board, 'delete')">{{ 'edit.delete' | t }}</button>
-              }
             </div>
+            <details class="ac-details" data-testid="board-more" [open]="moreOpen() === board.id" (toggle)="toggleMore($event, board)">
+              <summary [attr.aria-label]="label('boards.more', board)">{{ 'boards.more' | t }}</summary>
+              <div class="ac-actions">
+                <button type="button" class="ac-button" data-testid="board-rename" [attr.data-rename]="board.id"
+                        [attr.aria-label]="label('boards.rename', board)" (click)="openPanel(board, 'rename')">{{ 'boards.rename' | t }}</button>
+                <button type="button" class="ac-button" data-testid="board-duplicate" [attr.aria-disabled]="busy()"
+                        [attr.aria-label]="label('edit.duplicate', board)" (click)="duplicate(board)">{{ 'edit.duplicate' | t }}</button>
+                <button type="button" class="ac-button" data-testid="board-export" [attr.aria-disabled]="busy()"
+                        [attr.aria-label]="label('boards.export', board)" (click)="export(board)">{{ 'boards.export' | t }}</button>
+                <button type="button" class="ac-button" data-testid="board-spreadsheet" [attr.aria-disabled]="busy()"
+                        [attr.aria-label]="label('boards.spreadsheet', board)" (click)="exportSpreadsheet(board)">{{ 'boards.spreadsheet' | t }}</button>
+                @if (workspace.boards().length > 1) {
+                  <button type="button" class="ac-button" data-testid="board-delete" [attr.data-delete]="board.id"
+                          [attr.aria-label]="label('edit.delete', board)" (click)="openPanel(board, 'delete')">{{ 'edit.delete' | t }}</button>
+                }
+              </div>
+            </details>
           }
         </li>
       }

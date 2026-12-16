@@ -429,6 +429,31 @@ Vérifié le 16/12/2026 sur le classeur de 123 pages : 5 533 images sur 8 947 (4
 
 Vérifié le 16/12/2026 : grille d'exemple et classeur de 133 pages ouverts dans Excel et LibreOffice, toutes les lignes présentes ; 303/303 tests unitaires, E2E 33/33 dans Chrome, Edge et Firefox.
 
+## 3 vicies. Consommation, cohérence graphique, ergonomie (commité le 16/12/2026)
+
+**Consommation de l'application**, mesurée dans Chrome avec un classeur de 133 pages (1 611 pictogrammes) :
+
+| Mesure | Avant | Après |
+|---|---|---|
+| Téléchargement à la première ouverture | 164 Mo (3 518 requêtes) | 74 Mo (1 612 requêtes) |
+| Paquet de pictogrammes absent, 30 s | 8 101 requêtes, sans fin | 124 requêtes |
+| Mémoire après 40 modifications de plus | 195 Mo | 12 Mo |
+| Durée d'une modification (médiane) | 134 ms | 74 ms |
+
+- Mise en cache des pictogrammes (`PictogramPrefetchService`, `OfflineService.cachePictograms`) : une seule à la fois, relancée seulement si la liste des pictogrammes change ; une image absente n'est pas redemandée ; rien si l'appareil économise les données.
+- `updateBoard` garde l'objet des pages inchangées (`shared/same-data.ts`) : l'annulation les partage.
+- Au repos, l'application ne consomme presque rien (0,02 s de processeur en 10 s).
+
+**Projet** : la CI ne se lance plus sur une PR qui ne change que la documentation ou `legacy/`. Sous IntelliJ, exclure de l'indexation `legacy/src/assets/libs`, `legacy/node_modules`, `legacy/dist`, `.angular`, `coverage`, `public/pictogrammes` (réglage local, `.idea/` n'est pas dans Git).
+
+**Cohérence graphique** : plus de cadre bleu autour des titres ; bouton « Choisir un fichier » comme les autres ; coin des dossiers visible dans tous les thèmes ; cadre de la case choisie par-dessus l'image ; parties repliables communes (`ac-details`).
+
+**Ergonomie** :
+- communication : « Effacer », « Tout effacer » et « Modifier » écrits sous ou à côté des icônes ; sur téléphone, logo et langues masqués pendant la communication et la modification ;
+- « Mes grilles » : utiliser, modifier, imprimer ; le reste sous « Autres actions » ;
+- fenêtre d'une case : mot, image et page ouverte d'abord ; taille et couleurs, autres formes, actions repliées (leurs avertissements restent visibles) ;
+- Réglages : délais en secondes, mots courants pour la voix, palettes repliées.
+
 ## 4. Phases suivantes (à valider une par une)
 
 | Phase | Contenu | État |

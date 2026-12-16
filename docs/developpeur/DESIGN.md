@@ -41,6 +41,8 @@ Contrastes (vérifiés par l'E2E sur le CSS construit, dans les trois thèmes) :
 | `ac-field`, `ac-field__hint` | libellé + champ (`select`, `input`, curseur, fichier) |
 | `ac-choices` | groupe de boutons radio en grandes cibles (`fieldset` + `legend`) |
 | `ac-card` | section encadrée |
+| `ac-details` | partie repliable (`details`) : options avancées ou peu utilisées ; ses avertissements restent en dehors, visibles |
+| `ac-button--stacked` | icône au-dessus d'un petit texte |
 | `ac-message` (+ `--success`, `--error`), `ac-message__detail` | messages |
 | `ac-page`, `ac-lead`, `ac-actions`, `ac-list` | mise en page |
 | `ac-sr-only` | texte réservé aux lecteurs d'écran |

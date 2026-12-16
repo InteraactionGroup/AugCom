@@ -184,6 +184,9 @@
   // --- Superposition --------------------------------------------------------------
   // Fond des pictogrammes : toujours clair, les pictogrammes étant dessinés pour un fond blanc.
   --ac-color-picto-bg: #ffffff;
+  // Coin des dossiers : doublé d'un trait clair, lisible sur un pictogramme, une case claire ou sombre.
+  --ac-color-folder: #5b6472;
+  --ac-color-folder-edge: #ffffff;
 
   --ac-z-header: 10;
   --ac-z-dialog: 100;

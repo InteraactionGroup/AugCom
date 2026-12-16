@@ -60,10 +60,10 @@
     position: absolute;
     inset-block-start: 0;
     inset-inline-end: 0;
-    border-style: solid;
-    border-width: 0 1.25rem 1.25rem 0;
-    border-color: transparent currentColor transparent transparent;
-    opacity: 0.6;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: linear-gradient(to top right, transparent 44%, var(--ac-color-folder-edge) 44% 54%, var(--ac-color-folder) 54%);
+    pointer-events: none;
   }
 }
 

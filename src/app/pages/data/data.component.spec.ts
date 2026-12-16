@@ -43,7 +43,7 @@ describe('DataComponent', () => {
     expect(el.querySelector('h1')?.textContent).toContain('Données et sauvegarde');
     expect(el.querySelector('[data-testid=profile]')?.textContent).toContain('Mon profil');
     expect(el.querySelector('[data-testid=counts]')?.textContent).toContain('Grilles de ce profil : 1');
-    expect(el.querySelector('.save-status')?.textContent).toContain('Aucune modification en cours.');
+    expect(el.querySelector('.save-status')?.textContent).toContain('Tout est enregistré.');
   });
 
   it('refuse un fichier de la version 1 avec un message clair, sans rien proposer d\'ajouter', async () => {

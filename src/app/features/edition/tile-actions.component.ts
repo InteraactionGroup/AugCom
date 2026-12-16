@@ -12,7 +12,7 @@ import {InteractionKind, INTERACTIONS, Interactions, TILE_ACTIONS, TileAction} f
   imports: [TranslatePipe],
   template: `
     @for (kind of kinds; track kind) {
-      <details [attr.data-testid]="'actions-' + kind">
+      <details class="ac-details" [attr.data-testid]="'actions-' + kind">
         <summary>{{ key('gesture', kind) | t }} : {{ summary(kind) }}</summary>
         <fieldset class="choices">
           <legend class="ac-sr-only">{{ key('gesture', kind) | t }}</legend>

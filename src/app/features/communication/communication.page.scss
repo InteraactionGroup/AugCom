@@ -37,8 +37,16 @@
   }
 }
 
-// Écran étroit : les temps passent sous le titre, sur toute la largeur.
+// Écran étroit : les temps passent sous le titre, sur toute la largeur ; le crayon perd son texte.
 @media (max-width: 40rem) {
+  .board-nav__edit {
+    padding: 0;
+  }
+
+  .board-nav__edit-label {
+    display: none;
+  }
+
   .board-nav__tenses {
     order: 1;
     flex-basis: 100%;

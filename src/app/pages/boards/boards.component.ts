@@ -36,6 +36,7 @@ type Content = typeof CONTENTS[number];
     :host { display: block; }
     .boards { margin: 0; padding: 0; list-style: none; }
     .boards__name { margin-block-end: var(--ac-space-1); overflow-wrap: anywhere; }
+    .ac-details .ac-actions { padding-block-end: var(--ac-space-1); }
     .boards__info { color: var(--ac-color-text-muted); }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -54,6 +55,8 @@ export class BoardsComponent {
   protected readonly message = signal<Message | null>(null);
   /** Carte où l'on renomme, ou confirme une suppression. */
   private readonly panel = signal<{boardId: string; kind: Panel} | null>(null);
+  /** Carte dont les autres actions sont dépliées (retenu : le focus y revient après « Annuler »). */
+  protected readonly moreOpen = signal<string | null>(null);
   protected readonly name = signal('');
   protected readonly newName = signal('');
   protected readonly newContent = signal<Content>('empty');
@@ -79,10 +82,17 @@ export class BoardsComponent {
     return panel?.boardId === board.id && panel.kind === kind;
   }
 
+  protected toggleMore(event: Event, board: Board): void {
+    const {open} = event.target as HTMLDetailsElement;
+    if (open) this.moreOpen.set(board.id);
+    else if (this.moreOpen() === board.id && !this.panel()) this.moreOpen.set(null);
+  }
+
   protected openPanel(board: Board, kind: Panel): void {
     this.name.set(board.name);
     this.message.set(null);
     this.panel.set({boardId: board.id, kind});
+    this.moreOpen.set(board.id);
     this.focus('[data-panel-focus]');
   }
 

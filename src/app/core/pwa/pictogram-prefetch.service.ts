@@ -1,28 +1,35 @@
-import {DOCUMENT, effect, inject, Injectable} from '@angular/core';
-import {ImageUrlService} from '../media/image-url.service';
+import {computed, DOCUMENT, effect, inject, Injectable} from '@angular/core';
+import {pictogramUrl} from '../media/image-url.service';
 import {WorkspaceService} from '../storage/workspace.service';
 import {OfflineService} from './offline.service';
 
 /**
  * Hors ligne, les pictogrammes de la grille ouverte doivent s'afficher même dans les pages
- * jamais visitées : dès que la grille est chargée (et à chaque changement de grille), ses
- * pictogrammes de bibliothèque sont mis en cache en arrière-plan.
+ * jamais visitées : ils sont mis en cache en arrière-plan quand la grille s'ouvre, puis
+ * seulement quand la liste de ses pictogrammes change (pas à chaque modification).
  */
 @Injectable({providedIn: 'root'})
 export class PictogramPrefetchService {
   private readonly document = inject(DOCUMENT);
   private readonly offline = inject(OfflineService);
-  private readonly images = inject(ImageUrlService);
   private readonly workspace = inject(WorkspaceService);
+
+  private readonly urls = computed(() => {
+    const urls = new Set<string>();
+    for (const page of this.workspace.board()?.pages ?? []) {
+      for (const tile of page.tiles) {
+        for (const {image} of tile.forms) {
+          if (image?.kind === 'library') urls.add(pictogramUrl(image));
+        }
+      }
+    }
+    return [...urls];
+  }, {equal: (a, b) => a.length === b.length && a.every((url, i) => url === b[i])});
 
   constructor() {
     effect(() => {
-      const board = this.workspace.board();
-      if (!board || this.offline.state() !== 'ready') return;
-      const urls = board.pages.flatMap(page => page.tiles.flatMap(tile => tile.forms))
-        .filter(form => form.image?.kind === 'library')
-        .map(form => new URL(this.images.url(form.image) ?? '', this.document.baseURI).href)
-        .filter(url => url !== this.document.baseURI);
+      if (this.offline.state() !== 'ready') return;
+      const urls = this.urls().map(url => new URL(url, this.document.baseURI).href);
       const idle = this.document.defaultView?.requestIdleCallback?.bind(this.document.defaultView)
         ?? ((callback: () => void) => setTimeout(callback, 1000));
       idle(() => void this.offline.cachePictograms(urls));

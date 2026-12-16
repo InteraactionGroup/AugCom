@@ -153,7 +153,7 @@ export class EditionState {
     const last = this.history().at(-1);
     if (!last) return;
     this.workspace.updateBoard(draft => {
-      Object.assign(draft, structuredClone(last.board));
+      Object.assign(draft, last.board);
     });
     this.history.update(history => history.slice(0, -1));
     this.openPage(last.pageId);
@@ -164,12 +164,12 @@ export class EditionState {
     const board = this.workspace.board();
     const page = this.page();
     if (!board || !page) return null;
-    const draft = structuredClone(board);
-    const result = operation(draft, draft.pages.find(item => item.id === page.id)!);
-    if (!result) return null;
-    this.workspace.updateBoard(target => {
-      Object.assign(target, draft);
+    let result: T | null = null;
+    this.workspace.updateBoard(draft => {
+      result = operation(draft, draft.pages.find(item => item.id === page.id)!);
+      return !!result;
     });
+    if (!result) return null;
     this.history.update(history => [...history, {board, pageId: page.id}].slice(-UNDO_LIMIT));
     return result;
   }

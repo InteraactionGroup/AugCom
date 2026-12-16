@@ -7,6 +7,7 @@ import {createId, nowIso} from '../model/ids';
 import {MediaRecord, Profile} from '../model/profile.model';
 import {defaultSettings, normalizeSettings, ProfileSettings} from '../model/settings.model';
 import {createStarterBoard} from '../model/starter-board';
+import {sameData} from '../../shared/same-data';
 import {AugcomRepository} from './augcom-repository';
 import {AutoSaver, SaveStatus} from './auto-saver';
 
@@ -197,17 +198,26 @@ export class WorkspaceService {
 
   /**
    * Modifie la grille ouverte : `change` reçoit une copie à modifier. La grille obtenue est
-   * vérifiée ; si elle est incohérente, rien n'est appliqué et l'erreur est levée.
+   * vérifiée ; si elle est incohérente, rien n'est appliqué et l'erreur est levée. Rien n'est
+   * appliqué non plus si `change` renvoie `false`.
+   *
+   * Les pages restées identiques gardent leur objet : les grilles gardées pour l'annulation
+   * les partagent, au lieu d'occuper chacune la mémoire d'une grille entière.
    */
-  updateBoard(change: (draft: Board) => void): Board {
+  updateBoard(change: (draft: Board) => void | boolean): Board {
     const current = this.boardSignal();
     if (!current) {
       throw new TranslatableError('error.noBoard');
     }
     const draft = structuredClone(current);
-    change(draft);
+    if (change(draft) === false) return current;
     draft.updatedAt = nowIso();
     const next = parseBoard(draft);
+    const before = new Map(current.pages.map(page => [page.id, page]));
+    next.pages = next.pages.map(page => {
+      const old = before.get(page.id);
+      return old && sameData(old, page) ? old : page;
+    });
     this.boardSignal.set(next);
     this.boardsSignal.update(boards => boards.map(board => (board.id === next.id ? next : board)));
     this.boardSaver.schedule(next);

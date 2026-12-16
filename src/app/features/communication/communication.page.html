@@ -41,10 +41,11 @@
         </div>
       }
       @if (workspace.settings().editing.showButton) {
-        <a class="ac-button ac-button--icon board-nav__edit" data-testid="edit-board" routerLink="/edition"
+        <a class="ac-button board-nav__edit" data-testid="edit-board" routerLink="/edition"
            [queryParams]="{page: state.page()?.id}"
            [attr.aria-label]="'comm.nav.edit' | t" [title]="'comm.nav.edit' | t">
           <app-icon name="edit"/>
+          <span class="board-nav__edit-label">{{ 'edit.modify' | t }}</span>
         </a>
       }
     </div>

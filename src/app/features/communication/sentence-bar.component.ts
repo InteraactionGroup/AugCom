@@ -36,15 +36,16 @@ import {CommunicationState} from './communication.state';
           <app-icon name="speak"/>
           <span>{{ 'comm.sentence.speak' | t }}</span>
         </button>
-        <button type="button" class="ac-button ac-button--large ac-button--icon" data-testid="backspace"
+        <button type="button" class="ac-button ac-button--large ac-button--stacked" data-testid="backspace"
                 [attr.aria-label]="'comm.sentence.backspace' | t" [title]="'comm.sentence.backspace' | t"
                 [attr.aria-disabled]="state.sentence().length === 0" (click)="state.removeLast()">
           <app-icon name="backspace"/>
+          <span class="sentence__label">{{ 'comm.sentence.backspaceShort' | t }}</span>
         </button>
-        <button type="button" class="ac-button ac-button--large ac-button--icon" data-testid="clear"
-                [attr.aria-label]="'comm.sentence.clear' | t" [title]="'comm.sentence.clear' | t"
+        <button type="button" class="ac-button ac-button--large ac-button--stacked" data-testid="clear"
                 [attr.aria-disabled]="state.sentence().length === 0" (click)="state.clear()">
           <app-icon name="clear"/>
+          <span class="sentence__label">{{ 'comm.sentence.clear' | t }}</span>
         </button>
       </div>
     </section>

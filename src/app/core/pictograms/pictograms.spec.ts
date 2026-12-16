@@ -183,4 +183,21 @@ describe('OfflineService', () => {
     expect(await offline.cachePictograms(['https://example.org/a.png'])).toBe(0);
     vi.restoreAllMocks();
   });
+
+  it('paquet absent : peu d\'images demandées, jamais deux fois la même', async () => {
+    const offline = TestBed.inject(OfflineService);
+    (offline as unknown as {stateSignal: {set(state: string): void}}).stateSignal.set('ready');
+    const cache = {keys: async () => [new Request('https://example.org/0.png')], put: vi.fn()};
+    vi.spyOn(caches, 'open').mockResolvedValue(cache as unknown as Cache);
+    const request = vi.spyOn(window, 'fetch').mockImplementation(async () => new Response('', {status: 404}));
+    const urls = Array.from({length: 100}, (_, i) => `https://example.org/${i}.png`);
+    expect(await offline.cachePictograms(urls)).toBe(0);
+    expect(request).toHaveBeenCalledTimes(20);
+    request.mockImplementation(async () => new Response('image'));
+    expect(await offline.cachePictograms(urls)).toBe(79);
+    const asked = request.mock.calls.map(([url]) => url);
+    expect(new Set(asked).size).toBe(asked.length);
+    expect(asked).not.toContain('https://example.org/0.png');
+    vi.restoreAllMocks();
+  });
 });

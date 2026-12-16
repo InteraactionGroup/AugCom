@@ -68,6 +68,13 @@
     padding: 0;
   }
 
+  // Icône au-dessus d'un petit texte : le sens de l'icône n'a pas à être deviné.
+  &--stacked {
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--ac-space-1) var(--ac-space-2);
+  }
+
   &--large {
     min-width: var(--ac-target-large);
     min-height: var(--ac-target-large);
@@ -124,6 +131,24 @@
   input[type='file'] {
     min-height: var(--ac-target-min);
     max-width: 100%;
+
+    // Même aspect que les autres boutons.
+    &::file-selector-button {
+      min-height: var(--ac-target-min);
+      margin-inline-end: var(--ac-space-2);
+      padding: 0 var(--ac-space-3);
+      border: var(--ac-border-width) solid var(--ac-color-border-strong);
+      border-radius: var(--ac-radius);
+      background: var(--ac-color-surface);
+      color: var(--ac-color-text);
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    &:hover::file-selector-button {
+      background: var(--ac-color-surface-alt);
+    }
   }
 }
 
@@ -181,6 +206,16 @@
 
   > :last-child {
     margin-block-end: 0;
+  }
+}
+
+// --- Partie repliable : options avancées ou peu utilisées ------------------------
+.ac-details {
+  > summary {
+    min-height: var(--ac-target-min);
+    padding-block: var(--ac-space-2);
+    font-weight: 600;
+    cursor: pointer;
   }
 }
 

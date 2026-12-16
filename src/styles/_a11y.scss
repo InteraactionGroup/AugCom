@@ -14,6 +14,13 @@
   box-shadow: 0 0 0 5px var(--ac-color-focus-halo);
 }
 
+// Le titre reçoit le focus à chaque changement de page, pour les lecteurs d'écran : ce n'est pas
+// un élément à actionner, pas d'anneau.
+h1[tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
 // Les champs de saisie gardent un indicateur au clic (on y tape au clavier).
 :where(input:not([type='checkbox'], [type='radio'], [type='file'], [type='range']), select, textarea):focus {
   outline: 3px solid var(--ac-color-focus);

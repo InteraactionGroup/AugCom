@@ -73,6 +73,10 @@
   align-items: center;
 }
 
+.sentence__label {
+  font-size: var(--ac-text-sm);
+}
+
 .sentence__notice {
   margin: 0;
   padding: var(--ac-space-1) var(--ac-space-3);

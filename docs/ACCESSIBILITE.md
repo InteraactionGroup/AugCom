@@ -43,7 +43,7 @@ Le contrôle a été validé le 14/12/2026 en lui faisant examiner une page avec
 | 2.4.4 Fonction du lien | Code | libellés explicites |
 | 2.4.5 Accès multiples | Code | menu, sommaire de l'aide (liens vers chaque section, focus sur le titre de la section atteinte), liens entre les pages |
 | 2.4.6 En-têtes et étiquettes | Auto | |
-| 2.4.7 Visibilité du focus | Auto | anneau de 3 px doublé d'un halo, à l'intérieur des cases pour ne pas être coupé |
+| 2.4.7 Visibilité du focus | Auto | anneau de 3 px doublé d'un halo, à l'intérieur des cases pour ne pas être coupé ; pas d'anneau sur le `h1`, qui reçoit le focus sans être un élément à actionner |
 | 2.4.11 Focus non masqué | Manuel | pas d'en-tête fixe ; à vérifier dans la fenêtre modale sur petit écran |
 | 2.5.1 Gestes pour le contrôle du pointeur | Code | aucun geste multipoint ni tracé |
 | 2.5.2 Annulation du pointeur | Code | le clic s'exécute au relâchement ; l'appui long au bout du délai (exception : fonction essentielle, et le relâchement qui suit est ignoré) |

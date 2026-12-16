@@ -6,6 +6,11 @@ import {AugcomRepository} from '../storage/augcom-repository';
 /** Dossier du paquet de pictogrammes, servi à côté de l'application (`public/pictogrammes/`). */
 export const PICTOGRAM_ROOT = 'pictogrammes';
 
+/** Adresse relative d'un pictogramme du paquet. */
+export function pictogramUrl(image: Extract<ImageRef, {kind: 'library'}>): string {
+  return [PICTOGRAM_ROOT, image.library, ...image.path.split('/')].map(encodeURIComponent).join('/');
+}
+
 /**
  * Adresse d'affichage des images des cases.
  *
@@ -31,7 +36,7 @@ export class ImageUrlService {
     if (!image) return null;
     let url: string | undefined;
     if (image.kind === 'library') {
-      url = [PICTOGRAM_ROOT, image.library, ...image.path.split('/')].map(encodeURIComponent).join('/');
+      url = pictogramUrl(image);
     } else {
       url = this.mediaUrls().get(image.mediaId);
       if (!url) {

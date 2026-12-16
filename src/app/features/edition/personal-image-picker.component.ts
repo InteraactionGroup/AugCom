@@ -42,7 +42,7 @@ export interface PersonalImageChoice {
       <p class="ac-message ac-message--error" role="alert" data-testid="image-error">{{ i18n.describeError(reason) }}</p>
     }
     @if (library().length) {
-      <details (toggle)="opened.set($any($event.target).open)">
+      <details class="ac-details" (toggle)="opened.set($any($event.target).open)">
         <summary>{{ 'personalImage.library' | t: {count: library().length} }}</summary>
         @if (opened()) {
           <ul class="library" data-testid="image-library">
