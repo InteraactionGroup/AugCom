@@ -60,6 +60,33 @@ export function keywordScore(query: string, keyword: string): number | null {
 }
 
 /**
+ * Pictogramme de chaque mot dont un mot-clé est identique (accents et majuscules ignorés) ;
+ * un mot sans pictogramme est absent du résultat. À choisir entre plusieurs images : la
+ * première bibliothèque, puis l'image dont c'est le mot-clé principal.
+ */
+export function matchWords(indexes: readonly PictogramIndex[], words: readonly string[], language: string): Map<string, PictogramMatch> {
+  const wanted = new Set(words.map(normalizeWord));
+  const found = new Map<string, PictogramMatch>();
+  for (const index of indexes) {
+    const inLibrary = new Map<string, {match: PictogramMatch; rank: number}>();
+    for (const entry of index.entries) {
+      (entry.keywords[language] ?? Object.values(entry.keywords).flat()).forEach((keyword, rank) => {
+        const word = normalizeWord(keyword);
+        if (!wanted.has(word) || found.has(word) || (inLibrary.get(word)?.rank ?? Infinity) <= rank) return;
+        inLibrary.set(word, {match: {library: index.library, path: entry.path, keyword, score: 0}, rank});
+      });
+    }
+    inLibrary.forEach(({match}, word) => found.set(word, match));
+  }
+  const result = new Map<string, PictogramMatch>();
+  for (const word of words) {
+    const match = found.get(normalizeWord(word));
+    if (match) result.set(word, match);
+  }
+  return result;
+}
+
+/**
  * Cherche `query` dans les mots-clés d'une langue de plusieurs index (la langue de
  * l'interface ; si une bibliothèque n'a pas cette langue, ses mots-clés de toutes les langues
  * sont utilisés). Renvoie au plus `limit` résultats, du plus au moins pertinent, une seule

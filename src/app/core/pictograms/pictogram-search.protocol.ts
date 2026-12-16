@@ -3,7 +3,8 @@ import {PictogramMatch} from './pictogram-search';
 /** Message envoyé au worker de recherche. */
 export interface SearchRequest {
   id: number;
-  query: string;
+  /** Recherche libre, ou liste de mots à trouver à l'identique. */
+  query: string | string[];
   language: string;
   limit: number;
   /** Bibliothèques où chercher, avec l'adresse absolue de leur index. */
@@ -14,5 +15,7 @@ export interface SearchRequest {
 export interface SearchResponse {
   id: number;
   matches: PictogramMatch[];
+  /** Pictogramme de chaque mot trouvé, pour une liste de mots. */
+  words?: Map<string, PictogramMatch>;
   error?: string;
 }

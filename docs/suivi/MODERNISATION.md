@@ -371,17 +371,39 @@ Vérifié le 15/12/2026 : PDF produits avec Chrome en A4 paysage (relu) et portr
 
 **Commité le 16/12/2026** : impression des grilles (§ 3 sexdecies), correction du test E2E pour Firefox, ce point d'étape. Sur ce code : 278/278 tests unitaires, E2E 32/32 dans Chrome, Edge et Firefox.
 
-**CI** : rouge sur 551bd137 (Firefox, 30/31). Cause déduite, non reproduite sur le poste ; la correction reste à confirmer par la prochaine CI.
+**CI** : rouge sur 551bd137 (Firefox, 30/31), verte le 16/12/2026 sur 93fc9708 (Chrome et Firefox 32/32). Le message de Firefox étant intermittent, à surveiller sur les passages suivants.
 
 **Ordre du jour de la prochaine séance** :
-1. Avec l'accord de l'utilisateur, commiter et pousser l'impression et la correction de l'E2E ; vérifier que la CI redevient verte.
-2. Import Speak For Yourself / TD Snap (`.spb`, `.sps`) : lire `legacy/src/app/components/spb2aug`, trouver comment lire une base SQLite dans le navigateur (la v1 utilise `sql.js` ; une dépendance demande un accord), trouver un fichier d'essai.
+1. ~~Commiter l'impression et la correction de l'E2E, vérifier la CI~~ : fait le 16/12/2026.
+2. ~~Import TD Snap (`.spb`, `.sps`)~~ : commité le 16/12/2026 (§ 3 octodecies).
 3. Imports LifeCompanion (`.lcc`), puis Proloquo.
 4. Export `.xlsx`, générateur de grille.
 
 **À faire à la main** : impression sur une vraie imprimante, depuis Firefox et l'iPad ; AugCom sur iPad et Android ; lecteurs d'écran.
 
 **À décider avant le déploiement** : hébergement du paquet de pictogrammes (1,5 Go), licences `toConfirm`, confirmation d'ARASAAC, publication de `docs/site/` sur `gh-pages`, essai sur le serveur sous `/stable/`.
+
+## 3 octodecies. Import TD Snap (commité le 16/12/2026)
+
+Page « Données » : un fichier `.spb` ou `.sps` se choisit comme un `.augcom` ; un résumé dit ce qui ne sera pas repris, puis la grille s'ajoute au profil. Code dans `src/app/core/imports/`. Ces fichiers sont des bases SQLite, lues avec `sql.js` 1.17 (MIT, accord de l'utilisateur), chargé seulement à l'import : le démarrage ne grossit pas, mais le moteur (688 Ko) est mis en cache pour le hors ligne.
+
+Repris : pages, dispositions, places et tailles, textes et messages, couleurs, dossiers, images ajoutées par l'auteur, cases masquées, barre latérale (colonne à gauche de chaque page).
+
+**Différences avec la v1** :
+- les actions (ajouter, prononcer, retour, accueil, volume, clavier) viennent des commandes du fichier, et non du texte des cases ;
+- les images de l'auteur sont reprises (la v1 les ignorait) ;
+- les lignes qu'on fait défiler dans Snap deviennent des pages « Suite », sans colonne ajoutée exprès ;
+- l'accueil d'un `.spb` n'est plus la page d'identifiant 4.
+
+**Fait** : le format n'est pas documenté ; le sens des commandes est déduit de deux fichiers réels.
+
+**Limites** :
+- les symboles SymbolStix (propriétaires) sont remplacés par le pictogramme du même mot ; les verbes conjugués (« veux », « mange ») n'en ont pas, et un homonyme peut donner une image fausse (« bois » : le matériau, « pas » : la marche) : **images à relire après l'import** ;
+- prédiction, terminaisons, touches Majuscule, Espace et Effacer, partage, tableau blanc : non repris ;
+- les touches de clavier ajoutent chaque lettre comme un mot ; les sons enregistrés sont lus par la synthèse vocale ;
+- le fichier « Speak For Yourself » de la v1 (`speakForYourselfParser.ts`) est un autre format : non traité.
+
+Vérifié le 16/12/2026 avec Chrome : fichier de 1 page (12 cases) et classeur de 123 pages (133 pages, 9 227 cases dans AugCom) lus en moins de 0,5 s, ajoutés en 0,3 s et 6 s ; 4 523 images trouvées sur 8 947 avec la seule bibliothèque `FR_Pictogrammes_couleur`. 290/290 tests unitaires, E2E 33/33 dans Chrome, Edge et Firefox. Ces deux fichiers ne sont pas dans le dépôt. **À vérifier à la main** : iPad et tablette Android (choix du fichier, mémoire).
 
 ## 4. Phases suivantes (à valider une par une)
 

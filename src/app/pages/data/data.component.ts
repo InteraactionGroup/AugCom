@@ -1,6 +1,8 @@
 import {ChangeDetectionStrategy, Component, computed, DOCUMENT, inject, OnInit, signal} from '@angular/core';
 import {I18nService, TranslationKey, TranslationParams} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
+import {SnapDraft, SnapImportService} from '../../core/imports/snap-import.service';
+import {isSqliteFile} from '../../core/imports/sqlite';
 import {PersonalImageService} from '../../core/media/personal-image.service';
 import {AUGCOM_FILE_EXTENSION, AugcomFile, AugcomFileError, parseAugcomFile, serializeAugcomFile} from '../../core/storage/augcom-file';
 import {BackupService} from '../../core/storage/backup.service';
@@ -21,7 +23,7 @@ type StorageProtection = 'persisted' | 'notPersisted' | 'unknown';
 /**
  * Page « Données et sauvegarde » : état de l'enregistrement automatique, sauvegarde
  * complète et export de la grille ouverte en fichier `.augcom`, restauration ou import
- * (toujours par ajout, après confirmation), protection des données par le navigateur.
+ * (toujours par ajout, après confirmation), fichiers TD Snap compris, protection des données par le navigateur.
  */
 @Component({
   selector: 'app-data',
@@ -32,6 +34,7 @@ type StorageProtection = 'persisted' | 'notPersisted' | 'unknown';
 })
 export class DataComponent implements OnInit {
   private readonly backup = inject(BackupService);
+  private readonly snap = inject(SnapImportService);
   private readonly personalImages = inject(PersonalImageService);
   private readonly document = inject(DOCUMENT);
   protected readonly workspace = inject(WorkspaceService);
@@ -41,16 +44,20 @@ export class DataComponent implements OnInit {
   protected readonly message = signal<Message | null>(null);
   /** Fichier lu et vérifié, en attente de confirmation. */
   protected readonly candidate = signal<AugcomFile | null>(null);
+  /** Fichier TD Snap lu et converti, en attente de confirmation. */
+  protected readonly snapDraft = signal<SnapDraft | null>(null);
   protected readonly protection = signal<StorageProtection>('unknown');
   protected readonly usageMb = signal<string | null>(null);
   /** Images personnelles du profil : nombre total et inutilisées ; `null` tant qu'elles ne sont pas comptées. */
   protected readonly imageCounts = signal<{total: number; unused: number} | null>(null);
   protected readonly confirmingImages = signal(false);
-  protected readonly accept = `${AUGCOM_FILE_EXTENSION},application/json`;
+  protected readonly accept = `${AUGCOM_FILE_EXTENSION},application/json,.spb,.sps`;
 
   protected readonly saveKey = computed<TranslationKey>(() => `save.${this.workspace.saveStatus()}`);
 
   protected readonly candidateSummary = computed(() => {
+    const draft = this.snapDraft();
+    if (draft) return this.i18n.t('data.import.boardSummary', {name: draft.board.name, pages: draft.board.pages.length});
     const file = this.candidate();
     if (!file) return null;
     if (file.kind === 'backup') {
@@ -61,6 +68,15 @@ export class DataComponent implements OnInit {
       });
     }
     return this.i18n.t('data.import.boardSummary', {name: file.board.name, pages: file.board.pages.length});
+  });
+
+  /** Ce qui ne sera pas repris du fichier TD Snap. */
+  protected readonly snapLosses = computed(() => {
+    const losses = this.snapDraft()?.losses;
+    if (!losses) return [];
+    return ([['snap.losses.tiles', losses.tiles], ['snap.losses.links', losses.links], ['snap.losses.sounds', losses.sounds]] as const)
+      .filter(([, count]) => count > 0)
+      .map(([key, count]) => this.i18n.t(key, {count}));
   });
 
   ngOnInit(): void {
@@ -96,11 +112,15 @@ export class DataComponent implements OnInit {
     const input = event.target as HTMLInputElement;
     const chosen = input.files?.[0];
     input.value = '';
-    this.candidate.set(null);
+    this.cancelImport();
     this.message.set(null);
     if (!chosen) return;
     let text: string;
     try {
+      if (await isSqliteFile(chosen)) {
+        await this.run(async () => this.snapDraft.set(await this.snap.read(chosen)), 'snap.error.read');
+        return;
+      }
       text = await chosen.text();
     } catch {
       this.message.set({kind: 'error', key: 'file.error.read'});
@@ -118,6 +138,17 @@ export class DataComponent implements OnInit {
   }
 
   protected async confirmImport(): Promise<void> {
+    const draft = this.snapDraft();
+    if (draft) {
+      await this.run(async () => {
+        const result = await this.snap.add(draft);
+        this.snapDraft.set(null);
+        this.message.set({kind: 'success', key: 'snap.done', params: {name: draft.board.name, found: result.found, wanted: result.wanted}});
+        await this.countImages();
+        await this.readStorageState();
+      }, 'data.import.error');
+      return;
+    }
     const file = this.candidate();
     if (!file) return;
     await this.run(async () => {
@@ -141,6 +172,7 @@ export class DataComponent implements OnInit {
   }
 
   protected cancelImport(): void {
+    this.snapDraft.set(null);
     this.candidate.set(null);
   }
 

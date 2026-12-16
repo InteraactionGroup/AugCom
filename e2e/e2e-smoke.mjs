@@ -1,5 +1,5 @@
 /**
- * Tests de bout en bout de l'application construite, sans aucune dépendance npm.
+ * Tests de bout en bout de l'application construite, sans autre dépendance npm que sql.js (fichier d'essai TD Snap).
  *
  * - l'application de production (`dist/AugCom/browser`, produite par `npm run build`)
  *   est servie par un petit serveur HTTP local ;
@@ -21,6 +21,7 @@ import path from 'node:path';
 import os from 'node:os';
 import {spawn, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import initSqlJs from 'sql.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist', 'AugCom', 'browser');
@@ -301,6 +302,30 @@ const PAGE_HELPERS = `const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const until=async(f,t=8000)=>{const s=Date.now();let last;while(Date.now()-s<t){try{const v=await f();if(v)return v;}catch(e){last=e}await sleep(50);}throw new Error('délai dépassé : '+f+(last?' / '+last:''));};`;
 /** Exécute `body` (corps d'une fonction asynchrone) dans la page ; les résultats passent en JSON. */
 const run = (page, body) => page.eval(`(async()=>{${PAGE_HELPERS}\n${body}})()`);
+
+/** Petit fichier TD Snap (base SQLite) en base64 : deux pages, un dossier, un symbole, une case sans équivalent. */
+async function snapFixture() {
+  const db = new (await initSqlJs()).Database();
+  const link = JSON.stringify({$type: '1', $values: [{$type: '2', LinkedPageId: 'p2', IsVisit: false}]});
+  db.exec(`
+    CREATE TABLE PageSetProperties (FriendlyName, Language, GridDimension, DefaultHomePageUniqueId);
+    INSERT INTO PageSetProperties VALUES ('Essai Snap', 'fr_FR', '2,2', 'p1');
+    CREATE TABLE Page (Id, UniqueId, Title, PageType);
+    INSERT INTO Page VALUES (1, 'p1', 'Accueil', 1), (2, 'p2', 'Jeux', 1);
+    CREATE TABLE PageLayout (Id, PageLayoutSetting, PageId);
+    INSERT INTO PageLayout VALUES (1, '2,2,False,0', 1), (2, '2,2,False,0', 2);
+    CREATE TABLE ElementReference (Id, ElementType, PageId, BackgroundColor);
+    INSERT INTO ElementReference VALUES (1, 0, 1, -5513), (2, 0, 1, NULL), (3, 0, 1, NULL), (4, 0, 2, NULL);
+    CREATE TABLE ElementPlacement (Id, GridPosition, GridSpan, Visible, ElementReferenceId, PageLayoutId);
+    INSERT INTO ElementPlacement VALUES (1, '0,0', '1,1', 1, 1, 1), (2, '1,0', '1,1', 1, 2, 1), (3, '0,1', '1,1', 1, 3, 1), (4, '0,0', '2,1', 1, 4, 2);
+    CREATE TABLE Button (Id, Label, ContentType, LibrarySymbolId, ElementReferenceId);
+    INSERT INTO Button VALUES (1, 'soleil', 4, 12, 1), (2, 'jeux', 6, 0, 2), (3, 'singulier/pluriel', 3, 0, 3), (4, 'balle', 4, 0, 4);
+    CREATE TABLE CommandSequence (Id, SerializedCommands, ButtonId);
+    INSERT INTO CommandSequence VALUES (1, '${link}', 2);`);
+  const data = Buffer.from(db.export()).toString('base64');
+  db.close();
+  return data;
+}
 
 /** Routes vérifiées (l'adresse inconnue doit mener à la page « introuvable »). */
 const ROUTES = ['', 'edition', 'grilles', 'impression', 'profils', 'reglages', 'donnees', 'aide', 'a-propos', 'adresse-inconnue'];
@@ -824,6 +849,27 @@ async function scenarios(browser, base, missing, check, server) {
   check('manifeste d\'application (nom, affichage autonome, icônes 192/512 et maskable présentes)',
     manifest.name === 'AugCom' && manifest.display === 'standalone' && manifest.icons.length === 3 && manifest.icons.every(Boolean) && manifest.maskable,
     JSON.stringify(manifest));
+
+  // Import TD Snap : base SQLite lue dans le navigateur, résumé, ajout, puis grille utilisée.
+  const snap = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const tiles=()=>[...document.querySelectorAll('app-tile button')];
+    location.hash='#/donnees';await until(()=>q('[data-testid=import-file]'));
+    const bytes=Uint8Array.from(atob('${await snapFixture()}'),c=>c.charCodeAt(0));
+    const transfer=new DataTransfer();transfer.items.add(new File([bytes],'essai.spb'));
+    q('[data-testid=import-file]').files=transfer.files;q('[data-testid=import-file]').dispatchEvent(new Event('change'));
+    await until(()=>q('[data-testid=import-confirm]'));
+    const summary=q('[data-testid=import-summary]').textContent.trim(),losses=q('[data-testid=snap-losses]')?.textContent.trim();
+    const wide=document.documentElement.scrollWidth>innerWidth;
+    q('[data-testid=import-confirm]').click();await until(()=>q('.messages .ac-message--success'));
+    const done=q('.messages').textContent.trim();
+    location.hash='#/grilles';const card=()=>[...document.querySelectorAll('[data-testid=board-card]')].find(c=>c.textContent.includes('Essai Snap'));
+    await until(card);card().querySelector('[data-testid=board-use]').click();
+    await until(()=>tiles().some(t=>t.textContent.includes('soleil')));
+    const image=!!await until(()=>tiles().find(t=>t.textContent.includes('soleil')).querySelector('img')?.naturalWidth);
+    tiles().find(t=>t.textContent.includes('jeux')).click();await until(()=>tiles().some(t=>t.textContent.includes('balle')));
+    return JSON.stringify({summary,losses,wide,done,image});`));
+  check('import TD Snap : résumé et cases non reprises affichés, grille ajoutée, pictogramme du même mot, dossier ouvert',
+    snap.summary.includes('« Essai Snap » (2 pages)') && snap.losses?.includes('non reprises : 1') && !snap.wide
+    && snap.done.includes('1 sur 1') && snap.image, JSON.stringify(snap));
 
   // Pictogrammes : catalogue lu, licences affichées, recherche (Web Worker) avec faute de frappe.
   const pictograms = JSON.parse(await run(a, `location.hash='#/a-propos';

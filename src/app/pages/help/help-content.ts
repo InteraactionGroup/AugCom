@@ -100,7 +100,7 @@ export const HELP_SECTIONS: HelpSection[] = [
   {
     id: 'sauvegarde',
     title: 'help.backup.title',
-    paragraphs: ['help.backup.p1', 'help.backup.p2', 'help.backup.p3'],
+    paragraphs: ['help.backup.p1', 'help.backup.p2', 'help.backup.p3', 'help.backup.snap'],
     link: {route: '/donnees', label: 'help.backup.link'},
   },
   {

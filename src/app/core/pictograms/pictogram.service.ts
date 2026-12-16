@@ -1,7 +1,7 @@
 import {DOCUMENT, inject, Injectable, InjectionToken, signal} from '@angular/core';
 import {PICTOGRAM_ROOT} from '../media/image-url.service';
 import {parseCatalog, parseIndex, PictogramCatalog, PictogramIndex} from './pictogram-catalog';
-import {PictogramMatch, searchPictograms} from './pictogram-search';
+import {matchWords, PictogramMatch, searchPictograms} from './pictogram-search';
 import {SearchRequest, SearchResponse} from './pictogram-search.protocol';
 
 /**
@@ -42,7 +42,7 @@ export class PictogramService {
   private loading?: Promise<void>;
   private worker?: Worker | null;
   private nextId = 1;
-  private readonly pending = new Map<number, {resolve: (matches: PictogramMatch[]) => void; reject: (error: Error) => void}>();
+  private readonly pending = new Map<number, {resolve: (response: SearchResponse) => void; reject: (error: Error) => void}>();
   private readonly localIndexes = new Map<string, Promise<PictogramIndex>>();
 
   /** Adresse absolue d'un fichier du paquet. */
@@ -63,9 +63,20 @@ export class PictogramService {
    * Une nouvelle recherche n'annule pas la précédente : l'appelant garde la dernière réponse.
    */
   async search(query: string, language: string, libraries?: readonly string[], limit = 60): Promise<PictogramMatch[]> {
+    if (!query.trim()) return [];
+    return (await this.ask(query, language, libraries, limit)).matches;
+  }
+
+  /** Pictogramme de chaque mot qui en a un de même nom (voir `matchWords`). */
+  async match(words: string[], language: string): Promise<Map<string, PictogramMatch>> {
+    if (!words.length) return new Map();
+    return (await this.ask(words, language)).words ?? new Map();
+  }
+
+  private async ask(query: string | string[], language: string, libraries?: readonly string[], limit = 0): Promise<Omit<SearchResponse, 'id'>> {
     await this.load();
     const catalog = this.catalogSignal();
-    if (!catalog || !query.trim()) return [];
+    if (!catalog) return {matches: []};
     const chosen = catalog.libraries.filter(library => !libraries || libraries.includes(library.id));
     const request: SearchRequest = {
       id: this.nextId++, query, language, limit,
@@ -74,7 +85,9 @@ export class PictogramService {
     const worker = this.getWorker();
     if (!worker) {
       const indexes = await Promise.all(request.libraries.map(library => this.loadIndexHere(library.id, library.indexUrl)));
-      return searchPictograms(indexes, query, language, limit);
+      return Array.isArray(query)
+        ? {matches: [], words: matchWords(indexes, query, language)}
+        : {matches: searchPictograms(indexes, query, language, limit)};
     }
     return new Promise((resolve, reject) => {
       this.pending.set(request.id, {resolve, reject});
@@ -115,7 +128,7 @@ export class PictogramService {
         if (!pending) return;
         this.pending.delete(data.id);
         if (data.error) pending.reject(new Error(data.error));
-        else pending.resolve(data.matches);
+        else pending.resolve(data);
       });
     }
     return this.worker;

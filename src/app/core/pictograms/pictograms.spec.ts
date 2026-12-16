@@ -1,6 +1,6 @@
 import {TestBed} from '@angular/core/testing';
 import {isSafeRelativePath, parseCatalog, parseIndex, PictogramCatalogError, PictogramIndex} from './pictogram-catalog';
-import {editDistance, keywordScore, normalizeWord, searchPictograms} from './pictogram-search';
+import {editDistance, keywordScore, matchWords, normalizeWord, searchPictograms} from './pictogram-search';
 import {PICTOGRAM_SEARCH_WORKER, PictogramService} from './pictogram.service';
 import {OfflineService} from '../pwa/offline.service';
 
@@ -54,6 +54,23 @@ describe('Recherche de pictogrammes', () => {
     expect(searchPictograms([index], 'ecole', 'en').map(match => match.path)).toStrictEqual(['eleve.svg']);
     expect(searchPictograms([index], 's', 'fr', 2)).toHaveLength(2);
     expect(searchPictograms([index], '   ', 'fr')).toStrictEqual([]);
+  });
+});
+
+describe('Pictogramme d\'une liste de mots', () => {
+  it('mot identique seulement, accents et majuscules ignorés ; mot inconnu absent', () => {
+    const found = matchWords([index], ['Soleil', 'eleve', 'sol', 'camion'], 'fr');
+    expect([...found].map(([word, match]) => [word, match.path])).toEqual([['Soleil', 'soleil.svg'], ['eleve', 'eleve.svg']]);
+  });
+
+  it('première bibliothèque d\'abord, puis l\'image dont c\'est le mot-clé principal', () => {
+    const first: PictogramIndex = {library: 'a', entries: [
+      {path: 'secondaire.svg', keywords: {fr: ['plage', 'mer']}}, {path: 'principal.svg', keywords: {fr: ['mer']}},
+    ]};
+    const second: PictogramIndex = {library: 'b', entries: [{path: 'mer.svg', keywords: {fr: ['mer']}}, {path: 'lac.svg', keywords: {fr: ['lac']}}]};
+    const found = matchWords([first, second], ['mer', 'lac'], 'fr');
+    expect(found.get('mer')).toMatchObject({library: 'a', path: 'principal.svg'});
+    expect(found.get('lac')).toMatchObject({library: 'b', path: 'lac.svg'});
   });
 });
 
