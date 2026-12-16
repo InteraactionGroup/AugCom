@@ -4,6 +4,7 @@ import {provideRouter} from '@angular/router';
 import {createId} from '../../core/model/ids';
 import {SpeechService} from '../../core/speech/speech.service';
 import {APP_DB_NAME, AppDatabase} from '../../core/storage/app-database';
+import {ImageUrlService} from '../../core/media/image-url.service';
 import {WorkspaceService} from '../../core/storage/workspace.service';
 import {CommunicationPage} from './communication.page';
 
@@ -203,6 +204,8 @@ describe('Écran de communication', () => {
   });
 
   it('une forme accordée sans image garde le pictogramme de la case', async () => {
+    // Sans paquet de pictogrammes (CI), l'image échoue et serait retirée avant la vérification.
+    vi.spyOn(TestBed.inject(ImageUrlService), 'markFailed').mockImplementation(() => undefined);
     const workspace = TestBed.inject(WorkspaceService);
     workspace.updateBoard(board => {
       const tile = board.pages[0].tiles[4];
