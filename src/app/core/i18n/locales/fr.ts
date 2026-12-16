@@ -432,7 +432,7 @@ export const FR = {
 
   // Import TD Snap
   'snap.next': 'Suite',
-  'snap.note': 'Fichier TD Snap : les images ajoutées par son auteur sont reprises. Les symboles SymbolStix, propres à Snap, sont remplacés par un pictogramme d\'AugCom du même nom quand il existe.',
+  'snap.note': 'Fichier TD Snap : les images ajoutées par son auteur sont reprises. Les symboles SymbolStix, propres à Snap, sont remplacés par un pictogramme d\'AugCom du même nom quand il existe : vérifiez les images après l\'ajout.',
   'snap.losses.tiles': 'Cases sans équivalent dans AugCom, non reprises : {count}.',
   'snap.losses.links': 'Cases qui ouvraient une page absente du fichier : {count}. Elles n\'ouvriront rien.',
   'snap.losses.sounds': 'Cases avec un son enregistré : {count}. Elles seront lues par la voix de synthèse.',

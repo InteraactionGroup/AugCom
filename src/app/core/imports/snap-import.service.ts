@@ -4,13 +4,13 @@ import {TranslatableError} from '../i18n/translatable-error';
 import {PersonalImageService} from '../media/personal-image.service';
 import {ImageRef, Tile} from '../model/board.model';
 import {MediaRecord} from '../model/profile.model';
-import {PictogramMatch} from '../pictograms/pictogram-search';
 import {PictogramService} from '../pictograms/pictogram.service';
 import {AugcomRepository} from '../storage/augcom-repository';
 import {WorkspaceService} from '../storage/workspace.service';
 import {convertSnap, SnapConversion} from './snap-converter';
 import {readSnapDatabase} from './snap-reader';
 import {loadSqlite} from './sqlite';
+import {verbColors, wordImage, WordMatches} from './word-image';
 
 /**
  * Images préparées en même temps. Chrome peut différer l'encodage de chacune d'une demi-seconde :
@@ -27,7 +27,7 @@ export interface SnapDraft extends SnapConversion {
 export interface SnapImportResult {
   /** Cases qui avaient une image dans le fichier. */
   wanted: number;
-  /** Cases qui en ont une dans AugCom (image du fichier ou pictogramme du même mot). */
+  /** Cases qui en ont une dans AugCom (image du fichier, pictogramme du même mot ou de son infinitif). */
   found: number;
 }
 
@@ -67,9 +67,10 @@ export class SnapImportService {
     const tiles = board.pages.flatMap(page => page.tiles).filter(tile => draft.wantedImages.has(tile.id));
     const media = await this.prepareMedia(draft, tiles);
     const pictograms = await this.findPictograms(draft);
+    const colors = verbColors(board.pages.flatMap(page => page.tiles), pictograms.verbs);
     const libraries = new Set<string>();
     for (const tile of tiles) {
-      const image = this.imageFor(tile.id, draft, media, pictograms);
+      const image = this.imageFor(tile, draft, media, pictograms, colors);
       tile.forms[0].image = image;
       if (image?.kind === 'library') libraries.add(image.library);
     }
@@ -79,13 +80,13 @@ export class SnapImportService {
     return {wanted: tiles.length, found: tiles.filter(tile => tile.forms[0].image).length};
   }
 
-  private imageFor(tileId: string, draft: SnapDraft, media: Map<number, MediaRecord>, pictograms: Map<string, PictogramMatch>): ImageRef | null {
-    const wanted = draft.wantedImages.get(tileId)!;
+  private imageFor(tile: Tile, draft: SnapDraft, media: Map<number, MediaRecord>, pictograms: WordMatches, colors: Set<string>): ImageRef | null {
+    const wanted = draft.wantedImages.get(tile.id)!;
     if ('imageId' in wanted) {
       const record = media.get(wanted.imageId);
       return record ? {kind: 'media', mediaId: record.id} : null;
     }
-    const match = wanted.words.map(word => pictograms.get(word)).find(item => item);
+    const match = wordImage(wanted.words, tile.style.background, pictograms, colors);
     return match ? {kind: 'library', library: match.library, path: match.path} : null;
   }
 
@@ -113,12 +114,12 @@ export class SnapImportService {
   }
 
   /** Sans paquet de pictogrammes, ou s'il est illisible, les cases gardent leur texte seul. */
-  private async findPictograms(draft: SnapDraft): Promise<Map<string, PictogramMatch>> {
+  private async findPictograms(draft: SnapDraft): Promise<WordMatches> {
     const words = new Set([...draft.wantedImages.values()].flatMap(wanted => ('words' in wanted ? wanted.words : [])));
     try {
       return await this.pictograms.match([...words], draft.language ?? this.i18n.language());
     } catch {
-      return new Map();
+      return {words: new Map(), verbs: new Map()};
     }
   }
 }

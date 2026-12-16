@@ -2,6 +2,7 @@
 import {parseIndex, PictogramIndex} from './pictogram-catalog';
 import {matchWords, searchPictograms} from './pictogram-search';
 import {SearchRequest, SearchResponse} from './pictogram-search.protocol';
+import {matchVerbForms} from './verb-match';
 
 /**
  * Recherche dans un Web Worker : les index (plusieurs Mo de JSON) sont téléchargés, lus et
@@ -28,7 +29,10 @@ addEventListener('message', async ({data}: MessageEvent<SearchRequest>) => {
   try {
     const loaded = await Promise.all(data.libraries.map(library => loadIndex(library.id, library.indexUrl)));
     const response: SearchResponse = Array.isArray(data.query)
-      ? {id: data.id, matches: [], words: matchWords(loaded, data.query, data.language)}
+      ? {
+        id: data.id, matches: [], words: matchWords(loaded, data.query, data.language),
+        verbs: data.language === 'fr' ? matchVerbForms(loaded, data.query) : undefined,
+      }
       : {id: data.id, matches: searchPictograms(loaded, data.query, data.language, data.limit)};
     postMessage(response);
   } catch (error) {

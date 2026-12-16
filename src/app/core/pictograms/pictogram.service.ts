@@ -3,6 +3,7 @@ import {PICTOGRAM_ROOT} from '../media/image-url.service';
 import {parseCatalog, parseIndex, PictogramCatalog, PictogramIndex} from './pictogram-catalog';
 import {matchWords, PictogramMatch, searchPictograms} from './pictogram-search';
 import {SearchRequest, SearchResponse} from './pictogram-search.protocol';
+import {matchVerbForms} from './verb-match';
 
 /**
  * Fabrique du worker de recherche ; `null` → recherche sur le fil principal (navigateur
@@ -67,10 +68,13 @@ export class PictogramService {
     return (await this.ask(query, language, libraries, limit)).matches;
   }
 
-  /** Pictogramme de chaque mot qui en a un de même nom (voir `matchWords`). */
-  async match(words: string[], language: string): Promise<Map<string, PictogramMatch>> {
-    if (!words.length) return new Map();
-    return (await this.ask(words, language)).words ?? new Map();
+  /**
+   * Pictogramme de chaque mot qui en a un de même nom (voir `matchWords`) et, en français,
+   * celui de l'infinitif des formes conjuguées (voir `matchVerbForms`).
+   */
+  async match(words: string[], language: string): Promise<Required<Pick<SearchResponse, 'words' | 'verbs'>>> {
+    const {words: same, verbs} = words.length ? await this.ask(words, language) : {};
+    return {words: same ?? new Map(), verbs: verbs ?? new Map()};
   }
 
   private async ask(query: string | string[], language: string, libraries?: readonly string[], limit = 0): Promise<Omit<SearchResponse, 'id'>> {
@@ -86,7 +90,7 @@ export class PictogramService {
     if (!worker) {
       const indexes = await Promise.all(request.libraries.map(library => this.loadIndexHere(library.id, library.indexUrl)));
       return Array.isArray(query)
-        ? {matches: [], words: matchWords(indexes, query, language)}
+        ? {matches: [], words: matchWords(indexes, query, language), verbs: language === 'fr' ? matchVerbForms(indexes, query) : undefined}
         : {matches: searchPictograms(indexes, query, language, limit)};
     }
     return new Promise((resolve, reject) => {

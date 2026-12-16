@@ -17,5 +17,7 @@ export interface SearchResponse {
   matches: PictogramMatch[];
   /** Pictogramme de chaque mot trouvé, pour une liste de mots. */
   words?: Map<string, PictogramMatch>;
+  /** Pictogramme de l'infinitif de chaque forme conjuguée (français). */
+  verbs?: Map<string, PictogramMatch>;
   error?: string;
 }

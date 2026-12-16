@@ -200,7 +200,7 @@ describe('SnapImportService', () => {
     const workspace = TestBed.inject(WorkspaceService);
     await workspace.start();
     const match = {library: 'essai', path: 'soleil.svg', keyword: 'soleil', score: 0};
-    const search = vi.spyOn(TestBed.inject(PictogramService), 'match').mockResolvedValue(new Map([['soleil', match]]));
+    const search = vi.spyOn(TestBed.inject(PictogramService), 'match').mockResolvedValue({words: new Map([['soleil', match]]), verbs: new Map()});
     const {source} = new SnapBuilder().page('home', {
       '3,2': [{at: '0,0', label: 'photo', image: 7}, {at: '1,0', label: 'soleil (3)', symbol: 1}, {at: '2,0', label: 'inconnu', symbol: 2}, {at: '0,1', label: 'abîmée', image: 8}],
     });

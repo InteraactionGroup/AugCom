@@ -1,6 +1,7 @@
 import {TestBed} from '@angular/core/testing';
 import {isSafeRelativePath, parseCatalog, parseIndex, PictogramCatalogError, PictogramIndex} from './pictogram-catalog';
 import {editDistance, keywordScore, matchWords, normalizeWord, searchPictograms} from './pictogram-search';
+import {matchVerbForms} from './verb-match';
 import {PICTOGRAM_SEARCH_WORKER, PictogramService} from './pictogram.service';
 import {OfflineService} from '../pwa/offline.service';
 
@@ -71,6 +72,26 @@ describe('Pictogramme d\'une liste de mots', () => {
     const found = matchWords([first, second], ['mer', 'lac'], 'fr');
     expect(found.get('mer')).toMatchObject({library: 'a', path: 'principal.svg'});
     expect(found.get('lac')).toMatchObject({library: 'b', path: 'lac.svg'});
+  });
+});
+
+describe('Pictogramme de l\'infinitif', () => {
+  const verbs = (...keywords: string[]): PictogramIndex => ({library: 'v', entries: keywords.map(word => ({path: `${word}.svg`, keywords: {fr: [word]}}))});
+  const found = (keywords: string[], words: string[]) =>
+    Object.fromEntries([...matchVerbForms([verbs(...keywords)], words)].map(([word, match]) => [word, match.path]));
+
+  it('présent, imparfait et futur, majuscules ignorées, verbe suivi d\'autres mots', () => {
+    expect(found(['manger', 'vouloir', 'faire du vélo'], ['Mange', 'voulais', 'mangerons', 'fais du vélo', 'court']))
+      .toEqual({Mange: 'manger.svg', voulais: 'vouloir.svg', mangerons: 'manger.svg', 'fais du vélo': 'faire du vélo.svg'});
+  });
+
+  it('forme de plusieurs verbes laissée de côté, sauf « suis » (être)', () => {
+    expect(found(['coudre', 'être', 'suivre', 'ravir', 'peindre', 'peigner'], ['suis', 'peignent'])).toEqual({suis: 'être.svg'});
+    expect(found(['suivre'], ['suis'])).toEqual({});
+  });
+
+  it('accents respectés, lettre seule et noms en « -er » ignorés', () => {
+    expect(found(['avoir', 'cher', 'foyer'], ['a', 'à', 'às', 'chez', 'foie'])).toEqual({});
   });
 });
 

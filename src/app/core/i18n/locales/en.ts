@@ -431,7 +431,7 @@ export const EN: Record<TranslationKey, string> = {
 
   // TD Snap import
   'snap.next': 'More',
-  'snap.note': 'TD Snap file: images added by its author are kept. SymbolStix symbols belong to Snap and are replaced with an AugCom pictogram of the same name when there is one.',
+  'snap.note': 'TD Snap file: images added by its author are kept. SymbolStix symbols belong to Snap and are replaced with an AugCom pictogram of the same name when there is one: check the images afterwards.',
   'snap.losses.tiles': 'Tiles with no equivalent in AugCom, left out: {count}.',
   'snap.losses.links': 'Tiles that opened a page missing from the file: {count}. They will not open anything.',
   'snap.losses.sounds': 'Tiles with a recorded sound: {count}. They will be read by the synthetic voice.',

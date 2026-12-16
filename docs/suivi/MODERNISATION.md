@@ -398,12 +398,19 @@ Repris : pages, dispositions, places et tailles, textes et messages, couleurs, d
 **Fait** : le format n'est pas documenté ; le sens des commandes est déduit de deux fichiers réels.
 
 **Limites** :
-- les symboles SymbolStix (propriétaires) sont remplacés par le pictogramme du même mot ; les verbes conjugués (« veux », « mange ») n'en ont pas, et un homonyme peut donner une image fausse (« bois » : le matériau, « pas » : la marche) : **images à relire après l'import** ;
+- les symboles SymbolStix (propriétaires) sont remplacés par le pictogramme du même mot, ou de l'infinitif (ci-dessous) ; un homonyme peut encore donner une image fausse (« pas » : la marche, et non la négation) : **images à relire après l'import** ;
 - prédiction, terminaisons, touches Majuscule, Espace et Effacer, partage, tableau blanc : non repris ;
 - les touches de clavier ajoutent chaque lettre comme un mot ; les sons enregistrés sont lus par la synthèse vocale ;
 - le fichier « Speak For Yourself » de la v1 (`speakForYourselfParser.ts`) est un autre format : non traité.
 
 Vérifié le 16/12/2026 avec Chrome : fichier de 1 page (12 cases) et classeur de 123 pages (133 pages, 9 227 cases dans AugCom) lus en moins de 0,5 s, ajoutés en 0,3 s et 6 s ; 4 523 images trouvées sur 8 947 avec la seule bibliothèque `FR_Pictogrammes_couleur`. 290/290 tests unitaires, E2E 33/33 dans Chrome, Edge et Firefox. Ces deux fichiers ne sont pas dans le dépôt. **À vérifier à la main** : iPad et tablette Android (choix du fichier, mémoire).
+
+**Images des verbes conjugués (commitées le 16/12/2026)** : « mange » prend le pictogramme de « manger », grâce au conjugueur (français seulement ; `core/pictograms/verb-match.ts`, choix dans `core/imports/word-image.ts`).
+- La couleur des verbes est reconnue dans chaque grille (au moins cinq verbes différents et la moitié des mots de cette couleur). L'infinitif ne sert alors que sur ces cases : « bois » y est « boire », le matériau ailleurs.
+- Sans couleur de verbes, un mot à la fois nom et verbe reste sans image. Une forme de plusieurs verbes aussi, sauf « suis » (être).
+- **Limite** : sans couleur de verbes, un nom sans pictogramme qui est aussi une forme de verbe prend l'image du verbe (« raie » → « rayer »).
+
+Vérifié le 16/12/2026 sur le classeur de 123 pages : 5 533 images sur 8 947 (4 523 avant) ; les 27 formes conjuguées trouvées, relues une par une, ont le bon infinitif. 296/296 tests unitaires, E2E 33/33 dans Chrome, Edge et Firefox.
 
 ## 4. Phases suivantes (à valider une par une)
 
