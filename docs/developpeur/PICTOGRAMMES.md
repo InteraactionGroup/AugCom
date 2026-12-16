@@ -31,6 +31,17 @@ node scripts/pictogrammes/build-pack.mjs --libs mulberry-symbols --out public/pi
 - Pour distribuer : compresser le dossier `pictogrammes/` en `.zip`. Licences vérifiées le 16/12/2026 (`docs/suivi/MODERNISATION.md` § 6). **[à faire]** Parler Pictos reste marquée `toConfirm` (le script le rappelle) : sans accord du RÉCIT, la laisser hors du paquet publié avec `--libs`.
 - **[qualité]** les mots-clés français des index LifeCompanion sont souvent des traductions automatiques (« A » → « une », « lower case » → « un boîtier inférieur ») : repris tels quels, à corriger à la source si besoin.
 
+## Mettre en ligne sous `/stable/`
+
+Deux archives, à décompresser **dans le même dossier** `/stable/` du serveur :
+
+1. `AugCom.zip` (application, environ 1 Mo) : `index.html` et les fichiers, directement à la racine de l'archive ;
+2. `AugCom-pictogrammes.zip` (environ 1,7 Go, à envoyer une seule fois) : contient le dossier `pictogrammes/`.
+
+À chaque nouvelle version d'AugCom, ne remplacer que les fichiers de l'application et **garder le dossier `pictogrammes/`**. Prévoir environ 4 Go libres pendant la décompression. Les noms de fichiers ont des accents (UTF-8) : après l'envoi, contrôler une image, par exemple `/stable/pictogrammes/FR_Pictogrammes_couleur/école.png`. Le site doit être en HTTPS, sinon le navigateur refuse le mode hors ligne.
+
+**Essai local du 16/12/2026** (Chrome, serveur qui ne répond que sous `/stable/`, paquet de 7 bibliothèques sans Parler Pictos, 50 386 images) : 9 pages, recherche dans toutes les bibliothèques, noms accentués, import d'un `.lcc` (1 763 cases illustrées sur 1 788, les images de Parler Pictos manquant), grille importée utilisable sans réseau ; aucune image cassée, aucune 404, aucune requête hors de `/stable/`. Premier affichage : environ 2,3 Mo non compressés. Non vérifié sur le vrai serveur.
+
 ## Recherche
 
 `PictogramService` lit `catalogue.json` à la première demande, puis cherche dans un **Web Worker** (`pictogram-search.worker.ts`) qui télécharge et garde les index : rien n'est chargé au démarrage, la frappe reste fluide. Sans Web Worker, la recherche se fait sur le fil principal. Pertinence (`pictogram-search.ts`) : mot identique, début du mot-clé, début d'un mot du mot-clé, contient (≥ 3 lettres), faute de frappe (distance de Damerau ≤ 1, ≤ 2 à partir de 7 lettres) ; sans accents ni majuscules ; dans la langue de l'interface (toutes les langues si la bibliothèque n'a pas celle-là). La page « À propos » permet d'essayer ; l'éditeur de grilles s'en servira.
