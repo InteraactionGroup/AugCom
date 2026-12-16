@@ -2,7 +2,7 @@
 
 ## Principe
 
-Les pictogrammes ne sont **pas** dans le dépôt GitHub ni dans l'archive `AugCom.zip` : ils forment un **paquet** séparé (≈ 1,5 Go pour les 8 bibliothèques de la v1), à décompresser à côté d'AugCom. Sans paquet, AugCom fonctionne : les cases s'affichent avec leur texte seul, et la page « À propos » explique comment installer le paquet.
+Les pictogrammes ne sont **pas** dans le dépôt GitHub ni dans l'archive `AugCom.zip` : ils forment un **paquet** séparé (≈ 1,7 Go pour les 8 bibliothèques de la v1), à décompresser à côté d'AugCom. Sans paquet, AugCom fonctionne : les cases s'affichent avec leur texte seul, et la page « À propos » explique comment installer le paquet.
 
 ```
 <site>/stable/
@@ -24,9 +24,9 @@ node scripts/pictogrammes/build-pack.mjs                        # tout → dist/
 node scripts/pictogrammes/build-pack.mjs --libs mulberry-symbols --out public/pictogrammes   # développement
 ```
 
-- Sources, hors du dépôt : dossier `AugCom-pictogrammes` (par défaut `../../AugCom-pictogrammes`, soit `Documents/AugCom-pictogrammes` sur le poste de développement ; autre emplacement avec `--source`), avec `libs/<bibliothèque>/` et les index JSON de la v1. Sans ce dossier, le retrouver dans l'historique (`src/assets/` du commit `6e8f37f8`). Bibliothèques décrites dans `scripts/pictogrammes/libraries.json` (dossier, type d'index, nom, licence, mention, usage commercial).
+- Sources, hors du dépôt : dossier `AugCom-pictogrammes` (par défaut `../../AugCom-pictogrammes`, soit `Documents/AugCom-pictogrammes` sur le poste de développement ; autre emplacement avec `--source`), avec `libs/<bibliothèque>/` et les index JSON de la v1. Sans ce dossier, le retrouver dans l'historique (`src/assets/` du commit `6e8f37f8`, sauf 3 373 fichiers qui y sont vides : `FR_Pictogrammes_couleur` au commit `b2b89d14e`, licence de `mulberry-symbols` au commit `2635db6ab^`). Bibliothèques décrites dans `scripts/pictogrammes/libraries.json` (dossier, type d'index, nom, licence, mention, usage commercial).
 - Types d'index repris : `dictionary` (format LifeCompanion : `images[{id, nm, kws}]`, fichier `<id>.png`), `word-list` (`FR_*` : nom de fichier = mot), `mulberry-svg` (`symbol-info.json` en anglais ; mots-clés français repris de l'index LifeCompanion, rangé dans le même ordre, chaque paire vérifiée par le nom anglais).
-- Seules les images présentes à la fois dans l'index et sur le disque sont reprises ; les doublons d'index sont fusionnés. Les fichiers vides (0 octet) sont ignorés. Bilan du 16/12/2026 : 49 493 images, 1 499 Mo ; 3 363 images vides dans ARASAAC en couleurs ; 27 images ARASAAC indexées absentes du disque ; 272 doublons dans Parler Pictos.
+- Seules les images présentes à la fois dans l'index et sur le disque sont reprises ; les doublons d'index sont fusionnés. Les fichiers vides (0 octet) sont ignorés. Bilan du 16/12/2026 : 52 856 images, 1 675 Mo (50 386 images, 1 621 Mo sans Parler Pictos) ; aucun fichier vide ; 27 images ARASAAC indexées absentes du disque ; 272 doublons dans Parler Pictos.
 - Une image déjà copiée (même taille) n'est pas recopiée.
 - Pour distribuer : compresser le dossier `pictogrammes/` en `.zip`. Licences vérifiées le 16/12/2026 (`docs/suivi/MODERNISATION.md` § 6). **[à faire]** Parler Pictos reste marquée `toConfirm` (le script le rappelle) : sans accord du RÉCIT, la laisser hors du paquet publié avec `--libs`.
 - **[qualité]** les mots-clés français des index LifeCompanion sont souvent des traductions automatiques (« A » → « une », « lower case » → « un boîtier inférieur ») : repris tels quels, à corriger à la source si besoin.

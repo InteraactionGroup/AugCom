@@ -382,7 +382,7 @@ Vérifié le 15/12/2026 : PDF produits avec Chrome en A4 paysage (relu) et portr
 
 **À faire à la main** : impression sur une vraie imprimante, depuis Firefox et l'iPad ; AugCom sur iPad et Android ; lecteurs d'écran.
 
-**À décider avant le déploiement** : hébergement du paquet de pictogrammes (1,5 Go), accord du RÉCIT pour Parler Pictos (§ 6), publication de `docs/site/` sur `gh-pages`, essai sur le serveur sous `/stable/`.
+**À décider avant le déploiement** : hébergement du paquet de pictogrammes (environ 1,6 Go sans Parler Pictos), accord du RÉCIT pour Parler Pictos (§ 6), publication de `docs/site/` sur `gh-pages`, essai sur le serveur sous `/stable/`.
 
 ## 3 octodecies. Import TD Snap (commité le 16/12/2026)
 
@@ -494,7 +494,7 @@ Page « Grilles », « Nouvelle grille », contenu « Liste de mots » : une cas
 
 **Corrigé en l'essayant avec de vraies bibliothèques** (Mulberry et ARASAAC) :
 - faux amis des mots-clés traduits de l'anglais : « manger » donnait une mangeoire, « une » la lettre A, « je » la lettre I (`matchWords`, aussi utilisé par l'import TD Snap) ;
-- 3 363 images vides (0 octet) d'ARASAAC en couleurs étaient annoncées par le paquet ; elles l'étaient déjà dans la v1 (liste identique dans Git). `build-pack.mjs` les ignore : 49 493 images au lieu de 52 856. Le choix d'une bibliothèque complète reste à faire avant de publier le paquet.
+- 3 363 images vides (0 octet) d'ARASAAC en couleurs étaient annoncées par le paquet ; elles l'étaient déjà dans la dernière v1, et intactes avant juin 2022 (§ 6). `build-pack.mjs` les ignore : 49 493 images au lieu de 52 856. Le choix d'une bibliothèque complète reste à faire avant de publier le paquet.
 
 **Limites** : « encore », « fini » ou « j'ai faim » n'ont pas d'image dans ces bibliothèques sous ce nom ; nature des mots non remplie (pas d'accord ni de conjugaison automatiques).
 
@@ -583,7 +583,14 @@ Pages des auteurs lues ce jour, archives de web.archive.org pour les anciennes v
 - **Parler Pictos (fait)** : la page d'accueil archivée en mai 2020 renvoyait à CC BY-NC-SA 4.0 ; ce lien n'y est plus en mai 2022. Le site actuel annonce à la fois des ressources « libres et gratuites, sans exception », « Tous droits réservés » et des conditions générales qui interdisent toute reproduction sans accord écrit. Une licence Creative Commons ne se retire pas pour les copies déjà reçues, mais rien ne prouve que nos fichiers datent de cette période (ajoutés à la v1 en juin 2022). Demander un accord écrit au RÉCIT ; d'ici là, ne pas publier cette bibliothèque.
 - **Sclera** : un usage commercial demande un accord signé ; AugCom est gratuit.
 - **ARASAAC** : accord non nécessaire d'après la licence pour un usage non commercial avec mention ; les prévenir reste une courtoisie utile.
+- **Mulberry (fait)** : nos 3 436 SVG (version 3.4) sont identiques à ceux du dépôt officiel au commit `c7a36cd`, qui porte la licence 4.0.
 - **Mentions** : affichées dans « À propos », sur les impressions et dans `LICENCES.md` du paquet.
+
+### Images vides d'ARASAAC en couleurs : origine retrouvée (16/12/2026)
+
+- **Fait** : 3 369 images (dont 3 363 citées par l'index) et la notice de licence de `FR_Pictogrammes_couleur` font 0 octet. Elles étaient intactes à leur ajout (commit `b2b89d14e`, juin 2020) ; le commit `2635db6ab` (juin 2022, « lcc to augcom ») les a vidées, avec `LICENSE.txt`, `VERSION.txt` et `categories.pdf` de Mulberry.
+- **Vérifié** : les 3 369 originaux s'extraient de l'historique et s'ouvrent tous (PNG, environ 500 × 500, 185 Mo) ; les autres images du dossier n'ont pas changé depuis 2020. Aucun téléchargement n'est donc nécessaire.
+- **Fait, avec l'accord de l'utilisateur** : les 3 373 fichiers vides de `Documents/AugCom-pictogrammes` ont été remplacés par leurs originaux (empreintes Git vérifiées), les autres fichiers n'ont pas été touchés. Bilan du paquet : 52 856 images, 1 675 Mo ; sans Parler Pictos, 50 386 images, 1 621 Mo.
 
 ## 7. Anomalies relevées en route (non corrigées)
 
