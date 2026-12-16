@@ -1,0 +1,130 @@
+<div class="ac-page">
+  <h1 tabindex="-1">{{ 'profiles.title' | t }}</h1>
+  <p class="ac-lead">{{ 'profiles.intro' | t }}</p>
+
+  <div role="status" data-testid="profiles-message">
+    @if (message(); as current) {
+      <p class="ac-message" [class.ac-message--success]="current.kind === 'success'" [class.ac-message--error]="current.kind === 'error'">
+        {{ current.key | t: current.params }}
+        @if (current.detail) {
+          <span class="ac-message__detail">{{ 'data.detail' | t: {detail: i18n.describeError(current.detail)} }}</span>
+        }
+      </p>
+    }
+  </div>
+
+  @if (workspace.state() === 'error') {
+    <div class="ac-message ac-message--error" role="alert" data-testid="profiles-load-error">
+      <p>{{ 'data.loadError' | t }}</p>
+      @if (workspace.profiles().length) {
+        <p>{{ 'profiles.openAnother' | t }}</p>
+      }
+    </div>
+  }
+
+  <ul class="profiles">
+    @for (profile of workspace.profiles(); track profile.id) {
+      <li class="ac-card" data-testid="profile-card">
+        <div class="profile">
+          <ng-container [ngTemplateOutlet]="avatar" [ngTemplateOutletContext]="{mediaId: profile.avatarMediaId, name: profile.name}"/>
+          <div class="profile__text">
+            <h2>{{ profile.name }}</h2>
+            <p>
+              @if (isOpen(profile)) {
+                <strong data-testid="profile-open-mark">{{ 'profiles.isOpen' | t }}</strong> ·
+              }
+              {{ 'profiles.createdOn' | t: {date: date(profile.createdAt)} }}
+            </p>
+          </div>
+        </div>
+
+        @if (draft()?.profileId === profile.id) {
+          <form novalidate (submit)="save($event)">
+            <div class="ac-field">
+              <label for="profile-name">{{ 'profiles.name' | t }}</label>
+              <input id="profile-name" type="text" autocomplete="off" [value]="draft()!.name" (input)="update({name: $any($event.target).value})">
+            </div>
+            <div class="profile photo">
+              <ng-container [ngTemplateOutlet]="avatar" [ngTemplateOutletContext]="{mediaId: draft()!.avatarMediaId, name: draft()!.name}"/>
+              <label class="ac-button file">
+                {{ 'profiles.photo' | t }}
+                <input id="profile-photo" class="ac-sr-only" type="file" accept="image/*" aria-describedby="profile-photo-hint" (change)="photoChosen($event)">
+              </label>
+              @if (draft()!.avatarMediaId) {
+                <button type="button" class="ac-button" data-testid="photo-remove" (click)="update({avatarMediaId: null, newPhoto: null})">
+                  {{ 'profiles.photoRemove' | t }}
+                </button>
+              }
+            </div>
+            <p id="profile-photo-hint" class="ac-field__hint">{{ 'personalImage.hint' | t }}</p>
+            <div class="ac-actions">
+              <button type="submit" class="ac-button ac-button--primary" data-testid="profile-save"
+                      [attr.aria-disabled]="busy() || !draft()!.name.trim()">{{ 'tileEditor.save' | t }}</button>
+              <button type="button" class="ac-button" (click)="closeEditor()">{{ 'tileEditor.cancel' | t }}</button>
+            </div>
+          </form>
+        } @else if (deleting() === profile.id) {
+          <div class="ac-message ac-message--error">
+            <p>{{ 'profiles.deleteWarning' | t: {name: profile.name} }}</p>
+            <div class="ac-actions">
+              <button type="button" class="ac-button ac-button--danger" data-testid="profile-delete-confirm" [attr.aria-disabled]="busy()"
+                      (click)="remove(profile)">{{ 'data.images.confirmDelete' | t }}</button>
+              <button type="button" class="ac-button" data-cancel-delete (click)="cancelDelete()">{{ 'tileEditor.cancel' | t }}</button>
+            </div>
+          </div>
+        } @else {
+          <div class="ac-actions">
+            @if (isOpen(profile)) {
+              <a class="ac-button ac-button--primary" routerLink="/">{{ 'profiles.use' | t }}</a>
+            } @else {
+              <button type="button" class="ac-button ac-button--primary" data-testid="profile-open" [attr.aria-disabled]="busy()"
+                      [attr.aria-label]="label('profiles.open', profile)" (click)="open(profile)">{{ 'profiles.open' | t }}</button>
+            }
+            <button type="button" class="ac-button" data-testid="profile-edit" [attr.data-edit]="profile.id"
+                    [attr.aria-label]="label('edit.modify', profile)" (click)="edit(profile)">{{ 'edit.modify' | t }}</button>
+            <button type="button" class="ac-button" data-testid="profile-export" [attr.aria-disabled]="busy()"
+                    [attr.aria-label]="label('boards.export', profile)" (click)="export(profile)">{{ 'boards.export' | t }}</button>
+            @if (workspace.profiles().length > 1) {
+              <button type="button" class="ac-button" data-testid="profile-delete" [attr.data-delete]="profile.id"
+                      [attr.aria-label]="label('edit.delete', profile)" (click)="askDelete(profile)">{{ 'edit.delete' | t }}</button>
+            }
+          </div>
+        }
+      </li>
+    }
+  </ul>
+
+  @if (workspace.profiles().length) {
+    <section class="ac-card" aria-labelledby="profiles-new">
+      <h2 id="profiles-new">{{ 'profiles.new' | t }}</h2>
+      <form novalidate (submit)="create($event)">
+        <div class="ac-field">
+          <label for="new-profile">{{ 'profiles.name' | t }}</label>
+          <input id="new-profile" type="text" autocomplete="off" [value]="newName()" (input)="newName.set($any($event.target).value)">
+        </div>
+        <fieldset class="ac-choices">
+          <legend>{{ 'profiles.firstBoard' | t }}</legend>
+          @for (content of contents; track content) {
+            <label>
+              <input type="radio" name="content" [value]="content" [checked]="newContent() === content" (change)="newContent.set(content)">
+              {{ contentKey(content) | t }}
+            </label>
+          }
+        </fieldset>
+        <button type="submit" class="ac-button ac-button--primary ac-button--center" data-testid="profile-create"
+                [attr.aria-disabled]="busy() || !newName().trim()">{{ 'profiles.create' | t }}</button>
+      </form>
+    </section>
+    <p><a routerLink="/donnees">{{ 'profiles.importLink' | t }}</a></p>
+  } @else if (workspace.state() === 'loading') {
+    <p>{{ 'data.loading' | t }}</p>
+  }
+</div>
+
+<ng-template #avatar let-mediaId="mediaId" let-name="name">
+  @if (photo(mediaId); as url) {
+    <img class="avatar" [src]="url" alt="" (error)="images.markFailed(url)">
+  } @else {
+    <span class="avatar" aria-hidden="true">{{ initial(name) }}</span>
+  }
+</ng-template>

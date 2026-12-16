@@ -1,0 +1,17 @@
+{
+  "format": "augcom-pictogrammes",
+  "version": 1,
+  "createdAt": "2026-12-14T00:00:00.000Z",
+  "libraries": [
+    {
+      "id": "essai",
+      "name": "Bibliothèque d'essai",
+      "attribution": "Dessins d'essai des tests de bout en bout d'AugCom (domaine public).",
+      "license": {"name": "CC0 1.0", "url": "https://creativecommons.org/publicdomain/zero/1.0/"},
+      "url": "https://github.com/InteraactionGroup/AugCom",
+      "languages": ["en", "fr"],
+      "count": 3,
+      "commercialUse": true
+    }
+  ]
+}

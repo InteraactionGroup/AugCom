@@ -1,0 +1,111 @@
+<div class="ac-page">
+  <div class="controls">
+    <h1 tabindex="-1">{{ 'print.title' | t }}</h1>
+    @if (board(); as current) {
+      <p class="ac-lead">{{ 'print.intro' | t: {name: current.name} }}</p>
+
+      <section class="ac-card" aria-labelledby="print-pages">
+        <h2 id="print-pages">{{ 'print.pages' | t }}</h2>
+        <div class="ac-actions">
+          <button type="button" class="ac-button" data-testid="print-all" (click)="selectAll(true)">{{ 'print.all' | t }}</button>
+          <button type="button" class="ac-button" data-testid="print-none" (click)="selectAll(false)">{{ 'print.none' | t }}</button>
+        </div>
+        <div class="ac-choices pages" role="group" aria-labelledby="print-pages">
+          @for (page of current.pages; track page.id) {
+            <label>
+              <input type="checkbox" data-testid="print-page" [checked]="!excluded().has(page.id)" (change)="toggle(page.id)">
+              {{ page.name }}
+            </label>
+          }
+        </div>
+      </section>
+
+      <section class="ac-card" aria-labelledby="print-paper">
+        <h2 id="print-paper">{{ 'print.paper' | t }}</h2>
+        <fieldset class="ac-choices">
+          <legend>{{ 'print.format' | t }}</legend>
+          @for (value of papers; track value) {
+            <label>
+              <input type="radio" name="paper" [value]="value" [checked]="paper() === value" (change)="paper.set(value)">
+              {{ value }}
+            </label>
+          }
+        </fieldset>
+        <fieldset class="ac-choices">
+          <legend>{{ 'print.orientation' | t }}</legend>
+          @for (value of orientations; track value) {
+            <label>
+              <input type="radio" name="orientation" [value]="value" [checked]="orientation() === value" (change)="orientation.set(value)">
+              {{ orientationKey(value) | t }}
+            </label>
+          }
+        </fieldset>
+        <div class="ac-choices" role="group" aria-labelledby="print-paper">
+          <label>
+            <input type="checkbox" data-testid="print-names" [checked]="names()" (change)="names.set(!names())">
+            {{ 'print.names' | t }}
+          </label>
+          <label>
+            <input type="checkbox" data-testid="print-colors" [checked]="colors()" (change)="colors.set(!colors())">
+            {{ 'print.colors' | t }}
+          </label>
+        </div>
+      </section>
+
+      <div class="ac-actions">
+        <button type="button" class="ac-button ac-button--primary ac-button--large" data-testid="print"
+                aria-describedby="print-hint" [attr.aria-disabled]="sheets().length === 0 || preparing()" (click)="print()">
+          {{ 'print.print' | t }}
+        </button>
+        <a class="ac-button" routerLink="/grilles">{{ 'print.back' | t }}</a>
+      </div>
+      <p id="print-hint" class="ac-field__hint">{{ 'print.hint' | t }}</p>
+      <p role="status" data-testid="print-count">
+        {{ (sheets().length ? 'print.count' : 'print.empty') | t: {count: sheets().length} }}
+      </p>
+    } @else if (workspace.state() === 'error') {
+      <p class="ac-message ac-message--error" role="alert">{{ 'data.loadError' | t }}</p>
+    } @else {
+      <p>{{ 'data.loading' | t }}</p>
+    }
+  </div>
+
+  <!-- Aperçu et feuilles imprimées : les mêmes éléments. Image du contenu déjà accessible dans la grille. -->
+  <div class="sheets" aria-hidden="true" data-testid="sheets">
+    @for (sheet of sheets(); track sheet.page.id) {
+      <div class="sheet" [style.--paper-width]="sheet.layout.width" [style.--paper-height]="sheet.layout.height">
+        <div class="sheet__content">
+          @if (names()) {
+            <p class="sheet__name">{{ sheet.page.name }}</p>
+          }
+          <div class="sheet__grid" [style.height]="mm(sheet.layout.gridHeight)" [style.gap]="mm(sheet.layout.gap)"
+               [style.background-color]="colors() ? sheet.page.background : null"
+               [style.grid-template-columns]="'repeat(' + sheet.page.columns + ', minmax(0, 1fr))'"
+               [style.grid-template-rows]="'repeat(' + sheet.page.rows + ', minmax(0, 1fr))'">
+            @for (item of sheet.tiles; track item.tile.id) {
+              <div class="tile" [class]="'tile--image-' + display().imagePosition"
+                   [style.grid-area]="item.area" [style.font-size]="mm(item.fontSize)"
+                   [style.background-color]="colors() ? item.tile.style.background ?? display().tileBackground : null"
+                   [style.border-color]="colors() ? item.tile.style.border ?? display().tileBorder : null"
+                   [style.color]="colors() ? item.tile.style.text ?? display().tileText : null">
+                @if (item.image; as url) {
+                  <img [src]="url" alt="" (error)="images.markFailed(url)">
+                }
+                @if (item.showText) {
+                  <span class="tile__text">{{ item.tile.forms[0].text }}</span>
+                }
+                @if (item.target; as target) {
+                  <span class="tile__target">{{ 'print.target' | t: {page: target} }}</span>
+                }
+              </div>
+            }
+          </div>
+          <div class="sheet__footer">
+            <span class="sheet__credits">{{ sheet.credits }}</span>
+            <span>{{ board()!.name }} · {{ $index + 1 }}/{{ sheets().length }}</span>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>

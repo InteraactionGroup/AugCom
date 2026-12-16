@@ -1,0 +1,93 @@
+{
+  "_comment": "Bibliothèques du paquet de pictogrammes : source (dans le dossier des bibliothèques, hors du dépôt), index, licence et mention à afficher. « toConfirm » : licence à vérifier auprès de l'auteur avant de publier le paquet (le script le signale).",
+  "libraries": [
+    {
+      "id": "mulberry-symbols",
+      "name": "Mulberry Symbols",
+      "source": "libs/mulberry-symbols",
+      "index": {"kind": "mulberry-svg", "info": "symbol-info.json", "french": "mulberry-symbols-lcc.json"},
+      "attribution": "Mulberry Symbols, Steve Lee et Garry Paxton (mulberrysymbols.org), licence CC BY-SA 4.0.",
+      "license": {"name": "CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/"},
+      "url": "https://mulberrysymbols.org/",
+      "commercialUse": true,
+      "toConfirm": false
+    },
+    {
+      "id": "mulberry-symbols-lcc",
+      "name": "Mulberry Symbols (PNG)",
+      "source": "libs/mulberry-symbols-lcc",
+      "index": {"kind": "dictionary", "file": "mulberry-symbols-lcc.json"},
+      "attribution": "Mulberry Symbols, Steve Lee et Garry Paxton (mulberrysymbols.org), licence CC BY-SA 4.0.",
+      "license": {"name": "CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/"},
+      "url": "https://mulberrysymbols.org/",
+      "commercialUse": true,
+      "toConfirm": false
+    },
+    {
+      "id": "FR_Pictogrammes_couleur",
+      "name": "ARASAAC (couleur, noms français)",
+      "source": "libs/FR_Pictogrammes_couleur",
+      "index": {"kind": "word-list", "file": "arasaac-color-symbol-info.json", "extension": "png", "language": "fr"},
+      "attribution": "Pictogrammes : Sergio Palao. Origine : ARASAAC (https://arasaac.org). Licence : CC BY-NC-SA. Propriété : Gouvernement d'Aragon (Espagne).",
+      "license": {"name": "CC BY-NC-SA 4.0", "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"},
+      "url": "https://arasaac.org/",
+      "commercialUse": false,
+      "toConfirm": false
+    },
+    {
+      "id": "FR_Noir_et_blanc_pictogrammes",
+      "name": "ARASAAC (noir et blanc, noms français)",
+      "source": "libs/FR_Noir_et_blanc_pictogrammes",
+      "index": {"kind": "word-list", "file": "arasaac-symbol-info.json", "extension": "png", "language": "fr"},
+      "attribution": "Pictogrammes : Sergio Palao. Origine : ARASAAC (https://arasaac.org). Licence : CC BY-NC-SA. Propriété : Gouvernement d'Aragon (Espagne).",
+      "license": {"name": "CC BY-NC-SA 4.0", "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"},
+      "url": "https://arasaac.org/",
+      "commercialUse": false,
+      "toConfirm": false
+    },
+    {
+      "id": "arasaac",
+      "name": "ARASAAC",
+      "source": "libs/arasaac",
+      "index": {"kind": "dictionary", "file": "arasaac.json"},
+      "attribution": "Pictogrammes : Sergio Palao. Origine : ARASAAC (https://arasaac.org). Licence : CC BY-NC-SA. Propriété : Gouvernement d'Aragon (Espagne).",
+      "license": {"name": "CC BY-NC-SA 4.0", "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"},
+      "url": "https://arasaac.org/",
+      "commercialUse": false,
+      "toConfirm": false
+    },
+    {
+      "id": "sclera",
+      "name": "Sclera",
+      "source": "libs/sclera",
+      "index": {"kind": "dictionary", "file": "sclera.json"},
+      "attribution": "Pictogrammes Sclera (www.sclera.be), licence CC BY-NC 2.0 Belgique.",
+      "license": {"name": "CC BY-NC 2.0 BE", "url": "https://creativecommons.org/licenses/by-nc/2.0/be/"},
+      "url": "https://www.sclera.be/",
+      "commercialUse": false,
+      "toConfirm": false
+    },
+    {
+      "id": "parlerpictos",
+      "name": "Parler Pictos",
+      "source": "libs/parlerpictos",
+      "index": {"kind": "dictionary", "file": "parlerpictos.json"},
+      "attribution": "Parlerpictos, CSCOE et RÉCIT (parlerpictos.recitas.ca), licence CC BY-NC-SA 4.0.",
+      "license": {"name": "CC BY-NC-SA 4.0", "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"},
+      "url": "https://parlerpictos.recitas.ca/",
+      "commercialUse": false,
+      "toConfirm": true
+    },
+    {
+      "id": "fontawesome",
+      "name": "Font Awesome 4",
+      "source": "libs/fontawesome",
+      "index": {"kind": "dictionary", "file": "fontawesome.json"},
+      "attribution": "Font Awesome 4 par Dave Gandy (fontawesome.com), licence SIL OFL 1.1. Les logos de marques appartiennent à leurs propriétaires.",
+      "license": {"name": "SIL OFL 1.1", "url": "https://openfontlicense.org/"},
+      "url": "https://fontawesome.com/v4/",
+      "commercialUse": true,
+      "toConfirm": false
+    }
+  ]
+}

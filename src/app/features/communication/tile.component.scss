@@ -1,0 +1,87 @@
+:host {
+  display: block;
+  min-width: 0;
+  min-height: 0;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ac-space-1);
+  width: 100%;
+  height: 100%;
+  min-height: var(--ac-target-min);
+  padding: var(--ac-space-1);
+  overflow: hidden;
+  border: var(--ac-tile-border-width) solid var(--ac-color-tile-border);
+  background: var(--ac-color-tile-bg);
+  color: var(--ac-color-tile-text);
+  border-radius: var(--ac-radius-lg);
+  box-shadow: var(--ac-shadow-sm);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  cursor: pointer;
+  // Tablette : pas de délai de double-toucher pour zoomer, pas de sélection du texte au toucher long.
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  transition: transform var(--ac-transition-fast);
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  // Anneau de focus à l'intérieur de la case : jamais coupé par le bord de la grille.
+  &:focus-visible {
+    outline-offset: -7px;
+    box-shadow: inset 0 0 0 10px var(--ac-color-focus-halo);
+  }
+
+  &--image-bottom {
+    flex-direction: column-reverse;
+  }
+
+  &--image-left {
+    flex-direction: row;
+  }
+
+  &--image-right {
+    flex-direction: row-reverse;
+  }
+
+  // Dossier : coin replié, comme dans la v1.
+  &--folder::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    width: 1.5rem;
+    height: 1.5rem;
+    background: linear-gradient(to top right, transparent 44%, var(--ac-color-folder-edge) 44% 54%, var(--ac-color-folder) 54%);
+    pointer-events: none;
+  }
+}
+
+.tile__image {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  max-width: 100%;
+  max-height: 100%;
+  padding: 2px;
+  border-radius: var(--ac-radius-sm);
+  background: var(--ac-color-picto-bg);
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.tile__text {
+  flex: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

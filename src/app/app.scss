@@ -1,0 +1,178 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+// Écran de communication : exactement la hauteur de l'écran (tablette), la grille s'étire.
+:host(.app--full) {
+  height: 100vh;
+  height: 100dvh;
+
+  .app-main {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    max-width: none;
+    padding: 0;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  inset-inline-start: var(--ac-space-2);
+  inset-block-start: var(--ac-space-2);
+  z-index: var(--ac-z-skip-link);
+  padding: var(--ac-space-2) var(--ac-space-3);
+  border-radius: var(--ac-radius);
+  background: var(--ac-color-accent);
+  color: var(--ac-color-on-accent);
+  font-weight: 700;
+  transform: translateY(-200%);
+  transition: transform var(--ac-transition-fast);
+
+  &:focus {
+    transform: translateY(0);
+  }
+}
+
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ac-space-1) var(--ac-space-3);
+  padding: var(--ac-space-1) var(--ac-space-3);
+  padding-inline: max(var(--ac-space-3), env(safe-area-inset-left)) max(var(--ac-space-3), env(safe-area-inset-right));
+  border-block-end: var(--ac-border-width) solid var(--ac-color-border);
+  background: var(--ac-color-surface);
+}
+
+.app-header__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ac-space-2);
+  min-height: var(--ac-target-min);
+  color: var(--ac-color-text);
+  font-size: var(--ac-text-xl);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.app-header__nav {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--ac-space-1);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--ac-target-min);
+    padding: 0 var(--ac-space-2);
+    border-radius: var(--ac-radius);
+    color: var(--ac-color-text);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background: var(--ac-color-surface-alt);
+    }
+
+    &.active {
+      box-shadow: inset 0 -3px 0 var(--ac-color-accent);
+      color: var(--ac-color-accent);
+    }
+  }
+}
+
+.app-header__tools,
+.app-header__languages {
+  display: flex;
+  gap: var(--ac-space-1);
+}
+
+.language-short {
+  display: none;
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: var(--ac-content-wide);
+  margin-inline: auto;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.app-footer {
+  padding: var(--ac-space-2) var(--ac-space-3);
+  border-block-start: var(--ac-border-width) solid var(--ac-color-border);
+  background: var(--ac-color-surface);
+  color: var(--ac-color-text-muted);
+  font-size: var(--ac-text-sm);
+  text-align: center;
+
+  p {
+    margin: var(--ac-space-1) 0;
+  }
+}
+
+// Petit écran : le nom à côté du logo laisse la place à la navigation.
+@media (max-width: 30rem) {
+  .app-header {
+    padding-inline: var(--ac-space-2);
+    column-gap: var(--ac-space-1);
+  }
+
+  .app-header__name,
+  .language-full {
+    display: none;
+  }
+
+  .language-short {
+    display: inline;
+  }
+
+  .app-header__brand img {
+    width: 32px;
+    height: auto;
+  }
+
+  .app-header {
+    justify-content: space-between;
+  }
+
+  // Deux lignes : logo et langues, puis la navigation sur toute la largeur. Les liens qui
+  // ne tiennent pas sur une ligne (320 px, police large, texte agrandi) passent à la ligne au lieu de faire déborder la page.
+  .app-header__nav {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0;
+
+    a {
+      flex: 1 1 auto;
+      justify-content: center;
+      min-width: 0;
+      padding: 0 var(--ac-space-1);
+      font-size: var(--ac-text-sm);
+    }
+  }
+
+  .app-header__languages .ac-button {
+    padding: 0 var(--ac-space-2);
+    font-size: var(--ac-text-sm);
+  }
+
+  // Communication et édition : toute la hauteur compte. Le logo et les langues restent sur les autres pages.
+  :host(.app--full) {
+    .app-header__brand,
+    .app-header__tools {
+      display: none;
+    }
+  }
+}

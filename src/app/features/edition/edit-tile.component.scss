@@ -1,0 +1,26 @@
+.tile--hidden {
+  border-style: dashed;
+}
+
+.tile__hidden {
+  font-size: var(--ac-text-sm);
+  font-style: italic;
+}
+
+// Case choisie : sa bordure (couleur posée sur l'élément, d'où `!important`) prolongée d'un double
+// trait, visible quelle que soit la couleur de la case et par-dessus son image, sans toucher au texte.
+.tile--selected {
+  border-color: var(--ac-color-tile-selected) !important;
+}
+
+.tile--selected::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: calc(var(--ac-radius-lg) - var(--ac-tile-border-width));
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px var(--ac-color-tile-selected),
+    inset 0 0 0 4px var(--ac-color-focus-halo);
+}

@@ -1,0 +1,30 @@
+// =============================================================================
+// Impression : seul le contenu de la page est imprimé, sans la structure de
+// l'application. Le détail des feuilles est dans pages/print.
+// `!important` : ces règles priment sur les styles des composants.
+// =============================================================================
+
+@media print {
+  .app-header,
+  .app-footer,
+  .skip-link {
+    display: none !important;
+  }
+
+  // Page d'impression : la feuille occupe tout le papier, marges comprises.
+  body:has(app-print) {
+    background: #ffffff;
+
+    app-root {
+      display: block;
+      min-height: 0;
+    }
+
+    .app-main,
+    .ac-page {
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+  }
+}

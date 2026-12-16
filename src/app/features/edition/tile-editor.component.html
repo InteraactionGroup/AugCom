@@ -1,0 +1,160 @@
+<dialog #dialog class="editor" aria-labelledby="editor-title" (close)="cancelled.emit()">
+  <form novalidate (submit)="submit($event)">
+    <h2 id="editor-title">
+      {{ isNew() ? ('tileEditor.add' | t) : ('tileEditor.modify' | t: {word: tile().forms[0].text}) }}
+    </h2>
+
+    @if (draft().forms.length > 1) {
+      <div class="ac-actions forms" role="group" [attr.aria-label]="'tileForms.label' | t" data-testid="tile-forms">
+        @for (item of draft().forms; track $index) {
+          <button type="button" class="ac-button" [attr.aria-pressed]="$index === formIndex()" (click)="selectForm($index)">
+            {{ item.text || ('tileForms.untitled' | t) }}
+            @if ($first) {
+              <span class="ac-sr-only">{{ 'tileForms.isDefault' | t }}</span>
+            }
+          </button>
+        }
+      </div>
+    }
+    @if (formIndex() > 0) {
+      <div class="ac-actions forms">
+        <button type="button" class="ac-button" data-testid="form-default" (click)="makeDefaultForm()">{{ 'tileForms.makeDefault' | t }}</button>
+        <button type="button" class="ac-button" data-testid="form-remove" (click)="removeForm()">{{ 'tileForms.remove' | t }}</button>
+      </div>
+    }
+
+    <div class="ac-field">
+      <label for="tile-text">{{ 'tileEditor.text' | t }}</label>
+      <input #textInput id="tile-text" type="text" autocomplete="off" required [value]="form().text"
+             [attr.aria-invalid]="textMissing()" [attr.aria-describedby]="textMissing() ? 'tile-text-error' : null"
+             (input)="setText(valueOf($event))">
+      @if (textMissing()) {
+        <p id="tile-text-error" class="ac-message ac-message--error" role="alert">{{ 'tileEditor.textRequired' | t }}</p>
+      }
+    </div>
+    <div class="ac-field">
+      <label for="tile-spoken">{{ 'tileEditor.spoken' | t }}</label>
+      <input id="tile-spoken" type="text" autocomplete="off" [value]="form().spokenText ?? ''" (input)="setSpoken(valueOf($event))">
+    </div>
+
+    <fieldset class="group">
+      <legend>{{ 'tileEditor.image' | t }}</legend>
+      <div class="image">
+        @if (images.url(form().image); as url) {
+          <img [src]="url" alt="" data-testid="tile-image" (error)="images.markFailed(url)">
+        } @else {
+          <p>{{ (form().image ? 'tileEditor.image.unavailable' : 'tileEditor.image.none') | t }}</p>
+        }
+        @if (form().image) {
+          <button type="button" class="ac-button" (click)="setImage(null)">{{ 'tileEditor.image.remove' | t }}</button>
+        }
+      </div>
+      <!-- Recréés à chaque changement de forme : une recherche ou une photo en préparation ne passe pas à une autre forme. -->
+      @for (index of [formIndex()]; track index) {
+        <app-pictogram-picker [word]="form().text" (picked)="setImage($event)"/>
+        <app-personal-image-picker (picked)="setPersonalImage($event)"/>
+      }
+    </fieldset>
+
+    <div class="ac-field">
+      <label for="tile-folder">{{ 'tileEditor.folder' | t }}</label>
+      <select id="tile-folder" (change)="setFolder(valueOf($event))">
+        <option value="" [selected]="!draft().targetPageId && !newPage()">{{ 'tileEditor.folder.none' | t }}</option>
+        <option [value]="NEW_PAGE" [selected]="newPage()">{{ 'tileEditor.folder.new' | t }}</option>
+        @for (item of pages(); track item.id) {
+          <option [value]="item.id" [selected]="draft().targetPageId === item.id">{{ item.name }}</option>
+        }
+      </select>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" [checked]="draft().hidden" (change)="setHidden($any($event.target).checked)">
+      {{ 'tileEditor.hidden' | t }}
+    </label>
+
+    <!-- Réglages avancés, repliés ; leurs avertissements restent visibles. -->
+    <details class="ac-details" data-testid="look-details">
+      <summary>{{ 'tileEditor.look' | t }}</summary>
+      <fieldset class="group">
+        <legend>{{ 'tileEditor.size' | t }}</legend>
+        <div class="row">
+          <div class="ac-field">
+            <label for="tile-width">{{ 'tileEditor.width' | t }}</label>
+            <input id="tile-width" type="number" min="1" [max]="page().columns - draft().x" [value]="draft().width"
+                   (input)="setSize('width', valueOf($event))">
+          </div>
+          <div class="ac-field">
+            <label for="tile-height">{{ 'tileEditor.height' | t }}</label>
+            <input id="tile-height" type="number" min="1" [max]="page().rows - draft().y" [value]="draft().height"
+                   (input)="setSize('height', valueOf($event))">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>{{ 'tileEditor.colors' | t }}</legend>
+        @for (part of colorParts; track part) {
+          <app-color-field [attr.data-testid]="'color-' + part" [value]="draft().style[part]" [initial]="effectiveColor(part)"
+                           [label]="'tileEditor.color.custom' | t: {part: partName(part)}"
+                           [valueLabel]="'tileEditor.color.value' | t: {part: partName(part)}" (changed)="setColor(part, $event)"/>
+        }
+      </fieldset>
+    </details>
+    @if (!fits()) {
+      <p class="ac-message ac-message--error" role="alert" data-testid="size-error">{{ 'tileEditor.sizeError' | t }}</p>
+    }
+    @if (lowContrast(); as ratio) {
+      <p class="ac-message ac-message--error" role="status" data-testid="contrast">{{ 'tileEditor.contrast' | t: {ratio} }}</p>
+    }
+    <details class="ac-details" data-testid="grammar">
+      <summary>{{ 'grammar.title' | t }}</summary>
+      <div class="ac-actions forms">
+        <button type="button" class="ac-button" data-testid="form-add" (click)="addForm()">{{ 'tileForms.add' | t }}</button>
+      </div>
+      <app-verb-conjugation [word]="draft().forms[0].text" (chosen)="useEntry($event)"/>
+      <app-word-lookup [word]="draft().forms[0].text" (chosen)="useEntry($event)"/>
+      <div class="row">
+        <div class="ac-field">
+          <label for="part-of-speech">{{ 'grammar.partOfSpeech' | t }}</label>
+          <select id="part-of-speech" (change)="setPartOfSpeech(valueOf($event))">
+            @for (part of partsOfSpeech; track part) {
+              <option [value]="part" [selected]="draft().partOfSpeech === part">{{ grammarKey('partOfSpeech.' + part) | t }}</option>
+            }
+          </select>
+        </div>
+        @for (field of grammarFields(); track field.name) {
+          <div class="ac-field">
+            <label [for]="'grammar-' + field.name">{{ grammarKey(field.name) | t }}</label>
+            <select [id]="'grammar-' + field.name" (change)="setGrammar(field.name, valueOf($event))">
+              <option value="" [selected]="!form().grammar[field.name]">{{ 'grammar.unset' | t }}</option>
+              @for (value of field.values; track value) {
+                <option [value]="value" [selected]="form().grammar[field.name] === value">{{ grammarValue(field.name, value) }}</option>
+              }
+            </select>
+          </div>
+        }
+      </div>
+    </details>
+    <details class="ac-details" data-testid="actions-details">
+      <summary>{{ 'tileActions.title' | t }}</summary>
+      <app-tile-actions [interactions]="draft().interactions" (changed)="setInteractions($event)"/>
+      @if (draft().targetPageId || newPage()) {
+        <p class="ac-field__hint">{{ 'tileActions.folderHint' | t }}</p>
+      }
+    </details>
+    @if (formsUnreachable()) {
+      <p class="ac-message" role="status" data-testid="forms-unreachable">{{ 'tileActions.formsUnreachable' | t }}</p>
+    }
+    @if (inactive()) {
+      <p class="ac-message" role="status" data-testid="tile-inactive">{{ 'tileActions.inactive' | t }}</p>
+    }
+
+    @if (imageError()) {
+      <p class="ac-message ac-message--error" role="alert" data-testid="image-save-error">{{ 'personalImage.saveError' | t }}</p>
+    }
+    <div class="ac-actions editor__actions">
+      <button type="submit" class="ac-button ac-button--primary" data-testid="tile-save" [attr.aria-disabled]="saving()">{{ 'tileEditor.save' | t }}</button>
+      <button type="button" class="ac-button" data-testid="tile-cancel" (click)="cancelled.emit()">{{ 'tileEditor.cancel' | t }}</button>
+    </div>
+  </form>
+</dialog>

@@ -1,0 +1,5 @@
+{"library": "essai", "entries": [
+  {"path": "soleil.svg", "keywords": {"fr": ["soleil", "été"], "en": ["sun", "summer"]}},
+  {"path": "maison.svg", "keywords": {"fr": ["maison"], "en": ["house", "home"]}},
+  {"path": "chat.svg", "keywords": {"fr": ["chat", "animal"], "en": ["cat", "animal"]}}
+]}

@@ -1,0 +1,76 @@
+// =============================================================================
+// Base : remise à zéro légère et éléments HTML nus.
+// =============================================================================
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--ac-font);
+  line-height: var(--ac-line-height);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ac-color-bg);
+  color: var(--ac-color-text);
+  // Pas de surbrillance grise au toucher sur iPad et Android : l'état actif est dessiné par l'application.
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin-block: 0 var(--ac-space-3);
+}
+
+h1 {
+  font-size: var(--ac-text-2xl);
+}
+
+h2 {
+  font-size: var(--ac-text-xl);
+}
+
+h3 {
+  font-size: var(--ac-text-lg);
+}
+
+p {
+  margin-block: 0 var(--ac-space-3);
+}
+
+a {
+  color: var(--ac-color-accent);
+  text-underline-offset: 0.15em;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  padding: 0;
+}

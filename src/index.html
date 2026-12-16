@@ -1,23 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
   <title>AugCom</title>
   <base href="/">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="icon" type="image/x-icon" href="assets/images/logoAugComIcon.png">
-  <link rel="apple-touch-icon" href="assets/images/logoAugComIcon.png">
-  <link rel="manifest" href="assets/images/logoAugComIcon.png">
-  <meta name="theme-color" content="#1976d2">
-  <meta name="description" content="AugCom is an open-source Progressive Web App for Augmentative and Alternative Communication.">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="AugCom : application libre de communication alternative et améliorée (CAA), utilisable hors ligne.">
+  <!-- AugCom a ses propres thèmes blanc et noir : le navigateur ou l'extension Dark Reader n'assombrit pas le blanc. -->
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="theme-color" content="#1f5fbf">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="AugCom">
+  <script>
+    // Thème et langue du dernier affichage, posés avant le rendu pour éviter un éclair
+    // (voir ThemeService et LanguagePreferenceService).
+    try {
+      var language = localStorage.getItem('augcom.language');
+      if (language === 'fr' || language === 'en') {
+        document.documentElement.setAttribute('lang', language);
+      }
+      var theme = (localStorage.getItem('augcom.theme') || '').split(' ');
+      if (theme[0] === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.querySelector('meta[name=color-scheme]').setAttribute('content', 'dark');
+      }
+      if (theme[1] === 'high') {
+        document.documentElement.setAttribute('data-high-contrast', '');
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
-<script>
-  if (global === undefined) {
-    var global = window;
-  }
-</script>
-<app-root></app-root>
-<noscript>Please enable JavaScript to continue using this application.</noscript>
+  <app-root></app-root>
+  <noscript>AugCom nécessite JavaScript pour fonctionner. <span lang="en">AugCom requires JavaScript to run.</span></noscript>
 </body>
 </html>

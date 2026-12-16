@@ -1,0 +1,113 @@
+<div class="ac-page">
+  <h1 tabindex="-1">{{ 'boards.title' | t }}</h1>
+  <p class="ac-lead">{{ 'boards.intro' | t: {name: workspace.profile()?.name ?? ''} }}</p>
+
+  <div role="status" data-testid="boards-message">
+    @if (message(); as current) {
+      <p class="ac-message" [class.ac-message--success]="current.kind === 'success'" [class.ac-message--error]="current.kind === 'error'">
+        {{ current.key | t: current.params }}
+        @if (current.detail) {
+          <span class="ac-message__detail">{{ 'data.detail' | t: {detail: i18n.describeError(current.detail)} }}</span>
+        }
+      </p>
+    }
+  </div>
+
+  @if (workspace.state() === 'ready') {
+    <ul class="boards">
+      @for (board of workspace.boards(); track board.id) {
+        <li class="ac-card" data-testid="board-card">
+          <h2 class="boards__name">{{ board.name }}</h2>
+          <p class="boards__info">
+            @if (board.id === workspace.board()?.id) {
+              <strong data-testid="board-open">{{ 'boards.isOpen' | t }}</strong> ·
+            }
+            {{ 'boards.info' | t: {pages: board.pages.length, date: date(board.updatedAt)} }}
+          </p>
+
+          @if (isPanel(board, 'rename')) {
+            <form novalidate (submit)="rename($event, board)">
+              <div class="ac-field">
+                <label [for]="'rename-' + board.id">{{ 'boards.name' | t }}</label>
+                <input [id]="'rename-' + board.id" type="text" autocomplete="off" data-panel-focus data-testid="rename-input"
+                       [value]="name()" (input)="name.set($any($event.target).value)">
+              </div>
+              <div class="ac-actions">
+                <button type="submit" class="ac-button ac-button--primary" data-testid="rename-save"
+                        [attr.aria-disabled]="busy() || !name().trim()">{{ 'tileEditor.save' | t }}</button>
+                <button type="button" class="ac-button" (click)="closePanel()">{{ 'tileEditor.cancel' | t }}</button>
+              </div>
+            </form>
+          } @else if (isPanel(board, 'delete')) {
+            <div class="ac-message ac-message--error">
+              <p>{{ 'boards.deleteWarning' | t: {name: board.name} }}</p>
+              <div class="ac-actions">
+                <button type="button" class="ac-button ac-button--danger" data-testid="delete-confirm" [attr.aria-disabled]="busy()"
+                        (click)="remove(board)">{{ 'data.images.confirmDelete' | t }}</button>
+                <button type="button" class="ac-button" data-panel-focus (click)="closePanel()">{{ 'tileEditor.cancel' | t }}</button>
+              </div>
+            </div>
+          } @else {
+            <!-- Le nom de la grille complète le nom accessible : plusieurs cartes ont les mêmes boutons. -->
+            <div class="ac-actions">
+              <button type="button" class="ac-button ac-button--primary" data-testid="board-use" [attr.aria-disabled]="busy()"
+                      [attr.aria-label]="label('boards.use', board)" (click)="open(board, '/')">{{ 'boards.use' | t }}</button>
+              <button type="button" class="ac-button" data-testid="board-edit" [attr.aria-disabled]="busy()"
+                      [attr.aria-label]="label('edit.modify', board)" (click)="open(board, '/edition')">{{ 'edit.modify' | t }}</button>
+              <a class="ac-button" data-testid="board-print" routerLink="/impression" [queryParams]="{grille: board.id}"
+                 [attr.aria-label]="label('boards.print', board)">{{ 'boards.print' | t }}</a>
+            </div>
+            <details class="ac-details" data-testid="board-more" [open]="moreOpen() === board.id" (toggle)="toggleMore($event, board)">
+              <summary [attr.aria-label]="label('boards.more', board)">{{ 'boards.more' | t }}</summary>
+              <div class="ac-actions">
+                <button type="button" class="ac-button" data-testid="board-rename" [attr.data-rename]="board.id"
+                        [attr.aria-label]="label('boards.rename', board)" (click)="openPanel(board, 'rename')">{{ 'boards.rename' | t }}</button>
+                <button type="button" class="ac-button" data-testid="board-duplicate" [attr.aria-disabled]="busy()"
+                        [attr.aria-label]="label('edit.duplicate', board)" (click)="duplicate(board)">{{ 'edit.duplicate' | t }}</button>
+                <button type="button" class="ac-button" data-testid="board-export" [attr.aria-disabled]="busy()"
+                        [attr.aria-label]="label('boards.export', board)" (click)="export(board)">{{ 'boards.export' | t }}</button>
+                <button type="button" class="ac-button" data-testid="board-spreadsheet" [attr.aria-disabled]="busy()"
+                        [attr.aria-label]="label('boards.spreadsheet', board)" (click)="exportSpreadsheet(board)">{{ 'boards.spreadsheet' | t }}</button>
+                @if (workspace.boards().length > 1) {
+                  <button type="button" class="ac-button" data-testid="board-delete" [attr.data-delete]="board.id"
+                          [attr.aria-label]="label('edit.delete', board)" (click)="openPanel(board, 'delete')">{{ 'edit.delete' | t }}</button>
+                }
+              </div>
+            </details>
+          }
+        </li>
+      }
+    </ul>
+
+    <section class="ac-card" aria-labelledby="boards-new">
+      <h2 id="boards-new">{{ 'boards.new' | t }}</h2>
+      <form novalidate (submit)="create($event)">
+        <div class="ac-field">
+          <label for="new-name">{{ 'boards.name' | t }}</label>
+          <input id="new-name" type="text" autocomplete="off" data-testid="new-name" [value]="newName()"
+                 (input)="newName.set($any($event.target).value)">
+        </div>
+        <fieldset class="ac-choices">
+          <legend>{{ 'boards.content' | t }}</legend>
+          @for (content of contents; track content) {
+            <label>
+              <input type="radio" name="content" [value]="content" [checked]="newContent() === content" (change)="newContent.set(content)">
+              {{ contentKey(content) | t }}
+            </label>
+          }
+        </fieldset>
+        @if (newContent() === 'words') {
+          <app-word-list-form [(form)]="wordList"/>
+        }
+        <button type="submit" class="ac-button ac-button--primary ac-button--center" data-testid="board-create"
+                [attr.aria-disabled]="!canCreate()">{{ 'boards.create' | t }}</button>
+      </form>
+    </section>
+
+    <p><a routerLink="/donnees">{{ 'boards.importLink' | t }}</a></p>
+  } @else if (workspace.state() === 'loading') {
+    <p>{{ 'data.loading' | t }}</p>
+  } @else {
+    <p class="ac-message ac-message--error" role="alert">{{ 'data.loadError' | t }}</p>
+  }
+</div>

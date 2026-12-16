@@ -1,0 +1,95 @@
+// Fenêtres de l'édition (case, page).
+.editor {
+  width: min(44rem, calc(100vw - 2 * var(--ac-space-2)));
+  max-width: none;
+  max-height: calc(100dvh - 2 * var(--ac-space-2));
+  padding: var(--ac-space-3);
+  overflow: auto;
+  // Un champ atteint au clavier ne reste pas caché derrière les boutons du bas.
+  scroll-padding-block-end: 5rem;
+  border: var(--ac-border-width) solid var(--ac-color-border-strong);
+  border-radius: var(--ac-radius-lg);
+  background: var(--ac-color-surface-raised);
+  color: var(--ac-color-text);
+  box-shadow: var(--ac-shadow-lg);
+
+  &::backdrop {
+    background: var(--ac-color-overlay);
+  }
+}
+
+// « Enregistrer » reste visible en bas de la fenêtre, quelle que soit la position du défilement.
+.editor__actions {
+  position: sticky;
+  inset-block-end: calc(-1 * var(--ac-space-3));
+  margin: var(--ac-space-3) calc(-1 * var(--ac-space-3)) calc(-1 * var(--ac-space-3));
+  padding: var(--ac-space-2) var(--ac-space-3);
+  border-block-start: var(--ac-border-width) solid var(--ac-color-border);
+  background: var(--ac-color-surface-raised);
+}
+
+.group {
+  min-width: 0;
+  margin: 0 0 var(--ac-space-3);
+  padding: var(--ac-space-3);
+  border: var(--ac-border-width) solid var(--ac-color-border);
+  border-radius: var(--ac-radius);
+
+  legend {
+    padding: 0 var(--ac-space-1);
+    font-weight: 600;
+  }
+}
+
+details {
+  margin-block-end: var(--ac-space-2);
+}
+
+.forms {
+  margin-block-end: var(--ac-space-3);
+}
+
+.image,
+.row,
+.color {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ac-space-2) var(--ac-space-3);
+  align-items: center;
+}
+
+.image {
+  margin-block-end: var(--ac-space-3);
+
+  img {
+    width: 6rem;
+    height: 6rem;
+    border-radius: var(--ac-radius-sm);
+    background: var(--ac-color-picto-bg);
+    object-fit: contain;
+  }
+}
+
+.check {
+  display: inline-flex;
+  gap: var(--ac-space-2);
+  align-items: center;
+  min-height: var(--ac-target-min);
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--ac-color-accent);
+  }
+}
+
+input[type='color'] {
+  width: 4rem;
+  height: var(--ac-target-min);
+  padding: 2px;
+  border: var(--ac-border-width) solid var(--ac-color-border-strong);
+  border-radius: var(--ac-radius);
+  background: var(--ac-color-surface);
+}

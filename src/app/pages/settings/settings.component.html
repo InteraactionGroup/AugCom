@@ -1,0 +1,148 @@
+<div class="ac-page">
+  <h1 tabindex="-1">{{ 'settings.title' | t }}</h1>
+  <p class="ac-lead">{{ 'settings.intro' | t }}</p>
+
+  @if (workspace.state() === 'ready') {
+    <p class="save-status" aria-live="polite">{{ saveKey() | t }}</p>
+
+    <section class="ac-card" aria-labelledby="settings-appearance">
+      <h2 id="settings-appearance">{{ 'settings.appearance' | t }}</h2>
+
+      <fieldset class="ac-choices" data-testid="theme">
+        <legend>{{ 'settings.theme' | t }}</legend>
+        @for (theme of themes; track theme) {
+          <label>
+            <input type="radio" name="theme" [value]="theme" [checked]="settings().display.theme === theme"
+                   (change)="setDisplay('theme', theme)">
+            {{ key('settings.theme', theme) | t }}
+          </label>
+        }
+        <label>
+          <input type="checkbox" data-testid="high-contrast" [checked]="settings().display.highContrast"
+                 (change)="setDisplay('highContrast', $any($event.target).checked)">
+          {{ 'settings.highContrast' | t }}
+        </label>
+      </fieldset>
+
+      <fieldset class="ac-choices">
+        <legend>{{ 'settings.tileContent' | t }}</legend>
+        @for (content of tileContents; track content) {
+          <label>
+            <input type="radio" name="tileContent" [value]="content" [checked]="settings().display.tileContent === content"
+                   (change)="setDisplay('tileContent', content)">
+            {{ key('settings.tileContent', content) | t }}
+          </label>
+        }
+      </fieldset>
+
+      <div class="ac-field">
+        <label for="image-position">{{ 'settings.imagePosition' | t }}</label>
+        <select id="image-position" (change)="setDisplay('imagePosition', $any(valueOf($event)))">
+          @for (position of imagePositions; track position) {
+            <option [value]="position" [selected]="settings().display.imagePosition === position">
+              {{ key('settings.imagePosition', position) | t }}
+            </option>
+          }
+        </select>
+      </div>
+
+      <div class="ac-field">
+        <label for="font-size">{{ 'settings.fontSize' | t: {size: settings().display.fontSizePx} }}</label>
+        <input id="font-size" type="range" min="10" max="48" step="1" [value]="settings().display.fontSizePx"
+               (input)="setDisplay('fontSizePx', numberOf($event))">
+      </div>
+    </section>
+
+    <section class="ac-card" aria-labelledby="settings-speech">
+      <h2 id="settings-speech">{{ 'settings.speech' | t }}</h2>
+      @if (!speech.supported) {
+        <p class="ac-message ac-message--error" role="note">{{ 'comm.speechUnsupported' | t }}</p>
+      } @else {
+        <p class="ac-field__hint">{{ 'settings.speechLanguage' | t }}</p>
+        <div class="ac-field">
+          <label for="voice">{{ 'settings.voice' | t }}</label>
+          <select id="voice" data-testid="voice" (change)="setVoice(valueOf($event) || null)">
+            <option value="" [selected]="selectedVoice() === null">{{ 'settings.voice.default' | t }}</option>
+            @for (voice of voices(); track voice.uri) {
+              <option [value]="voice.uri" [selected]="selectedVoice() === voice.uri" translate="no">
+                {{ voice.name }} ({{ voice.lang }})
+              </option>
+            }
+          </select>
+        </div>
+        @if (speech.voices().length > 0 && voices().length === 0) {
+          <p class="ac-message ac-message--error" role="note">{{ 'settings.voice.none' | t }}</p>
+        }
+        <div class="ac-field">
+          <label for="volume">{{ 'settings.volume' | t: {value: percent(settings().speech.volume)} }}</label>
+          <input id="volume" type="range" min="0" max="100" step="5" [value]="percent(settings().speech.volume)"
+                 (input)="setSpeech('volume', numberOf($event) / 100)">
+        </div>
+        <div class="ac-field">
+          <label for="rate">{{ 'settings.rate' | t: {value: decimal(settings().speech.rate)} }}</label>
+          <input id="rate" type="range" min="0.5" max="2" step="0.1" [value]="settings().speech.rate"
+                 (input)="setSpeech('rate', numberOf($event))">
+        </div>
+        <div class="ac-field">
+          <label for="pitch">{{ 'settings.pitch' | t: {value: decimal(settings().speech.pitch)} }}</label>
+          <input id="pitch" type="range" min="0" max="2" step="0.1" [value]="settings().speech.pitch"
+                 (input)="setSpeech('pitch', numberOf($event))">
+        </div>
+        <button type="button" class="ac-button ac-button--center" (click)="testVoice()">{{ 'settings.testVoice' | t }}</button>
+      }
+    </section>
+
+    <section class="ac-card" aria-labelledby="settings-selection">
+      <h2 id="settings-selection">{{ 'settings.selection' | t }}</h2>
+      <div class="ac-field">
+        <label for="long-press">{{ 'settings.longPress' | t: {value: decimal(settings().selection.longPressMs / 1000)} }}</label>
+        <input id="long-press" type="range" min="300" max="3000" step="100" [value]="settings().selection.longPressMs"
+               (input)="setSelection('longPressMs', numberOf($event))">
+      </div>
+      <div class="ac-field">
+        <label for="double-click">{{ 'settings.doubleClick' | t: {value: decimal(settings().selection.doubleClickMs / 1000)} }}</label>
+        <input id="double-click" type="range" min="150" max="1000" step="50" [value]="settings().selection.doubleClickMs"
+               (input)="setSelection('doubleClickMs', numberOf($event))">
+      </div>
+      <p class="ac-field__hint">{{ 'settings.selectionHint' | t }}</p>
+    </section>
+
+    <section class="ac-card" aria-labelledby="settings-grammar">
+      <h2 id="settings-grammar">{{ 'settings.grammar' | t }}</h2>
+      <div class="ac-choices">
+        <label>
+          <input type="checkbox" data-testid="agreement" [checked]="settings().grammar.agreement"
+                 (change)="setAgreement($any($event.target).checked)">
+          {{ 'settings.agreement' | t }}
+        </label>
+      </div>
+      <p class="ac-field__hint">{{ 'settings.agreementHint' | t }}</p>
+    </section>
+
+    <section class="ac-card" aria-labelledby="settings-editing">
+      <h2 id="settings-editing">{{ 'settings.editing' | t }}</h2>
+      <div class="ac-choices">
+        <label>
+          <input type="checkbox" data-testid="edit-button" [checked]="settings().editing.showButton"
+                 (change)="setEditButton($any($event.target).checked)">
+          {{ 'settings.editButton' | t }}
+        </label>
+      </div>
+      <p class="ac-field__hint">{{ 'settings.editButtonHint' | t }}</p>
+      <a class="ac-button" routerLink="/edition">{{ 'comm.nav.edit' | t }}</a>
+    </section>
+
+    <section class="ac-card" aria-labelledby="settings-palettes" data-testid="palettes">
+      <h2 id="settings-palettes">{{ 'palettes.title' | t }}</h2>
+      <p>{{ 'palettes.intro' | t }}</p>
+      <details class="ac-details" data-testid="palettes-details">
+        <summary>{{ 'palettes.manage' | t }}</summary>
+        <app-palettes/>
+      </details>
+    </section>
+  } @else if (workspace.state() === 'loading') {
+    <p role="status">{{ 'data.loading' | t }}</p>
+  } @else {
+    <p class="ac-message ac-message--error" role="alert">{{ 'data.loadError' | t }}</p>
+  }
+</div>

@@ -1,0 +1,51 @@
+<a class="skip-link" href="#main-content" (click)="$event.preventDefault(); main.focus()">{{ 'app.skipLink' | t }}</a>
+
+<header class="app-header">
+  <a class="app-header__brand" routerLink="/" [attr.aria-label]="'app.homeLink' | t">
+    <img src="images/logo-augcom.png" alt="" width="40" height="31">
+    <span class="app-header__name">{{ 'common.app' | t }}</span>
+  </a>
+
+  <nav class="app-header__nav" [attr.aria-label]="'app.nav.label' | t">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}" ariaCurrentWhenActive="page">
+      {{ 'app.nav.communication' | t }}
+    </a>
+    <a routerLink="/grilles" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'app.nav.boards' | t }}</a>
+    <a routerLink="/profils" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'app.nav.profiles' | t }}</a>
+    <a routerLink="/reglages" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'app.nav.settings' | t }}</a>
+    <a routerLink="/donnees" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'app.nav.data' | t }}</a>
+    <a routerLink="/aide" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'app.nav.help' | t }}</a>
+  </nav>
+
+  <div class="app-header__tools">
+    <button type="button" class="ac-button ac-button--icon" data-testid="theme-toggle" [attr.aria-label]="'app.darkTheme' | t"
+            [title]="(theme.dark() ? 'app.toLight' : 'app.toDark') | t" [attr.aria-pressed]="theme.dark()"
+            [attr.aria-disabled]="!theme.available()" (click)="theme.toggle()">
+      <app-icon [name]="theme.dark() ? 'moon' : 'sun'"/>
+    </button>
+    <div class="app-header__languages" role="group" [attr.aria-label]="'app.language.label' | t">
+    @for (language of languages; track language) {
+      <button type="button" class="ac-button" [attr.lang]="language" [attr.aria-pressed]="i18n.language() === language"
+              [attr.aria-label]="languageKey(language) | t" (click)="selectLanguage(language)">
+        <span class="language-full" aria-hidden="true">{{ languageKey(language) | t }}</span>
+        <span class="language-short" aria-hidden="true">{{ language.toUpperCase() }}</span>
+      </button>
+    }
+    </div>
+  </div>
+</header>
+
+<main id="main-content" class="app-main" tabindex="-1" #main>
+  <router-outlet/>
+</main>
+
+@if (!fullBleed()) {
+  <footer class="app-footer">
+    <p>{{ 'app.footer.privacy' | t }}</p>
+    <p>
+      <a routerLink="/a-propos">{{ 'app.footer.about' | t }}</a>
+      ·
+      <a href="https://github.com/InteraactionGroup/AugCom" target="_blank" rel="noopener">{{ 'app.footer.source' | t }}</a>
+    </p>
+  </footer>
+}

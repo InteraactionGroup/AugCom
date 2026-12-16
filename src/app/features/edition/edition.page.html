@@ -1,0 +1,130 @@
+@switch (workspace.state()) {
+  @case ('loading') {
+    <div class="ac-page">
+      <h1 tabindex="-1">{{ 'title.edition' | t }}</h1>
+      <p role="status">{{ 'comm.loading' | t }}</p>
+    </div>
+  }
+  @case ('error') {
+    <div class="ac-page">
+      <h1 tabindex="-1">{{ 'title.edition' | t }}</h1>
+      <div class="ac-message ac-message--error" role="alert"><p>{{ 'comm.loadError' | t }}</p></div>
+      <p><a routerLink="/donnees">{{ 'comm.loadErrorLink' | t }}</a></p>
+    </div>
+  }
+  @case ('ready') {
+    @if (state.page(); as page) {
+      <h1 class="ac-sr-only" tabindex="-1">{{ 'edit.title' | t: {page: page.name} }}</h1>
+      <div class="edit-head">
+        <div class="edit-head__page">
+          <label for="edit-page">{{ 'edit.page' | t }}</label>
+          <select id="edit-page" data-testid="edit-page" (change)="openPage($any($event.target).value)">
+            @for (item of state.pages(); track item.id) {
+              <option [value]="item.id" [selected]="item.id === page.id">{{ item.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="menu" #menu (keydown.escape)="closeMenu(true)" (focusout)="menuFocusOut($event)">
+          <button #menuButton type="button" class="ac-button" data-testid="page-menu" aria-controls="page-menu"
+                  [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+            <span>{{ 'edit.pageMenu' | t }}</span><app-icon name="down"/>
+          </button>
+          <ul id="page-menu" class="menu__list" [hidden]="!menuOpen()">
+            <li>
+              <button type="button" class="menu__item" data-testid="page-settings" (click)="editPage(false)">
+                <app-icon name="settings"/>
+                <span>{{ 'edit.pageSettings' | t }}<small>{{ 'edit.pageSettingsHint' | t }}</small></span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="menu__item" data-testid="page-add" (click)="editPage(true)">
+                <app-icon name="addPage"/>
+                <span>{{ 'edit.pageAdd' | t }}<small>{{ 'edit.pageAddHint' | t }}</small></span>
+              </button>
+            </li>
+            <li>
+              <a class="menu__item" data-testid="page-print" routerLink="/impression" [queryParams]="{grille: workspace.board()?.id}">
+                <app-icon name="print"/>
+                <span>{{ 'edit.print' | t }}<small>{{ 'edit.printHint' | t }}</small></span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <button type="button" class="ac-button ac-button--icon edit-head__undo" data-testid="edit-undo" [attr.aria-disabled]="!state.canUndo()"
+                [attr.aria-label]="'edit.undo' | t" [title]="'edit.undo' | t" (click)="undo()">
+          <app-icon name="undo"/>
+        </button>
+        <a class="ac-button ac-button--primary" routerLink="/" data-testid="edit-done">
+          <app-icon name="check"/><span>{{ 'edit.done' | t }}</span>
+        </a>
+      </div>
+
+      <div class="edit-tools">
+        <p class="edit-status" role="status" data-testid="edit-status">{{ status().key | t: status().params }}</p>
+        <div class="edit-tools__buttons" role="group" [attr.aria-label]="'edit.toolbar' | t">
+          <!-- Seules les commandes utilisables sont montrées : celles d'une case apparaissent quand elle est choisie. -->
+          @if (state.selectedTiles().length) {
+            <button type="button" class="ac-button tool tool--main" data-testid="edit-modify" (click)="modify()">
+              <app-icon name="edit"/><span>{{ 'edit.modify' | t }}</span>
+            </button>
+            @if (state.selected()) {
+              <button type="button" class="ac-button tool" data-testid="edit-move" [attr.aria-pressed]="state.moving()" (click)="toggleMove()">
+                <app-icon name="move"/><span>{{ 'edit.move' | t }}</span>
+              </button>
+              <button type="button" class="ac-button tool" data-testid="edit-duplicate" (click)="duplicate()">
+                <app-icon name="duplicate"/><span>{{ 'edit.duplicate' | t }}</span>
+              </button>
+            }
+            <button type="button" class="ac-button tool tool--danger" data-testid="edit-delete" (click)="remove()">
+              <app-icon name="clear"/><span>{{ 'edit.delete' | t }}</span>
+            </button>
+          }
+          @if (state.multiple()) {
+            <button type="button" class="ac-button tool" data-testid="edit-select-all" (click)="selectAll()">
+              <app-icon name="check"/><span>{{ 'edit.selectAll' | t }}</span>
+            </button>
+          }
+          <button type="button" class="ac-button tool" data-testid="edit-multiple" [attr.aria-pressed]="state.multiple()" (click)="toggleMultiple()">
+            <app-icon name="selectMany"/><span>{{ 'edit.multiple' | t }}</span>
+          </button>
+        </div>
+      </div>
+
+      @if (workspace.saveStatus() === 'error') {
+        <p class="ac-message ac-message--error" role="alert">{{ 'save.error' | t }}</p>
+      }
+
+      <div class="board" data-testid="edit-board" role="group" [attr.aria-label]="'edit.board' | t: {page: page.name}"
+           [style.grid-template-columns]="'repeat(' + page.columns + ', minmax(0, 1fr))'"
+           [style.grid-template-rows]="'repeat(' + page.rows + ', minmax(var(--ac-target-min), 1fr))'"
+           [style.gap.px]="page.gap" [style.background-color]="page.background"
+           (keydown)="boardKeyDown($event)" (focusin)="boardFocusIn($event)">
+        @for (area of areas(); track area.id) {
+          @if (area.tile; as tile) {
+            <app-edit-tile [tile]="tile" [settings]="workspace.settings()" [focusable]="area.id === focusableId()"
+                           [selected]="state.isSelected(tile.id)" [style.grid-area]="gridArea(area)"
+                           (choose)="choose(area)"/>
+          } @else {
+            <button type="button" class="empty" [attr.data-area-id]="area.id" [tabIndex]="area.id === focusableId() ? 0 : -1"
+                    [style.grid-area]="gridArea(area)" (click)="choose(area)"
+                    [attr.aria-label]="(state.moving() ? 'edit.emptyTarget' : 'edit.empty') | t: {row: area.y + 1, column: area.x + 1}">
+              <app-icon [name]="state.moving() ? 'move' : 'add'"/>
+            </button>
+          }
+        }
+      </div>
+
+      @if (editingPage(); as target) {
+        <app-page-editor [page]="target.page" [isNew]="target.isNew" [isHome]="target.isHome" [folders]="target.folders"
+                         (saved)="savePage($event)" (deleted)="deletePage()" (cancelled)="closePageEditor()"/>
+      }
+      @if (editingMany(); as tiles) {
+        <app-tiles-editor [tiles]="tiles" (saved)="saveMany($event)" (cancelled)="closeManyEditor()"/>
+      }
+      @if (editing(); as target) {
+        <app-tile-editor [tile]="target.tile" [isNew]="target.isNew" [page]="page" [pages]="state.pages()"
+                         (saved)="saveTile($event)" (cancelled)="closeEditor()"/>
+      }
+    }
+  }
+}

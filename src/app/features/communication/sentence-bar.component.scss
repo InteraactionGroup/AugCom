@@ -1,0 +1,101 @@
+:host {
+  display: block;
+}
+
+.sentence {
+  display: flex;
+  gap: var(--ac-space-2);
+  align-items: stretch;
+  padding: var(--ac-space-2);
+  border-block-end: var(--ac-border-width) solid var(--ac-color-border);
+  background: var(--ac-color-sentence-bg);
+}
+
+.sentence__words {
+  display: flex;
+  flex: 1;
+  gap: var(--ac-space-1);
+  align-items: stretch;
+  min-width: 0;
+  min-height: calc(var(--ac-target-large) + var(--ac-space-3));
+  margin: 0;
+  padding: var(--ac-space-1);
+  overflow-x: auto;
+  border: var(--ac-border-width) solid var(--ac-color-border-strong);
+  border-radius: var(--ac-radius);
+  background: var(--ac-color-surface);
+  list-style: none;
+  scroll-behavior: smooth;
+
+  li {
+    display: flex;
+    flex: none;
+  }
+}
+
+.sentence__word {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: var(--ac-target-large);
+  padding: var(--ac-space-1);
+  border: var(--ac-border-width) solid var(--ac-color-border);
+  border-radius: var(--ac-radius-sm);
+  background: var(--ac-color-surface-alt);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  img {
+    width: auto;
+    height: 2.5rem;
+    border-radius: 2px;
+    background: var(--ac-color-picto-bg);
+    object-fit: contain;
+  }
+}
+
+.sentence__words .sentence__empty {
+  // L'invite passe à la ligne au lieu de déborder (la liste défile jusqu'à la fin).
+  flex: 1 1 auto;
+  align-items: center;
+  min-width: 0;
+  padding-inline: var(--ac-space-2);
+  color: var(--ac-color-text-muted);
+}
+
+.sentence__actions {
+  display: flex;
+  flex: none;
+  gap: var(--ac-space-2);
+  align-items: center;
+}
+
+.sentence__label {
+  font-size: var(--ac-text-sm);
+}
+
+.sentence__notice {
+  margin: 0;
+  padding: var(--ac-space-1) var(--ac-space-3);
+  background: var(--ac-color-danger-subtle);
+  font-size: var(--ac-text-sm);
+}
+
+// Téléphone en portrait : les boutons passent sous la phrase.
+@media (max-width: 40rem) {
+  .sentence {
+    flex-wrap: wrap;
+  }
+
+  .sentence__words {
+    flex-basis: 100%;
+  }
+
+  .sentence__actions {
+    flex: 1;
+    justify-content: flex-end;
+  }
+}
