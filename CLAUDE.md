@@ -93,7 +93,7 @@ Chaque phase est validée par l'utilisateur avant la suivante.
 3. **Interface** : système de design par jetons, thèmes, priorité tablette, un seul système de style. *Commitée le 14/12/2026 (a65ac088) avec l'écran de communication, CI verte.*
 4. **Accessibilité** : clavier complet, gestion du focus, grandes cibles, contrôles automatiques, `docs/ACCESSIBILITE.md` (défilement pour contacteur : fonction nouvelle, non retenue pour l'instant). *Commitée le 14/12/2026 (0aeb2b7e), CI verte ; tests avec lecteurs d'écran à faire à la main.*
 5. **Traduction** : préférence de langue enregistrée, langue de la synthèse vocale suivant celle de l'interface. *Commitée le 14/12/2026 (96f328a0), CI verte.*
-6. **Performance et PWA** : paquet de pictogrammes, index chargés à la demande, recherche dans un Web Worker, manifest, service worker, mentions des licences. *Commitée le 14/12/2026 (d65ab35f), CI verte ; licences `toConfirm` à vérifier avant de publier le paquet.*
+6. **Performance et PWA** : paquet de pictogrammes, index chargés à la demande, recherche dans un Web Worker, manifest, service worker, mentions des licences. *Commitée le 14/12/2026 (d65ab35f), CI verte ; licences vérifiées le 16/12/2026 (`MODERNISATION.md` § 6) : seule Parler Pictos attend un accord écrit du RÉCIT avant publication.*
 7. **Documentation utilisateur** : guide et lexique dans l'application, site de présentation. *Commitée le 14/12/2026 (07cf4f83, correctif 357d762a), CI verte ; pages du site prêtes dans `docs/site/`, à publier sur `gh-pages` au déploiement de la 2.0.*
 
 Le report des fonctions de la v1 (communication, édition, utilisateurs, imports, exports…) se fait au fil de ces phases.

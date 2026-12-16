@@ -6,8 +6,8 @@
       "name": "Mulberry Symbols",
       "source": "libs/mulberry-symbols",
       "index": {"kind": "mulberry-svg", "info": "symbol-info.json", "french": "mulberry-symbols-lcc.json"},
-      "attribution": "Mulberry Symbols, Garry Paxton (mulberrysymbols.org), licence CC BY-SA 2.0 UK.",
-      "license": {"name": "CC BY-SA 2.0 UK", "url": "https://creativecommons.org/licenses/by-sa/2.0/uk/"},
+      "attribution": "Mulberry Symbols, Steve Lee et Garry Paxton (mulberrysymbols.org), licence CC BY-SA 4.0.",
+      "license": {"name": "CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/"},
       "url": "https://mulberrysymbols.org/",
       "commercialUse": true,
       "toConfirm": false
@@ -17,8 +17,8 @@
       "name": "Mulberry Symbols (PNG)",
       "source": "libs/mulberry-symbols-lcc",
       "index": {"kind": "dictionary", "file": "mulberry-symbols-lcc.json"},
-      "attribution": "Mulberry Symbols, Garry Paxton (mulberrysymbols.org), licence CC BY-SA 2.0 UK.",
-      "license": {"name": "CC BY-SA 2.0 UK", "url": "https://creativecommons.org/licenses/by-sa/2.0/uk/"},
+      "attribution": "Mulberry Symbols, Steve Lee et Garry Paxton (mulberrysymbols.org), licence CC BY-SA 4.0.",
+      "license": {"name": "CC BY-SA 4.0", "url": "https://creativecommons.org/licenses/by-sa/4.0/"},
       "url": "https://mulberrysymbols.org/",
       "commercialUse": true,
       "toConfirm": false
@@ -32,7 +32,7 @@
       "license": {"name": "CC BY-NC-SA 4.0", "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"},
       "url": "https://arasaac.org/",
       "commercialUse": false,
-      "toConfirm": true
+      "toConfirm": false
     },
     {
       "id": "FR_Noir_et_blanc_pictogrammes",
@@ -43,7 +43,7 @@
       "license": {"name": "CC BY-NC-SA 4.0", "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"},
       "url": "https://arasaac.org/",
       "commercialUse": false,
-      "toConfirm": true
+      "toConfirm": false
     },
     {
       "id": "arasaac",
@@ -54,7 +54,7 @@
       "license": {"name": "CC BY-NC-SA 4.0", "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"},
       "url": "https://arasaac.org/",
       "commercialUse": false,
-      "toConfirm": true
+      "toConfirm": false
     },
     {
       "id": "sclera",
@@ -65,29 +65,29 @@
       "license": {"name": "CC BY-NC 2.0 BE", "url": "https://creativecommons.org/licenses/by-nc/2.0/be/"},
       "url": "https://www.sclera.be/",
       "commercialUse": false,
-      "toConfirm": true
+      "toConfirm": false
     },
     {
       "id": "parlerpictos",
       "name": "Parler Pictos",
       "source": "libs/parlerpictos",
       "index": {"kind": "dictionary", "file": "parlerpictos.json"},
-      "attribution": "Parler Pictos (recitas.ca/parlerpictos).",
+      "attribution": "Parlerpictos, CSCOE et RÉCIT (parlerpictos.recitas.ca), licence CC BY-NC-SA 4.0.",
       "license": {"name": "CC BY-NC-SA 4.0", "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/"},
-      "url": "http://recitas.ca/parlerpictos/",
+      "url": "https://parlerpictos.recitas.ca/",
       "commercialUse": false,
       "toConfirm": true
     },
     {
       "id": "fontawesome",
-      "name": "Font Awesome Free",
+      "name": "Font Awesome 4",
       "source": "libs/fontawesome",
       "index": {"kind": "dictionary", "file": "fontawesome.json"},
-      "attribution": "Icônes Font Awesome Free, Fonticons, Inc. (fontawesome.com), licence CC BY 4.0.",
-      "license": {"name": "CC BY 4.0", "url": "https://creativecommons.org/licenses/by/4.0/"},
-      "url": "https://fontawesome.com/",
+      "attribution": "Font Awesome 4 par Dave Gandy (fontawesome.com), licence SIL OFL 1.1. Les logos de marques appartiennent à leurs propriétaires.",
+      "license": {"name": "SIL OFL 1.1", "url": "https://openfontlicense.org/"},
+      "url": "https://fontawesome.com/v4/",
       "commercialUse": true,
-      "toConfirm": true
+      "toConfirm": false
     }
   ]
 }

@@ -28,7 +28,7 @@ node scripts/pictogrammes/build-pack.mjs --libs mulberry-symbols --out public/pi
 - Types d'index repris : `dictionary` (format LifeCompanion : `images[{id, nm, kws}]`, fichier `<id>.png`), `word-list` (`FR_*` : nom de fichier = mot), `mulberry-svg` (`symbol-info.json` en anglais ; mots-clés français repris de l'index LifeCompanion, rangé dans le même ordre, chaque paire vérifiée par le nom anglais).
 - Seules les images présentes à la fois dans l'index et sur le disque sont reprises ; les doublons d'index sont fusionnés. Les fichiers vides (0 octet) sont ignorés. Bilan du 16/12/2026 : 49 493 images, 1 499 Mo ; 3 363 images vides dans ARASAAC en couleurs ; 27 images ARASAAC indexées absentes du disque ; 272 doublons dans Parler Pictos.
 - Une image déjà copiée (même taille) n'est pas recopiée.
-- Pour distribuer : compresser le dossier `pictogrammes/` en `.zip`. **[à faire]** licences marquées `toConfirm` à vérifier avant toute publication (le script le rappelle) ; le `LICENSE.txt` de Mulberry dans la v1 est vide.
+- Pour distribuer : compresser le dossier `pictogrammes/` en `.zip`. Licences vérifiées le 16/12/2026 (`docs/suivi/MODERNISATION.md` § 6). **[à faire]** Parler Pictos reste marquée `toConfirm` (le script le rappelle) : sans accord du RÉCIT, la laisser hors du paquet publié avec `--libs`.
 - **[qualité]** les mots-clés français des index LifeCompanion sont souvent des traductions automatiques (« A » → « une », « lower case » → « un boîtier inférieur ») : repris tels quels, à corriger à la source si besoin.
 
 ## Recherche

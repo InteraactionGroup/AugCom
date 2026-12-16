@@ -127,7 +127,7 @@ export function createStarterBoard(profileId: string, language: Language): Board
     homePageId: pageIds.get('home')!,
     pages,
     // Licence de Mulberry Symbols (Steve Lee) à confirmer lors de la constitution du paquet de pictogrammes.
-    metadata: {author: 'AugCom', license: 'CC BY-SA 2.0 UK', libraries: [LIBRARY]},
+    metadata: {author: 'AugCom', license: 'CC BY-SA 4.0', libraries: [LIBRARY]},
   };
 }
 

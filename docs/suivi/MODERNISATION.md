@@ -147,7 +147,7 @@ Phase 1 commitée (425051d2) et poussée le 14/12/2026.
 - Tests : 110/110 (11 fichiers) ; E2E 18/18 dans Chrome 159, Edge 159, Firefox 158 (nouveaux : manifeste, recherche dans le worker, rechargement sans réseau) ; aussi 18/18 dans Chrome avec le vrai paquet partiel (Mulberry, Parler Pictos, Font Awesome).
 
 **Reste à faire / à décider :**
-- confirmer les licences marquées `toConfirm` (ARASAAC, Sclera, Parler Pictos, Font Awesome) avant de publier le paquet ; `LICENSE.txt` de Mulberry vide dans la v1 ;
+- *(fait le 16/12/2026, § 6 ; reste Parler Pictos)* confirmer les licences marquées `toConfirm` (ARASAAC, Sclera, Parler Pictos, Font Awesome) avant de publier le paquet ; `LICENSE.txt` de Mulberry vide dans la v1 ;
 - où publier le paquet (1,5 Go : préversion GitHub, serveur `lig-augcom.imag.fr`…) ;
 - icônes : le logo source fait 319 px, un logo vectoriel donnerait des icônes plus nettes ;
 - mots-clés français LifeCompanion de qualité inégale (traductions automatiques) ;
@@ -197,7 +197,7 @@ Bilan des tests : 115/115 unitaires ; E2E 19/19 dans Chrome, Edge et Firefox.
 
    Chaque report met l'aide à jour.
 2. **Pictogrammes** :
-   - confirmer les licences marquées `toConfirm` ;
+   - licences : vérifiées le 16/12/2026 (§ 6), reste l'accord du RÉCIT pour Parler Pictos ;
    - choisir l'hébergement du paquet (1,5 Go) ;
    - construire le paquet complet.
 3. **Vérifications manuelles** :
@@ -382,7 +382,7 @@ Vérifié le 15/12/2026 : PDF produits avec Chrome en A4 paysage (relu) et portr
 
 **À faire à la main** : impression sur une vraie imprimante, depuis Firefox et l'iPad ; AugCom sur iPad et Android ; lecteurs d'écran.
 
-**À décider avant le déploiement** : hébergement du paquet de pictogrammes (1,5 Go), licences `toConfirm`, confirmation d'ARASAAC, publication de `docs/site/` sur `gh-pages`, essai sur le serveur sous `/stable/`.
+**À décider avant le déploiement** : hébergement du paquet de pictogrammes (1,5 Go), accord du RÉCIT pour Parler Pictos (§ 6), publication de `docs/site/` sur `gh-pages`, essai sur le serveur sous `/stable/`.
 
 ## 3 octodecies. Import TD Snap (commité le 16/12/2026)
 
@@ -566,6 +566,24 @@ Les questions du 14/12/2026 ont reçu une réponse (voir Décisions). Restent :
 - Autres bibliothèques à vérifier de la même façon avant de les distribuer : Sclera (CC BY-NC annoncée), Mulberry (CC BY-SA, `LICENSE.txt` présent), ParlerPictos, Font Awesome.
 
 **Recommandé** : confirmer auprès d'ARASAAC (<https://aulaabierta.arasaac.org/en/contact_us>) l'usage dans une application libre GPL et la version exacte de la licence.
+
+### Vérification de toutes les bibliothèques (16/12/2026)
+
+Pages des auteurs lues ce jour, archives de web.archive.org pour les anciennes versions. Lecture des textes, pas un avis juridique.
+
+| Bibliothèque | Licence retenue | Source | Publiable |
+|---|---|---|---|
+| Mulberry (SVG et PNG) | CC BY-SA 4.0 (2.0 UK jusqu'à janvier 2019) | `LICENSE.txt` du dépôt `mulberrysymbols/mulberry-symbols` et son historique | oui |
+| ARASAAC (3 jeux) | CC BY-NC-SA (4.0 d'après le lien de l'Aula Abierta) | notice jointe aux images, <https://aulaabierta.arasaac.org/en/terms-of-use>, textes du site arasaac.org | oui, sans usage commercial |
+| Sclera | CC BY-NC 2.0 BE | <https://www.sclera.be/fr/picto/copyright> | oui, sans usage commercial |
+| Font Awesome 4 | SIL OFL 1.1 (polices), et non CC BY 4.0 qui vaut pour les versions 5 et suivantes | <https://fontawesome.com/v4/license/> | oui ; logos de marques seulement pour désigner la marque |
+| Parler Pictos | CC BY-NC-SA 4.0 **à confirmer** | voir ci-dessous | **attendre l'accord** |
+
+- **Version de Font Awesome (déduit)** : les icônes présentes (Gratipay, Viacoin, MaxCDN…) sont celles de la série 4.
+- **Parler Pictos (fait)** : la page d'accueil archivée en mai 2020 renvoyait à CC BY-NC-SA 4.0 ; ce lien n'y est plus en mai 2022. Le site actuel annonce à la fois des ressources « libres et gratuites, sans exception », « Tous droits réservés » et des conditions générales qui interdisent toute reproduction sans accord écrit. Une licence Creative Commons ne se retire pas pour les copies déjà reçues, mais rien ne prouve que nos fichiers datent de cette période (ajoutés à la v1 en juin 2022). Demander un accord écrit au RÉCIT ; d'ici là, ne pas publier cette bibliothèque.
+- **Sclera** : un usage commercial demande un accord signé ; AugCom est gratuit.
+- **ARASAAC** : accord non nécessaire d'après la licence pour un usage non commercial avec mention ; les prévenir reste une courtoisie utile.
+- **Mentions** : affichées dans « À propos », sur les impressions et dans `LICENCES.md` du paquet.
 
 ## 7. Anomalies relevées en route (non corrigées)
 
