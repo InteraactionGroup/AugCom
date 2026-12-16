@@ -63,7 +63,7 @@ export const HELP_SECTIONS: HelpSection[] = [
     id: 'grilles',
     title: 'help.boards.title',
     paragraphs: ['help.boards.p1'],
-    list: ['help.boards.new', 'help.boards.duplicate', 'help.boards.export', 'help.boards.delete'],
+    list: ['help.boards.new', 'help.boards.duplicate', 'help.boards.export', 'help.boards.print', 'help.boards.delete'],
     link: {route: '/grilles', label: 'help.boards.link'},
   },
   {

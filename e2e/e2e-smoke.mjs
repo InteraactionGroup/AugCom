@@ -250,7 +250,9 @@ async function launchFirefox(exe, profile) {
   await c.send('session.subscribe', {events: ['log.entryAdded']});
   const errorsByContext = new Map();
   c.on(msg => {
-    if (msg.method === 'log.entryAdded' && msg.params.level === 'error') {
+    // Comme dans Chrome : un pictogramme absent est attendu. Firefox le signale parfois par le service worker.
+    if (msg.method === 'log.entryAdded' && msg.params.level === 'error'
+      && !/^Failed to load .https?:\/\/[^/]+\/pictogrammes\/.*ServiceWorker/.test(msg.params.text ?? '')) {
       errorsByContext.get(msg.params.source?.context)?.push(`${msg.params.type} : ${msg.params.text}`);
     }
   });
@@ -301,7 +303,7 @@ const until=async(f,t=8000)=>{const s=Date.now();let last;while(Date.now()-s<t){
 const run = (page, body) => page.eval(`(async()=>{${PAGE_HELPERS}\n${body}})()`);
 
 /** Routes vérifiées (l'adresse inconnue doit mener à la page « introuvable »). */
-const ROUTES = ['', 'edition', 'grilles', 'profils', 'reglages', 'donnees', 'aide', 'a-propos', 'adresse-inconnue'];
+const ROUTES = ['', 'edition', 'grilles', 'impression', 'profils', 'reglages', 'donnees', 'aide', 'a-propos', 'adresse-inconnue'];
 
 // ─── Scénarios ───────────────────────────────────────────────────────────────
 
@@ -711,6 +713,22 @@ async function scenarios(browser, base, missing, check, server) {
   check('accord et conjugaison : « elle veut manger les pommes », passé, élision, correction en effaçant un mot, sans défilement',
     agreement.first === 'elle veut manger les pommes' && agreement.elided === 'j\' étais' && agreement.second === 'nous mangions' && agreement.corrected && agreement.fits && agreement.small === 0,
     JSON.stringify(agreement));
+
+  // Impression : une feuille par page aux proportions du papier, rien ne dépasse ; fenêtre d'impression ouverte une fois.
+  const printed = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const all=s=>[...document.querySelectorAll(s)];
+    const real=window.print;let calls=0;window.print=()=>calls++;
+    try{
+      location.hash='#/impression';await until(()=>all('.sheet').length===6);await sleep(300);
+      const ratio=()=>{const r=q('.sheet').getBoundingClientRect();return r.width/r.height;};
+      const spills=()=>all('.sheet__content,.sheet .tile').filter(e=>e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1).length;
+      const landscape=ratio(),landscapeSpills=spills();
+      q('input[value=portrait]').click();await sleep(200);const portrait=ratio(),portraitSpills=spills();
+      q('[data-testid=print]').click();await until(()=>calls);await sleep(100);
+      return JSON.stringify({landscape,portrait,landscapeSpills,portraitSpills,calls});
+    }finally{window.print=real;}`));
+  check('impression : une feuille A4 par page, paysage et portrait, rien ne dépasse, fenêtre d\'impression ouverte',
+    Math.abs(printed.landscape - 297 / 210) < 0.02 && Math.abs(printed.portrait - 210 / 297) < 0.02
+    && printed.landscapeSpills === 0 && printed.portraitSpills === 0 && printed.calls === 1, JSON.stringify(printed));
 
   // Grilles : création d'une grille vide, retour à la grille d'exemple, rechargement, suppression.
   const boards = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const cards=()=>[...document.querySelectorAll('[data-testid=board-card]')];

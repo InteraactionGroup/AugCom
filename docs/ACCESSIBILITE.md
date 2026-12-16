@@ -48,6 +48,7 @@ Le contrôle a été validé le 14/12/2026 en lui faisant examiner une page avec
 | 2.5.1 Gestes pour le contrôle du pointeur | Code | aucun geste multipoint ni tracé |
 | 2.5.2 Annulation du pointeur | Code | le clic s'exécute au relâchement ; l'appui long au bout du délai (exception : fonction essentielle, et le relâchement qui suit est ignoré) |
 | 2.5.3 Étiquette dans le nom | Auto | le nom accessible des cases et des boutons contient le texte visible |
+| 1.1.1 Aperçu d'impression | Code | masqué aux lecteurs d'écran (copie de la grille) ; le nombre de feuilles est annoncé |
 | 2.5.7 Mouvements de glissement | Code | aucun glissement : dans l'édition, une case se déplace en deux appuis (la choisir, puis toucher sa nouvelle place) |
 | 2.5.8 Taille de la cible (minimum) | Auto | 44 px partout (24 px exigés) |
 | 3.1.1 Langue de la page | Auto | `lang` suit la langue de l'interface, posé dès le premier affichage (langue enregistrée) ; la synthèse vocale parle la même langue |

@@ -328,7 +328,7 @@ Dans la barre de phrase et à la lecture : « je » + « aime » → « j'aime �
 
 Vérifié le 15/12/2026 : règle du h comparée à 5 308 mots classés par le Wiktionnaire, environ 93 % d'accord, écarts sur des mots rares ; une soixantaine de mots courants relus ; 242/242 tests unitaires, E2E 31/31 dans Chrome, Edge et Firefox.
 
-## 3 quindecies. Contractions (commitées le 15/12/2026)
+## 3 quindecies. Contractions (commitées le 15/12/2026, 551bd137)
 
 Même mécanisme que les élisions, dans la barre de phrase et à la lecture :
 - « à le » → « au », « à les » → « aux », « de le » → « du », « de les » → « des », aussi quand « le parc » est une seule case ; les deux mots n'en font plus qu'un à l'écran, et reviennent si l'on efface le suivant ;
@@ -338,6 +338,50 @@ Même mécanisme que les élisions, dans la barre de phrase et à la lecture :
 **Limites** : « de le voir » devient « du voir » si « voir » n'a pas de nature ; « de » + « des » reste tel quel (« envie de des pommes »), « pas un » ne devient pas « pas de ».
 
 Vérifié le 15/12/2026 : 272/272 tests unitaires, E2E 31/31 dans Chrome, Edge et Firefox.
+
+## 3 sexdecies. Impression des grilles (commitée le 16/12/2026)
+
+Page `#/impression`, ouverte par « Imprimer » dans « Mes grilles » :
+- une feuille par page, cases étirées sur toute la feuille ; choix des pages, A4, A3 ou A5, paysage ou portrait, nom des pages, couleurs ; aperçu identique à l'impression ;
+- les dossiers portent le numéro de la feuille de leur page (« p. 3 ») ; les cases masquées ne s'impriment pas ;
+- bas de page : mentions des pictogrammes (catalogue du paquet, sinon nom de la bibliothèque), nom de la grille, numéro de feuille ;
+- taille du texte commune à la page, réduite seulement pour un texte qui ne tient pas ;
+- PDF par la fenêtre d'impression du navigateur, sans dépendance (la v1 utilisait une fenêtre séparée, jspdf et html2canvas).
+
+**CI** : celle de 551bd137 a échoué dans Firefox (30/31) sur un message intermittent du service worker à propos d'un pictogramme absent ; l'E2E l'ignore désormais, comme il le faisait déjà dans Chrome.
+
+**Limites** : en-tête et pied de page personnalisés de la v1 (texte ou image) non repris ; une forme par case (la première).
+
+Vérifié le 15/12/2026 : PDF produits avec Chrome en A4 paysage (relu) et portrait (nombre de feuilles et format) : 6 feuilles, aucune feuille blanche ; 278/278 tests unitaires, E2E 32/32 dans Chrome, Edge et Firefox (aperçu et appel de l'impression). **À vérifier à la main** : impression réelle dans Firefox et Safari (iPad), vraie imprimante.
+
+## 3 septdecies. Point d'étape du 15/12/2026 au soir et ordre du jour
+
+**Fait le 15/12/2026, commité et poussé** :
+
+| Contenu | Commit |
+|---|---|
+| Édition des grilles : cases, pages, images personnelles | 5cd294d5, 00cd42f5, c995f343 |
+| Page « Mes grilles » | 067e7fd1 |
+| Actions et autres formes, palettes, plusieurs cases à la fois | b9e3b597, 323949b4, 3e3aecf0 |
+| Page « Profils » | 40b29c35 |
+| Accord et conjugaison selon la phrase | 9f6491ae |
+| Formes des noms et adjectifs par DBnary | 8be69916 |
+| Conjugueur français sans réseau | 44f01148 |
+| Élisions, contractions | c3d7306e, 551bd137 |
+
+**Commité le 16/12/2026** : impression des grilles (§ 3 sexdecies), correction du test E2E pour Firefox, ce point d'étape. Sur ce code : 278/278 tests unitaires, E2E 32/32 dans Chrome, Edge et Firefox.
+
+**CI** : rouge sur 551bd137 (Firefox, 30/31). Cause déduite, non reproduite sur le poste ; la correction reste à confirmer par la prochaine CI.
+
+**Ordre du jour de la prochaine séance** :
+1. Avec l'accord de l'utilisateur, commiter et pousser l'impression et la correction de l'E2E ; vérifier que la CI redevient verte.
+2. Import Speak For Yourself / TD Snap (`.spb`, `.sps`) : lire `legacy/src/app/components/spb2aug`, trouver comment lire une base SQLite dans le navigateur (la v1 utilise `sql.js` ; une dépendance demande un accord), trouver un fichier d'essai.
+3. Imports LifeCompanion (`.lcc`), puis Proloquo.
+4. Export `.xlsx`, générateur de grille.
+
+**À faire à la main** : impression sur une vraie imprimante, depuis Firefox et l'iPad ; AugCom sur iPad et Android ; lecteurs d'écran.
+
+**À décider avant le déploiement** : hébergement du paquet de pictogrammes (1,5 Go), licences `toConfirm`, confirmation d'ARASAAC, publication de `docs/site/` sur `gh-pages`, essai sur le serveur sous `/stable/`.
 
 ## 4. Phases suivantes (à valider une par une)
 

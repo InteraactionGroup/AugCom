@@ -1,0 +1,167 @@
+:host {
+  display: block;
+}
+
+.pages {
+  margin-block-start: var(--ac-space-3);
+
+  label {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+.sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--ac-space-3);
+  align-items: start;
+}
+
+// Une feuille : `--mm` vaut un millimètre de papier. À l'écran, il suit la largeur de l'aperçu ;
+// à l'impression, c'est un vrai millimètre. Le papier est toujours blanc, quel que soit le thème.
+.sheet {
+  --ac-color-tile-bg: #ffffff;
+  --ac-color-tile-border: #4a4f57;
+  --ac-color-tile-text: #1b1d21;
+
+  container-type: inline-size;
+  aspect-ratio: var(--paper-width) / var(--paper-height);
+  border: 1px solid var(--ac-color-border-strong);
+  background: #ffffff;
+  color: #1b1d21;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.sheet__content {
+  --mm: calc(100cqw / var(--paper-width));
+
+  height: 100%;
+  padding: calc(var(--mm) * 8);
+  overflow: hidden;
+  line-height: 1.15;
+}
+
+.sheet__name {
+  height: calc(var(--mm) * 9);
+  margin: 0;
+  overflow: hidden;
+  font-size: calc(var(--mm) * 5.5);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet__grid {
+  display: grid;
+}
+
+.sheet__footer {
+  display: flex;
+  gap: calc(var(--mm) * 4);
+  align-items: flex-end;
+  justify-content: space-between;
+  height: calc(var(--mm) * 7);
+  font-size: calc(var(--mm) * 2.2);
+
+  span:last-child {
+    flex: none;
+    max-width: 40%;
+    overflow-wrap: anywhere;
+  }
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--mm) * 0.8);
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: calc(var(--mm) * 1.4);
+  overflow: hidden;
+  border: calc(var(--mm) * 0.6) solid var(--ac-color-tile-border);
+  border-radius: calc(var(--mm) * 2.5);
+  background: var(--ac-color-tile-bg);
+  color: var(--ac-color-tile-text);
+  font-weight: 600;
+  text-align: center;
+
+  &--image-bottom {
+    flex-direction: column-reverse;
+  }
+
+  &--image-left {
+    flex-direction: row;
+  }
+
+  &--image-right {
+    flex-direction: row-reverse;
+  }
+
+  img {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: calc(var(--mm) * 1);
+    background: #ffffff;
+    object-fit: contain;
+  }
+}
+
+.tile__text {
+  flex: none;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.tile--image-left .tile__text,
+.tile--image-right .tile__text {
+  max-width: 50%;
+}
+
+// Dossier : numéro de la feuille où se trouve la page.
+.tile__target {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  padding: calc(var(--mm) * 0.6) calc(var(--mm) * 1.4);
+  border-end-start-radius: calc(var(--mm) * 2);
+  background: #1b1d21;
+  color: #ffffff;
+  font-size: calc(var(--mm) * 3);
+}
+
+@media print {
+  .controls {
+    display: none;
+  }
+
+  .sheets {
+    display: block;
+  }
+
+  .sheet {
+    container-type: normal;
+    width: calc(var(--paper-width) * 1mm);
+    // Un peu moins que la feuille : un arrondi ne doit pas ajouter une feuille blanche.
+    height: calc(var(--paper-height) * 1mm - 0.5mm);
+    aspect-ratio: auto;
+    border: 0;
+    break-after: page;
+    break-inside: avoid;
+
+    &:last-child {
+      break-after: auto;
+    }
+  }
+
+  .sheet__content {
+    --mm: 1mm;
+  }
+}
