@@ -1,4 +1,5 @@
 import {DOCUMENT, inject, Injectable, isDevMode, signal} from '@angular/core';
+import {savesData} from './saves-data';
 
 /**
  * État du fonctionnement hors ligne :
@@ -92,9 +93,4 @@ export class OfflineService {
     }
     return added;
   }
-}
-
-/** L'utilisateur a activé l'économie de données (Chrome, Edge, Android). */
-function savesData(navigator: Navigator): boolean {
-  return (navigator as Navigator & {connection?: {saveData?: boolean}}).connection?.saveData === true;
 }

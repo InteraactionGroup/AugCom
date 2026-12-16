@@ -1,7 +1,7 @@
 // =============================================================================
 // Feuille de style globale d'AugCom.
 // -----------------------------------------------------------------------------
-// Ordre : jetons → base → composants partagés → accessibilité (pour que le
+// Ordre : jetons → base → composants partagés → transitions → accessibilité (pour que le
 // focus et la réduction des animations priment) → impression. Aucune ressource externe.
 // Détail du système de design : docs/developpeur/DESIGN.md.
 // =============================================================================
@@ -9,5 +9,6 @@
 @use 'styles/tokens';
 @use 'styles/base';
 @use 'styles/components';
+@use 'styles/motion';
 @use 'styles/a11y';
 @use 'styles/print';

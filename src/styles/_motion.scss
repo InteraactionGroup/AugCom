@@ -1,0 +1,40 @@
+// =============================================================================
+// Transitions entre écrans : courtes, et sans jamais retarder un appui (une case
+// ou un bouton répond dès le début du fondu). Rien ne bouge pour les personnes
+// qui limitent les animations dans leur système.
+// =============================================================================
+
+@media (prefers-reduced-motion: no-preference) {
+  // Changement de page de l'application : fondu sans déplacement, qui ferait apparaître une barre
+  // de défilement sur les écrans en pleine hauteur.
+  router-outlet + * {
+    animation: ac-fade-in var(--ac-transition);
+  }
+
+  // Ouverture d'un dossier : la grille est recréée (communication.page.html).
+  .ac-fade-in {
+    animation: ac-fade-in var(--ac-transition-fast);
+  }
+
+  // Fenêtres.
+  dialog[open] {
+    animation: ac-rise-in var(--ac-transition);
+
+    &::backdrop {
+      animation: ac-fade-in var(--ac-transition);
+    }
+  }
+}
+
+@keyframes ac-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@keyframes ac-fade-in {
+  from {
+    opacity: 0.2;
+  }
+}

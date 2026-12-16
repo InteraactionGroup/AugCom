@@ -5,12 +5,13 @@ import {
   provideBrowserGlobalErrorListeners,
   provideZonelessChangeDetection,
 } from '@angular/core';
-import {provideRouter, TitleStrategy, withHashLocation, withInMemoryScrolling} from '@angular/router';
+import {provideRouter, TitleStrategy, withHashLocation, withInMemoryScrolling, withPreloading} from '@angular/router';
 
 import {routes} from './app.routes';
 import {AppTitleStrategy} from './core/a11y/app-title.strategy';
 import {I18nService} from './core/i18n/i18n.service';
 import {LanguagePreferenceService} from './core/i18n/language-preference.service';
+import {IdlePreloadingStrategy} from './core/pwa/idle-preloading.strategy';
 import {OfflineService} from './core/pwa/offline.service';
 import {PictogramPrefetchService} from './core/pwa/pictogram-prefetch.service';
 import {WorkspaceService} from './core/storage/workspace.service';
@@ -21,7 +22,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     // Sans zone.js : l'affichage suit les signals (application conçue en signals dès le départ).
     provideZonelessChangeDetection(),
-    provideRouter(routes, withHashLocation(), withInMemoryScrolling({scrollPositionRestoration: 'top', anchorScrolling: 'enabled'})),
+    provideRouter(routes, withHashLocation(), withInMemoryScrolling({scrollPositionRestoration: 'top', anchorScrolling: 'enabled'}), withPreloading(IdlePreloadingStrategy)),
     {provide: TitleStrategy, useClass: AppTitleStrategy},
     // Chargement des données lancé dès le démarrage, sans le bloquer (l'état est suivi par signal).
     provideAppInitializer(() => {

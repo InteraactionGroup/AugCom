@@ -51,17 +51,20 @@
     </div>
 
     @if (state.page(); as page) {
-      <div class="board" data-testid="board" role="group" [attr.aria-label]="'comm.board.label' | t: {page: page.name}"
-           [style.grid-template-columns]="'repeat(' + page.columns + ', minmax(0, 1fr))'"
-           [style.grid-template-rows]="'repeat(' + page.rows + ', minmax(var(--ac-target-min), 1fr))'"
-           [style.gap.px]="page.gap"
-           [style.background-color]="page.background"
-           (keydown)="boardKeyDown($event)" (focusin)="boardFocusIn($event)">
-        @for (tile of tiles(); track tile.id) {
-          <app-tile [tile]="tile" [form]="state.formOf(tile)" [settings]="workspace.settings()" [focusable]="tile.id === focusableTileId()"
-                    [style.grid-area]="tileArea(tile)" (activate)="activate(tile, $event)"/>
-        }
-      </div>
+      <!-- Recréée à chaque changement de page de la grille : le fondu signale le changement. -->
+      @for (page of [page]; track page.id) {
+        <div class="board ac-fade-in" data-testid="board" role="group" [attr.aria-label]="'comm.board.label' | t: {page: page.name}"
+             [style.grid-template-columns]="'repeat(' + page.columns + ', minmax(0, 1fr))'"
+             [style.grid-template-rows]="'repeat(' + page.rows + ', minmax(var(--ac-target-min), 1fr))'"
+             [style.gap.px]="page.gap"
+             [style.background-color]="page.background"
+             (keydown)="boardKeyDown($event)" (focusin)="boardFocusIn($event)">
+          @for (tile of tiles(); track tile.id) {
+            <app-tile [tile]="tile" [form]="state.formOf(tile)" [settings]="workspace.settings()" [focusable]="tile.id === focusableTileId()"
+                      [style.grid-area]="tileArea(tile)" (activate)="activate(tile, $event)"/>
+          }
+        </div>
+      }
     }
     <p class="ac-sr-only" role="status">{{ announcement() }}</p>
 

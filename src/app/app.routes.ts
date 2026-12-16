@@ -8,7 +8,7 @@ import {NotFoundComponent} from './pages/not-found/not-found.component';
  * Chaque route déclare un `title` : clé de traduction du titre du document (voir AppTitleStrategy).
  *
  * L'écran de communication est dans le paquet initial (premier affichage le plus rapide) ;
- * les autres pages sont chargées à la demande (et mises en cache par le service worker).
+ * les autres pages sont préchargées ensuite, dans les temps libres (IdlePreloadingStrategy).
  */
 export const routes: Routes = [
   // Écran principal : la grille de communication, en pleine hauteur.

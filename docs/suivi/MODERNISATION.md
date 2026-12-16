@@ -461,6 +461,24 @@ Le dossier `legacy/` ne servait ni au site ni à la CI ; il pesait 2,5 Go sur le
 - **Pictogrammes et index** (52 898 fichiers et 8 index, dont les CSV Proloquo) : déplacés dans `Documents/AugCom-pictogrammes`, hors du dépôt. Contrôle : `build-pack.mjs --dry-run` donne le même bilan avant et après (52 856 images).
 - **Captures des tutoriels** : `docs/images/v1/`.
 
+## 3 duovicies. Fluidité : préchargement et transitions (commité le 16/12/2026)
+
+- **Préchargement** : les pages se chargent dans les temps libres du navigateur, une fois la grille et ses images affichées (`IdlePreloadingStrategy`) ; pas si l'appareil économise les données.
+- **Transitions** (`styles/_motion.scss`) : fondu de 200 ms entre les pages et à l'ouverture des fenêtres, de 120 ms à l'ouverture d'un dossier. Aucune si le système limite les animations. Pas de `withViewTransitions` : le navigateur ignore les appuis pendant l'animation.
+
+Premier clic sur chaque page, réseau lent (200 Ko/s, 150 ms) et processeur ralenti 4 fois, médiane de 5 essais :
+
+| | Avant | Après |
+|---|---|---|
+| Grilles | 504 ms | 141 ms |
+| Profils | 437 ms | 48 ms |
+| Réglages | 463 ms | 101 ms |
+| Données | 561 ms | 44 ms |
+| Aide | 224 ms | 95 ms |
+| Premier affichage de la grille | 3,52 s | 3,60 s |
+
+308/308 tests unitaires, E2E 33/33 dans Chrome, Edge et Firefox.
+
 ## 4. Phases suivantes (à valider une par une)
 
 | Phase | Contenu | État |
