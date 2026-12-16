@@ -52,6 +52,15 @@ describe('Mes grilles', () => {
     await expect(workspace.deleteBoard(workspace.board()!.id)).rejects.toMatchObject({key: 'error.lastBoard'});
   });
 
+  it('exporte les mots dans un classeur', async () => {
+    const create = vi.spyOn(URL, 'createObjectURL');
+    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+    click('board-spreadsheet');
+    await vi.waitFor(() => expect(message()).toContain('Fichier Grille d\'exemple.xlsx prêt.'));
+    expect(download).toHaveBeenCalledOnce();
+    expect(await (create.mock.calls[0][0] as Blob).text()).toContain('banane');
+  });
+
   it('crée une grille vide, l\'ouvre et passe à sa modification', async () => {
     click('board-create');
     expect(workspace.boards()).toHaveLength(1);

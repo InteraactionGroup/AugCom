@@ -60,6 +60,8 @@
                       [attr.aria-label]="label('edit.duplicate', board)" (click)="duplicate(board)">{{ 'edit.duplicate' | t }}</button>
               <button type="button" class="ac-button" data-testid="board-export" [attr.aria-disabled]="busy()"
                       [attr.aria-label]="label('boards.export', board)" (click)="export(board)">{{ 'boards.export' | t }}</button>
+              <button type="button" class="ac-button" data-testid="board-spreadsheet" [attr.aria-disabled]="busy()"
+                      [attr.aria-label]="label('boards.spreadsheet', board)" (click)="exportSpreadsheet(board)">{{ 'boards.spreadsheet' | t }}</button>
               <a class="ac-button" data-testid="board-print" routerLink="/impression" [queryParams]="{grille: board.id}"
                  [attr.aria-label]="label('boards.print', board)">{{ 'boards.print' | t }}</a>
               @if (workspace.boards().length > 1) {

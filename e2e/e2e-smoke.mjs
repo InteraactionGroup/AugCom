@@ -763,9 +763,16 @@ async function scenarios(browser, base, missing, check, server) {
     await until(()=>location.hash==='#/edition'&&document.querySelectorAll('.empty').length===12);
     location.hash='#/grilles';await until(()=>cards().length===3);
     const created=!!cards()[2].querySelector('[data-testid=board-open]');
+    let sheet=null,file='';const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
+    URL.createObjectURL=blob=>{sheet=blob;return create.call(URL,blob);};
+    HTMLAnchorElement.prototype.click=function(){if(this.download)file=this.download;else click.call(this);};
+    cards()[opened].querySelector('[data-testid=board-spreadsheet]').click();await until(()=>sheet&&file);
+    URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;
+    const head=new Uint8Array(await sheet.slice(0,2).arrayBuffer());
+    const xlsx=file.endsWith('.xlsx')&&head[0]===0x50&&head[1]===0x4b&&(await sheet.text()).includes('banane');
     cards()[opened].querySelector('[data-testid=board-use]').click();
     await until(()=>location.hash==='#/'&&document.querySelectorAll('app-tile button').length===6);await sleep(900);
-    return JSON.stringify({created});`));
+    return JSON.stringify({created,xlsx});`));
   await a.reload();
   const boardsAfter = JSON.parse(await run(a, `const cards=()=>[...document.querySelectorAll('[data-testid=board-card]')];
     await until(()=>document.querySelectorAll('app-tile button').length===6);
@@ -774,8 +781,8 @@ async function scenarios(browser, base, missing, check, server) {
     (await until(()=>document.querySelector('[data-testid=delete-confirm]'))).click();
     await until(()=>cards().length===2);await sleep(100);
     return JSON.stringify({focus:document.activeElement?.tagName});`));
-  check('grilles : grille vide créée et ouverte, retour à la grille d\'exemple conservé au rechargement, suppression confirmée',
-    boards.created && boardsAfter.focus === 'H1', JSON.stringify({boards, boardsAfter}));
+  check('grilles : grille vide créée et ouverte, mots exportés en .xlsx, retour à la grille d\'exemple conservé au rechargement, suppression confirmée',
+    boards.created && boards.xlsx && boardsAfter.focus === 'H1', JSON.stringify({boards, boardsAfter}));
 
   // Profils : création (grille vide, en anglais), chacun garde sa langue et ses grilles, rechargement, suppression.
   const profiles = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const cards=()=>[...document.querySelectorAll('[data-testid=profile-card]')];

@@ -377,7 +377,7 @@ Vérifié le 15/12/2026 : PDF produits avec Chrome en A4 paysage (relu) et portr
 1. ~~Commiter l'impression et la correction de l'E2E, vérifier la CI~~ : fait le 16/12/2026.
 2. ~~Import TD Snap (`.spb`, `.sps`)~~ : commité le 16/12/2026 (§ 3 octodecies).
 3. Imports LifeCompanion (`.lcc`), puis Proloquo.
-4. Export `.xlsx`, générateur de grille.
+4. ~~Export `.xlsx`~~ : commité le 16/12/2026 (§ 3 novodecies). Reste le générateur de grille.
 
 **À faire à la main** : impression sur une vraie imprimante, depuis Firefox et l'iPad ; AugCom sur iPad et Android ; lecteurs d'écran.
 
@@ -411,6 +411,23 @@ Vérifié le 16/12/2026 avec Chrome : fichier de 1 page (12 cases) et classeur d
 - **Limite** : sans couleur de verbes, un nom sans pictogramme qui est aussi une forme de verbe prend l'image du verbe (« raie » → « rayer »).
 
 Vérifié le 16/12/2026 sur le classeur de 123 pages : 5 533 images sur 8 947 (4 523 avant) ; les 27 formes conjuguées trouvées, relues une par une, ont le bon infinitif. 296/296 tests unitaires, E2E 33/33 dans Chrome, Edge et Firefox.
+
+## 3 novodecies. Export `.xlsx` (commité le 16/12/2026)
+
+« Exporter les mots », dans « Mes grilles », crée un classeur de deux feuilles :
+- **Arborescence**, comme dans la v1 : un mot par ligne, décalé d'une colonne par niveau de dossier, dossiers en gras ;
+- **Cases** (nouveau) : une ligne par case, avec page, place, texte, prononciation, autres formes, nature, page ouverte, case masquée ; titres figés et filtres.
+
+**Différences avec la v1** :
+- chaque page figure sous la case qui l'ouvre par le chemin le plus court (la v1 suivait le premier lien venu, ce qui décalait beaucoup les grilles aux liens nombreux) ;
+- les pages sans accès depuis l'accueil sont ajoutées à la fin ;
+- le fichier est écrit sans dépendance (`shared/xlsx.ts`, contenu dans `core/exports/board-spreadsheet.ts`).
+
+**Limites** : sans images ; non compressé (2 Mo pour 9 227 cases) ; ne se réimporte pas.
+
+**Question** : la v1 a aussi un export Word (`.docx` : mots et images, un tableau par dossier), absent de la liste des décisions du 14/12/2026. Le reporter ?
+
+Vérifié le 16/12/2026 : grille d'exemple et classeur de 133 pages ouverts dans Excel et LibreOffice, toutes les lignes présentes ; 303/303 tests unitaires, E2E 33/33 dans Chrome, Edge et Firefox.
 
 ## 4. Phases suivantes (à valider une par une)
 

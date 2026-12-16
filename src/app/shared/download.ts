@@ -1,6 +1,11 @@
-/** Propose un fichier JSON au téléchargement (seul accès direct au DOM, sans alternative). */
+/** Propose un fichier JSON au téléchargement. */
 export function downloadJson(document: Document, content: string, name: string): void {
-  const url = URL.createObjectURL(new Blob([content], {type: 'application/json'}));
+  downloadBlob(document, new Blob([content], {type: 'application/json'}), name);
+}
+
+/** Propose un fichier au téléchargement (seul accès direct au DOM, sans alternative). */
+export function downloadBlob(document: Document, content: Blob, name: string): void {
+  const url = URL.createObjectURL(content);
   const link = document.createElement('a');
   link.href = url;
   link.download = name;

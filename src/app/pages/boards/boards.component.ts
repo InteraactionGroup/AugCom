@@ -1,5 +1,6 @@
 import {afterNextRender, ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, inject, Injector, signal} from '@angular/core';
 import {Router, RouterLink} from '@angular/router';
+import {boardSheets} from '../../core/exports/board-spreadsheet';
 import {I18nService, TranslationKey, TranslationParams} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
 import {Board} from '../../core/model/board.model';
@@ -7,7 +8,8 @@ import {createEmptyBoard, createStarterBoard} from '../../core/model/starter-boa
 import {AUGCOM_FILE_EXTENSION, serializeAugcomFile} from '../../core/storage/augcom-file';
 import {BackupService} from '../../core/storage/backup.service';
 import {WorkspaceService} from '../../core/storage/workspace.service';
-import {downloadJson, safeFileName} from '../../shared/download';
+import {downloadBlob, downloadJson, safeFileName} from '../../shared/download';
+import {createXlsx} from '../../shared/xlsx';
 
 type Panel = 'rename' | 'delete';
 
@@ -23,7 +25,7 @@ type Content = typeof CONTENTS[number];
 
 /**
  * Page « Mes grilles » (`#/grilles`) : grilles du profil ouvert (utiliser, modifier,
- * renommer, dupliquer, exporter, supprimer) et création d'une grille vide ou d'exemple.
+ * renommer, dupliquer, exporter, en fichier ou en tableau, supprimer) et création d'une grille vide ou d'exemple.
  * La suppression est définitive : elle se confirme, et la dernière grille ne se supprime pas.
  */
 @Component({
@@ -120,6 +122,15 @@ export class BoardsComponent {
     return this.run(async () => {
       const name = safeFileName(board.name) + AUGCOM_FILE_EXTENSION;
       downloadJson(this.document, serializeAugcomFile(await this.backup.createBoardExport(board.id)), name);
+      this.message.set({kind: 'success', key: 'data.export.done', params: {name}});
+    });
+  }
+
+  /** Mots de la grille dans un classeur, pour les relire ou les partager (sans retour possible dans AugCom). */
+  protected exportSpreadsheet(board: Board): Promise<void> {
+    return this.run(async () => {
+      const name = `${safeFileName(board.name)}.xlsx`;
+      downloadBlob(this.document, createXlsx(boardSheets(board, key => this.i18n.t(key))), name);
       this.message.set({kind: 'success', key: 'data.export.done', params: {name}});
     });
   }
