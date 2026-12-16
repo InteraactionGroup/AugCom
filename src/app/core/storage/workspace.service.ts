@@ -151,6 +151,8 @@ export class WorkspaceService {
     this.updateSettings(settings => {
       settings.activeBoardId = boardId;
     });
+    // Sans attendre le délai : une écriture lancée à la fermeture de la page peut être annulée par le navigateur.
+    await this.settingsSaver.flush();
   }
 
   /** Ajoute une grille au profil, sans l'ouvrir. Enregistrée au retour de la promesse. */

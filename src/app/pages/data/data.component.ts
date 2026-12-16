@@ -1,13 +1,17 @@
 import {ChangeDetectionStrategy, Component, computed, DOCUMENT, inject, OnInit, signal} from '@angular/core';
 import {I18nService, TranslationKey, TranslationParams} from '../../core/i18n/i18n.service';
 import {TranslatePipe} from '../../core/i18n/translate.pipe';
-import {SnapDraft, SnapImportService} from '../../core/imports/snap-import.service';
+import {ImportResult} from '../../core/imports/import-images';
+import {LifeCompanionImportService} from '../../core/imports/life-companion-import.service';
+import {SnapImportService} from '../../core/imports/snap-import.service';
 import {isSqliteFile} from '../../core/imports/sqlite';
 import {PersonalImageService} from '../../core/media/personal-image.service';
+import {Board} from '../../core/model/board.model';
 import {AUGCOM_FILE_EXTENSION, AugcomFile, AugcomFileError, parseAugcomFile, serializeAugcomFile} from '../../core/storage/augcom-file';
 import {BackupService} from '../../core/storage/backup.service';
 import {WorkspaceService} from '../../core/storage/workspace.service';
 import {downloadJson, safeFileName} from '../../shared/download';
+import {isZipFile} from '../../shared/unzip';
 
 /** Message affiché après une action (traduit à l'affichage, donc suit le changement de langue). */
 interface Message {
@@ -18,12 +22,21 @@ interface Message {
   detail?: unknown;
 }
 
+/** Grille d'un autre logiciel, lue et convertie, en attente de confirmation. */
+interface ForeignBoard {
+  board: Board;
+  note: TranslationKey;
+  /** Ce qui ne sera pas repris. */
+  losses: [TranslationKey, number][];
+  add: () => Promise<ImportResult>;
+}
+
 type StorageProtection = 'persisted' | 'notPersisted' | 'unknown';
 
 /**
  * Page « Données et sauvegarde » : état de l'enregistrement automatique, sauvegarde
  * complète et export de la grille ouverte en fichier `.augcom`, restauration ou import
- * (toujours par ajout, après confirmation), fichiers TD Snap compris, protection des données par le navigateur.
+ * (toujours par ajout, après confirmation), fichiers TD Snap et LifeCompanion compris, protection des données par le navigateur.
  */
 @Component({
   selector: 'app-data',
@@ -35,6 +48,7 @@ type StorageProtection = 'persisted' | 'notPersisted' | 'unknown';
 export class DataComponent implements OnInit {
   private readonly backup = inject(BackupService);
   private readonly snap = inject(SnapImportService);
+  private readonly lifeCompanion = inject(LifeCompanionImportService);
   private readonly personalImages = inject(PersonalImageService);
   private readonly document = inject(DOCUMENT);
   protected readonly workspace = inject(WorkspaceService);
@@ -44,19 +58,18 @@ export class DataComponent implements OnInit {
   protected readonly message = signal<Message | null>(null);
   /** Fichier lu et vérifié, en attente de confirmation. */
   protected readonly candidate = signal<AugcomFile | null>(null);
-  /** Fichier TD Snap lu et converti, en attente de confirmation. */
-  protected readonly snapDraft = signal<SnapDraft | null>(null);
+  protected readonly foreign = signal<ForeignBoard | null>(null);
   protected readonly protection = signal<StorageProtection>('unknown');
   protected readonly usageMb = signal<string | null>(null);
   /** Images personnelles du profil : nombre total et inutilisées ; `null` tant qu'elles ne sont pas comptées. */
   protected readonly imageCounts = signal<{total: number; unused: number} | null>(null);
   protected readonly confirmingImages = signal(false);
-  protected readonly accept = `${AUGCOM_FILE_EXTENSION},application/json,.spb,.sps`;
+  protected readonly accept = `${AUGCOM_FILE_EXTENSION},application/json,.spb,.sps,.lcc,.lccm`;
 
   protected readonly saveKey = computed<TranslationKey>(() => `save.${this.workspace.saveStatus()}`);
 
   protected readonly candidateSummary = computed(() => {
-    const draft = this.snapDraft();
+    const draft = this.foreign();
     if (draft) return this.i18n.t('data.import.boardSummary', {name: draft.board.name, pages: draft.board.pages.length});
     const file = this.candidate();
     if (!file) return null;
@@ -70,14 +83,9 @@ export class DataComponent implements OnInit {
     return this.i18n.t('data.import.boardSummary', {name: file.board.name, pages: file.board.pages.length});
   });
 
-  /** Ce qui ne sera pas repris du fichier TD Snap. */
-  protected readonly snapLosses = computed(() => {
-    const losses = this.snapDraft()?.losses;
-    if (!losses) return [];
-    return ([['snap.losses.tiles', losses.tiles], ['snap.losses.links', losses.links], ['snap.losses.sounds', losses.sounds]] as const)
-      .filter(([, count]) => count > 0)
-      .map(([key, count]) => this.i18n.t(key, {count}));
-  });
+  protected readonly losses = computed(() => (this.foreign()?.losses ?? [])
+    .filter(([, count]) => count > 0)
+    .map(([key, count]) => this.i18n.t(key, {count})));
 
   ngOnInit(): void {
     void this.workspace.start(this.i18n.language()).then(() => this.countImages());
@@ -118,7 +126,11 @@ export class DataComponent implements OnInit {
     let text: string;
     try {
       if (await isSqliteFile(chosen)) {
-        await this.run(async () => this.snapDraft.set(await this.snap.read(chosen)), 'snap.error.read');
+        await this.run(async () => this.foreign.set(await this.readSnap(chosen)), 'snap.error.read');
+        return;
+      }
+      if (await isZipFile(chosen)) {
+        await this.run(async () => this.foreign.set(await this.readLifeCompanion(chosen)), 'snap.error.read');
         return;
       }
       text = await chosen.text();
@@ -137,12 +149,29 @@ export class DataComponent implements OnInit {
     }
   }
 
+  private async readSnap(file: File): Promise<ForeignBoard> {
+    const draft = await this.snap.read(file);
+    const {tiles, links, sounds} = draft.losses;
+    return {
+      board: draft.board, note: 'snap.note', add: () => this.snap.add(draft),
+      losses: [['snap.losses.tiles', tiles], ['snap.losses.links', links], ['snap.losses.sounds', sounds]],
+    };
+  }
+
+  private async readLifeCompanion(file: File): Promise<ForeignBoard> {
+    const draft = await this.lifeCompanion.read(file);
+    return {
+      board: draft.board, note: 'lifeCompanion.note', add: () => this.lifeCompanion.add(draft),
+      losses: [['lifeCompanion.losses.pages', draft.losses.pages], ['snap.losses.tiles', draft.losses.tiles]],
+    };
+  }
+
   protected async confirmImport(): Promise<void> {
-    const draft = this.snapDraft();
+    const draft = this.foreign();
     if (draft) {
       await this.run(async () => {
-        const result = await this.snap.add(draft);
-        this.snapDraft.set(null);
+        const result = await draft.add();
+        this.foreign.set(null);
         this.message.set({kind: 'success', key: 'snap.done', params: {name: draft.board.name, found: result.found, wanted: result.wanted}});
         await this.countImages();
         await this.readStorageState();
@@ -172,7 +201,7 @@ export class DataComponent implements OnInit {
   }
 
   protected cancelImport(): void {
-    this.snapDraft.set(null);
+    this.foreign.set(null);
     this.candidate.set(null);
   }
 

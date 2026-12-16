@@ -376,7 +376,7 @@ Vérifié le 15/12/2026 : PDF produits avec Chrome en A4 paysage (relu) et portr
 **Ordre du jour de la prochaine séance** :
 1. ~~Commiter l'impression et la correction de l'E2E, vérifier la CI~~ : fait le 16/12/2026.
 2. ~~Import TD Snap (`.spb`, `.sps`)~~ : commité le 16/12/2026 (§ 3 octodecies).
-3. Imports LifeCompanion (`.lcc`), puis Proloquo.
+3. ~~Import LifeCompanion (`.lcc`, `.lccm`)~~ : § 3 quatervicies. Restent Proloquo et Speak For Yourself (fichiers d'essai à fournir).
 4. ~~Export `.xlsx`~~ : commité le 16/12/2026 (§ 3 novodecies). Générateur de grille : § 3 tervicies.
 
 **À faire à la main** : impression sur une vraie imprimante, depuis Firefox et l'iPad ; AugCom sur iPad et Android ; lecteurs d'écran.
@@ -498,6 +498,42 @@ Page « Grilles », « Nouvelle grille », contenu « Liste de mots » : une cas
 **Limites** : « encore », « fini » ou « j'ai faim » n'ont pas d'image dans ces bibliothèques sous ce nom ; nature des mots non remplie (pas d'accord ni de conjugaison automatiques).
 
 317/317 tests unitaires, E2E 34/34 dans Chrome, Edge et Firefox.
+
+## 3 quatervicies. Import LifeCompanion (commité le 16/12/2026)
+
+Page « Données », fichiers `.lcc` et `.lccm`. Code : `core/imports/life-companion-converter.ts` (conversion, fonction pure), `life-companion-import.service.ts` (archive, images, ajout), `import-images.ts` (commun avec TD Snap), `shared/unzip.ts` (lecture ZIP par le navigateur, sans dépendance).
+
+**Fichiers étudiés** : la configuration publique « CommuniPlus » (Centre de Kerpape, CoWork'HIT, LifeCompanion 1.7.0) dans les deux formats. Les XML de configuration, de liste de touches et de séquences y sont identiques. Le `.lccm` (version mobile, 60 Mo) contient 1 325 des 1 326 images citées, le `.lcc` (14 Mo) seulement 12 : **préférer le `.lccm`**. Ces fichiers ne sont pas dans le dépôt ; les tests fabriquent une petite archive.
+
+**Conversion** :
+- la grille qui affiche la liste de touches devient une page par dossier, avec des pages « suite » ; les autres grilles deviennent des pages ;
+- les barres de menu latérales sont réunies dans une page « Menu », ouverte par une case de chaque page ;
+- couleurs héritées de la grille, de la pile ou de la configuration ; icônes recolorées en blanc peintes sur le fond de leur case (invisibles sinon) ;
+- lignes et colonnes vides retirées (place de la barre de texte et des prédictions), sauf dans les pages de la liste de touches, où chaque case garde sa place ;
+- commandes de la barre de phrase (dire, effacer) ignorées : AugCom a les siennes ;
+- écartés et comptés : jeux, minuteurs, dessin, séquences, prédictions, textes calculés ;
+- images : version retouchée de l'archive, sinon pictogramme installé de même empreinte, sinon image de l'archive, sinon pictogramme du même mot.
+
+**Vérifié dans Chrome avec les vrais fichiers** (161 pages, 2 670 cases, 1 788 cases à illustrer ; 31 pages et 53 cases annoncées comme non reprises) :
+
+| Fichier | Paquet de pictogrammes | Cases illustrées | Durée de l'ajout | Images enregistrées |
+|---|---|---|---|---|
+| `.lccm` | non | 1 788 | 3 s | 41 Mo |
+| `.lccm` | oui | 1 788 | 2 s | 1,4 Mo |
+| `.lcc` | oui | 1 788 | 1,5 s | 0,4 Mo |
+| `.lcc` | non | 5 | 1,4 s | 0,4 Mo |
+
+Le premier essai prenait 125 s (réencodage de chaque image) : les PNG déjà petits sont maintenant gardés tels quels à l'import.
+
+**Corrigé en route** : la grille ouverte n'était pas retenue si la page était rechargée moins d'une demi-seconde après le choix (défaut antérieur ; le test E2E hors ligne ne passait que grâce à lui). `selectBoard` enregistre maintenant sans délai.
+
+**Limites** :
+- sans paquet installé, les pictogrammes venus du `.lccm` sont enregistrés comme images personnelles : leur bibliothèque et leur licence (ARASAAC…) ne sont pas reconnues ;
+- les pages du cahier de vie, du planning et des tests sont reprises comme de simples cases ;
+- anciens fichiers LifeCompanion (noms longs, couleurs `r;g;b;a`) : lecture déduite du code de la v1, non essayée sur un vrai fichier ;
+- une modification de case faite moins d'une demi-seconde avant un rechargement peut encore être perdue (hypothèse : même cause, non mesurée).
+
+328/328 tests unitaires, E2E 35/35 dans Chrome, Edge et Firefox.
 
 ## 4. Phases suivantes (à valider une par une)
 

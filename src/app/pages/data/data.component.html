@@ -67,11 +67,11 @@
       @if (candidateSummary(); as summary) {
         <div class="ac-message">
           <p data-testid="import-summary">{{ summary }}</p>
-          @if (snapDraft()) {
-            <p>{{ 'snap.note' | t }}</p>
-            @if (snapLosses().length) {
+          @if (foreign(); as draft) {
+            <p>{{ draft.note | t }}</p>
+            @if (losses().length) {
               <ul class="ac-list" data-testid="snap-losses">
-                @for (loss of snapLosses(); track loss) {
+                @for (loss of losses(); track loss) {
                   <li>{{ loss }}</li>
                 }
               </ul>

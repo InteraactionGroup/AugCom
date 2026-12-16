@@ -198,6 +198,14 @@ describe('PictogramService (sans worker)', () => {
     expect(await libraries('b')).toStrictEqual(['b', 'a']);
   });
 
+  it('retrouve un pictogramme par le nom de son fichier', async () => {
+    fetchMock.mockImplementation(async (input: RequestInfo | URL) => Response.json(String(input).endsWith('/catalogue.json') ? catalogJson : index));
+    const service = TestBed.inject(PictogramService);
+    const found = await service.findFiles(['soleil', 'absent']);
+    expect([...found].map(([name, match]) => [name, match.library, match.path])).toStrictEqual([['soleil', 'essai', 'soleil.svg']]);
+    expect((await service.findFiles([])).size).toBe(0);
+  });
+
   it('catalogue abîmé : état « error »', async () => {
     fetchMock.mockResolvedValue(Response.json({format: 'autre'}));
     const service = TestBed.inject(PictogramService);

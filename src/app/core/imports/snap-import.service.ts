@@ -7,28 +7,15 @@ import {MediaRecord} from '../model/profile.model';
 import {PictogramService} from '../pictograms/pictogram.service';
 import {AugcomRepository} from '../storage/augcom-repository';
 import {WorkspaceService} from '../storage/workspace.service';
+import {ImportResult, prepareImages} from './import-images';
 import {convertSnap, SnapConversion} from './snap-converter';
 import {readSnapDatabase} from './snap-reader';
 import {loadSqlite} from './sqlite';
 import {verbColors, wordImage, WordMatches} from './word-image';
 
-/**
- * Images préparées en même temps. Chrome peut différer l'encodage de chacune d'une demi-seconde :
- * une par une, 80 images prennent près d'une minute ; toutes ensemble, la mémoire d'une
- * tablette pourrait manquer.
- */
-const IMAGE_BATCH = 12;
-
 /** Fichier Snap lu et converti ; rien n'est encore enregistré. */
 export interface SnapDraft extends SnapConversion {
   images: Map<number, Uint8Array<ArrayBuffer>>;
-}
-
-export interface SnapImportResult {
-  /** Cases qui avaient une image dans le fichier. */
-  wanted: number;
-  /** Cases qui en ont une dans AugCom (image du fichier, pictogramme du même mot ou de son infinitif). */
-  found: number;
 }
 
 /** Import d'un fichier TD Snap (`.spb`, `.sps`) dans le profil ouvert, toujours par ajout. */
@@ -60,7 +47,7 @@ export class SnapImportService {
   }
 
   /** Trouve les images, puis ajoute la grille et ses médias en une transaction. */
-  async add(draft: SnapDraft): Promise<SnapImportResult> {
+  async add(draft: SnapDraft): Promise<ImportResult> {
     // Avant d'ajouter quoi que ce soit : le rechargement final serait refusé.
     if (!await this.workspace.flush()) throw new TranslatableError('error.unsavedChanges');
     const board = structuredClone(draft.board);
@@ -91,26 +78,14 @@ export class SnapImportService {
   }
 
   /** Images du fichier réellement utilisées, réduites ; une image illisible est laissée de côté. */
-  private async prepareMedia(draft: SnapDraft, tiles: Tile[]): Promise<Map<number, MediaRecord>> {
+  private prepareMedia(draft: SnapDraft, tiles: Tile[]): Promise<Map<number, MediaRecord>> {
     const names = new Map<number, string>();
     for (const tile of tiles) {
       const wanted = draft.wantedImages.get(tile.id)!;
       if ('imageId' in wanted && !names.has(wanted.imageId)) names.set(wanted.imageId, tile.forms[0].text);
     }
-    const media = new Map<number, MediaRecord>();
-    const prepare = async ([imageId, name]: [number, string]) => {
-      try {
-        const blob = new Blob([draft.images.get(imageId)!]);
-        media.set(imageId, await this.personalImages.prepare(blob, name, draft.board.profileId));
-      } catch {
-        // image illisible : la case garde son texte
-      }
-    };
-    const queue = [...names];
-    for (let i = 0; i < queue.length; i += IMAGE_BATCH) {
-      await Promise.all(queue.slice(i, i + IMAGE_BATCH).map(prepare));
-    }
-    return media;
+    const sources = [...names].map(([key, name]) => ({key, name, read: () => new Blob([draft.images.get(key)!])}));
+    return prepareImages(sources, this.personalImages, draft.board.profileId);
   }
 
   /** Sans paquet de pictogrammes, ou s'il est illisible, les cases gardent leur texte seul. */

@@ -1,6 +1,6 @@
 /// <reference lib="webworker" />
 import {parseIndex, PictogramIndex} from './pictogram-catalog';
-import {matchWords, searchPictograms} from './pictogram-search';
+import {matchFiles, matchWords, searchPictograms} from './pictogram-search';
 import {SearchRequest, SearchResponse} from './pictogram-search.protocol';
 import {matchVerbForms} from './verb-match';
 
@@ -28,7 +28,9 @@ function loadIndex(library: string, url: string): Promise<PictogramIndex> {
 addEventListener('message', async ({data}: MessageEvent<SearchRequest>) => {
   try {
     const loaded = await Promise.all(data.libraries.map(library => loadIndex(library.id, library.indexUrl)));
-    const response: SearchResponse = Array.isArray(data.query)
+    const response: SearchResponse = data.files
+      ? {id: data.id, matches: [], words: matchFiles(loaded, data.query as string[])}
+      : Array.isArray(data.query)
       ? {
         id: data.id, matches: [], words: matchWords(loaded, data.query, data.language),
         verbs: data.language === 'fr' ? matchVerbForms(loaded, data.query) : undefined,

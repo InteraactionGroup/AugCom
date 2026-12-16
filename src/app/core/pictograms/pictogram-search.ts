@@ -101,6 +101,19 @@ export function matchWords(indexes: readonly PictogramIndex[], words: readonly s
   return result;
 }
 
+/** Image de chaque nom de fichier sans extension (les bibliothèques de LifeCompanion nomment leurs images par empreinte). */
+export function matchFiles(indexes: readonly PictogramIndex[], names: readonly string[]): Map<string, PictogramMatch> {
+  const wanted = new Set(names);
+  const found = new Map<string, PictogramMatch>();
+  for (const index of indexes) {
+    for (const {path} of index.entries) {
+      const name = path.replace(/^.*\//, '').replace(/\.[^.]*$/, '');
+      if (wanted.has(name) && !found.has(name)) found.set(name, {library: index.library, path, keyword: name, score: 0});
+    }
+  }
+  return found;
+}
+
 /**
  * Cherche `query` dans les mots-clés d'une langue de plusieurs index (la langue de
  * l'interface ; si une bibliothèque n'a pas cette langue, ses mots-clés de toutes les langues

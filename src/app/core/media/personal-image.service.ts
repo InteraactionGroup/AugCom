@@ -9,6 +9,19 @@ import {WorkspaceService} from '../storage/workspace.service';
 /** Plus grand côté d'une image enregistrée, en pixels (net pour une grande case sur tablette). */
 export const MAX_IMAGE_SIDE = 800;
 const JPEG_QUALITY = 0.85;
+/** Poids au-delà duquel un PNG est toujours réencodé, en octets. */
+const SMALL_PNG = 300_000;
+
+export interface PrepareOptions {
+  /** Fond à peindre sous l'image. */
+  backdrop?: string | null;
+  /**
+   * Garde tel quel un PNG déjà petit : réencoder les 1 300 pictogrammes d'un fichier importé
+   * prendrait deux minutes. Pas pour les images choisies une par une, dont les métadonnées
+   * doivent être retirées.
+   */
+  keepSmallPng?: boolean;
+}
 
 /**
  * Images personnelles du profil ouvert : préparation d'un fichier choisi ou d'une photo,
@@ -23,9 +36,11 @@ export class PersonalImageService {
    * Réduit l'image et la réencode ; rien n'est enregistré. Le réencodage retire aussi les
    * métadonnées de la photo (lieu et date de prise de vue, appareil).
    */
-  async prepare(file: Blob, name: string, profileId = this.workspace.profile()?.id): Promise<MediaRecord> {
+  async prepare(
+    file: Blob, name: string, profileId = this.workspace.profile()?.id, {backdrop, keepSmallPng}: PrepareOptions = {},
+  ): Promise<MediaRecord> {
     if (!profileId) throw new TranslatableError('error.noProfile');
-    const blob = await reduceImage(file);
+    const blob = keepSmallPng && !backdrop && await isSmallPng(file) ? new Blob([file], {type: 'image/png'}) : await reduceImage(file, backdrop);
     return {id: createId(), profileId, name, type: blob.type, blob, createdAt: nowIso()};
   }
 
@@ -65,7 +80,7 @@ export class PersonalImageService {
  * prévu par la photo. JPEG, ou PNG si elle a des zones transparentes. Un fichier que le
  * navigateur ne sait pas afficher lève une `TranslatableError`.
  */
-export async function reduceImage(file: Blob): Promise<Blob> {
+export async function reduceImage(file: Blob, backdrop?: string | null): Promise<Blob> {
   const url = URL.createObjectURL(file);
   try {
     const image = new Image();
@@ -86,6 +101,10 @@ export async function reduceImage(file: Blob): Promise<Blob> {
     const context = canvas.getContext('2d');
     if (!context) throw new TranslatableError('error.imageUnreadable');
     context.imageSmoothingQuality = 'high';
+    if (backdrop) {
+      context.fillStyle = backdrop;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
     context.drawImage(image, 0, 0, canvas.width, canvas.height);
     const transparent = hasTransparency(context.getImageData(0, 0, canvas.width, canvas.height).data);
     const blob = await new Promise<Blob | null>(resolve =>
@@ -95,6 +114,14 @@ export async function reduceImage(file: Blob): Promise<Blob> {
   } finally {
     URL.revokeObjectURL(url);
   }
+}
+
+/** PNG d'au plus {@link MAX_IMAGE_SIDE} pixels de côté, d'après son en-tête. */
+async function isSmallPng(file: Blob): Promise<boolean> {
+  if (file.size < 24 || file.size > SMALL_PNG) return false;
+  const header = new DataView(await file.slice(0, 24).arrayBuffer());
+  const side = Math.max(header.getUint32(16), header.getUint32(20));
+  return header.getUint32(0) === 0x89504e47 && side > 0 && side <= MAX_IMAGE_SIDE;
 }
 
 function hasTransparency(pixels: Uint8ClampedArray): boolean {

@@ -161,5 +161,7 @@ describe('Mes grilles', () => {
     save.mockRestore();
     await workspace.selectBoard(copy.id);
     expect((await repository.getBoard(open))!.pages[0].name).toBe('À garder');
+    // Choix enregistré au retour, sans délai : un rechargement immédiat rouvre la bonne grille.
+    expect((await repository.getSettings(workspace.profile()!.id)).activeBoardId).toBe(copy.id);
   });
 });

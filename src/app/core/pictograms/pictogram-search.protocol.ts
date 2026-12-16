@@ -5,6 +5,8 @@ export interface SearchRequest {
   id: number;
   /** Recherche libre, ou liste de mots à trouver à l'identique. */
   query: string | string[];
+  /** La liste donne des noms de fichiers, et non des mots. */
+  files?: boolean;
   language: string;
   limit: number;
   /** Bibliothèques où chercher, avec l'adresse absolue de leur index. */

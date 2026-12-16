@@ -19,6 +19,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
+import zlib from 'node:zlib';
 import {spawn, spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import initSqlJs from 'sql.js';
@@ -325,6 +326,41 @@ async function snapFixture() {
   const data = Buffer.from(db.export()).toString('base64');
   db.close();
   return data;
+}
+
+/** Petite configuration LifeCompanion (archive ZIP) en base64 : un mot, un dossier, un clavier, une barre de menu, un jeu non repris. */
+function lifeCompanionFixture() {
+  const act = (...actions) => `<UAM><UAE><Acts etyp="ACTIVATION">${actions.map(a => `<Act ntyp=${a}/>`).join('')}</Acts></UAE></UAM>`;
+  const key = (id, row, column, text, content) => `<Cmp ntyp="GPKC" id="${id}" row="${row}" column="${column}" rowSpan="1" columnSpan="1" textContent="${text}">${content}</Cmp>`;
+  const list = '<KeyOption ntyp="KeyListNodeKeyOption" selectedLevel="1" specificLevel="false"/>';
+  const grid = (id, keys) => `<Cmp ntyp="GridPartGridComponent" id="${id}" userName="${id}"><Grid row="2" column="2">${keys}</Grid></Cmp>`;
+  const files = {
+    'lifecompanion-configuration.xml': `<Cmp ntyp="LCConfigurationComponent" id="r" firstSelectionPartId="g"><Components>
+      <Cmp ntyp="StackComponent" id="s" displayed="g"><StackGrid>${grid('g', key('a', 0, 0, '', list) + key('b', 0, 1, '', list))}
+        ${grid('lettres', key('l', 1, 1, 'lettre a', act('"WriteLabelAction"')))}
+        ${grid('jeu', key('c', 0, 0, 'Jouer', act('"GameAddCurrentScoreAction"')))}</StackGrid></Cmp>
+      <Cmp ntyp="StackComponent" id="m" displayed="n"><StackGrid>${grid('n', key('d', 0, 0, 'picto', act('"MoveToGridAction" targetGridId="g"'))
+        + key('f', 0, 1, 'Clavier', act('"MoveToGridAction" targetGridId="lettres"')) + key('e', 1, 0, 'Jeu', act('"MoveToGridAction" targetGridId="jeu"')))}</StackGrid></Cmp></Components></Cmp>`,
+    'lifecompanion-configuration-description.xml': '<ConfigurationDescription configurationName="Essai LC"/>',
+    'keylist/lifecompanion-keylist.xml': `<KeyListNode ntyp="KLN" id="t" text="Mots"><KeyListNode ntyp="KLL" id="x" text="étoile" imageId2="i1"/>
+      <KeyListNode ntyp="KLN" id="y" text="maison" enableWrite="false" enableSpeak="false"><KeyListNode ntyp="KLL" id="z" text="porte"/></KeyListNode></KeyListNode>`,
+    'keylist/images/i1.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><circle cx="10" cy="10" r="8"/></svg>',
+  };
+  const parts = [], directory = [];
+  let offset = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const raw = Buffer.from(text), data = zlib.deflateRawSync(raw), file = Buffer.from(name);
+    const local = Buffer.alloc(30), central = Buffer.alloc(46);
+    local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(8, 8); local.writeUInt16LE(file.length, 26);
+    central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(8, 10); central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(raw.length, 24); central.writeUInt16LE(file.length, 28); central.writeUInt32LE(offset, 42);
+    parts.push(local, file, data); directory.push(central, file);
+    offset += 30 + file.length + data.length;
+  }
+  const end = Buffer.alloc(22), index = Buffer.concat(directory);
+  end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(Object.keys(files).length, 10);
+  end.writeUInt32LE(index.length, 12); end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...parts, index, end]).toString('base64');
 }
 
 /** Routes vérifiées (l'adresse inconnue doit mener à la page « introuvable »). */
@@ -901,6 +937,31 @@ async function scenarios(browser, base, missing, check, server) {
   check('import TD Snap : résumé et cases non reprises affichés, grille ajoutée, pictogramme du même mot, dossier ouvert',
     snap.summary.includes('« Essai Snap » (2 pages)') && snap.losses?.includes('non reprises : 1') && !snap.wide
     && snap.done.includes('1 sur 1') && snap.image, JSON.stringify(snap));
+
+  // Import LifeCompanion : archive décompressée dans le navigateur, liste de touches en pages, menu, jeu écarté.
+  const life = JSON.parse(await run(a, `const q=s=>document.querySelector(s);const tiles=()=>[...document.querySelectorAll('app-tile button')];
+    const tile=text=>tiles().find(t=>t.textContent.includes(text));
+    location.hash='#/donnees';await until(()=>q('[data-testid=import-file]'));
+    const bytes=Uint8Array.from(atob('${lifeCompanionFixture()}'),c=>c.charCodeAt(0));
+    const transfer=new DataTransfer();transfer.items.add(new File([bytes],'essai.lccm'));
+    q('[data-testid=import-file]').files=transfer.files;q('[data-testid=import-file]').dispatchEvent(new Event('change'));
+    await until(()=>q('[data-testid=import-confirm]'));
+    const summary=q('[data-testid=import-summary]').textContent.trim(),losses=q('[data-testid=snap-losses]')?.textContent.trim();
+    q('[data-testid=import-confirm]').click();await until(()=>q('.messages .ac-message--success'));
+    const done=q('.messages').textContent.trim();
+    location.hash='#/grilles';const card=()=>[...document.querySelectorAll('[data-testid=board-card]')].find(c=>c.textContent.includes('Essai LC'));
+    await until(card);card().querySelector('[data-testid=board-use]').click();await until(()=>tile('étoile'));
+    const image=!!await until(()=>tile('étoile').querySelector('img')?.naturalWidth);
+    tile('maison').click();await until(()=>tile('porte'));
+    tile('Menu').click();await until(()=>tile('picto'));const menu=tiles().length;
+    tile('Clavier').click();await until(()=>tile('lettre a'));
+    tile('Menu').click();await until(()=>tile('picto'));tile('picto').click();await until(()=>tile('étoile'));
+    location.hash='#/grilles';const example=()=>[...document.querySelectorAll('[data-testid=board-card]')].find(c=>c.textContent.includes('Pages : 6'));
+    await until(example);example().querySelector('[data-testid=board-use]').click();await until(()=>tiles().length===6);
+    return JSON.stringify({summary,losses,done,image,menu});`));
+  check('import LifeCompanion : dossiers en pages, image de l\'archive, menu, page non reprise signalée',
+    life.summary.includes('« Essai LC » (4 pages)') && life.losses?.includes('non reprises : 1') && life.done.includes('1 sur 1')
+    && life.image && life.menu === 2, JSON.stringify(life));
 
   // Pictogrammes : catalogue lu, licences affichées, recherche (Web Worker) avec faute de frappe.
   const pictograms = JSON.parse(await run(a, `location.hash='#/a-propos';

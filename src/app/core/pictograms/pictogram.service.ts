@@ -1,7 +1,7 @@
 import {DOCUMENT, inject, Injectable, InjectionToken, signal} from '@angular/core';
 import {PICTOGRAM_ROOT} from '../media/image-url.service';
 import {parseCatalog, parseIndex, PictogramCatalog, PictogramIndex} from './pictogram-catalog';
-import {matchWords, PictogramMatch, searchPictograms} from './pictogram-search';
+import {matchFiles, matchWords, PictogramMatch, searchPictograms} from './pictogram-search';
 import {SearchRequest, SearchResponse} from './pictogram-search.protocol';
 import {matchVerbForms} from './verb-match';
 
@@ -78,19 +78,26 @@ export class PictogramService {
     return {words: same ?? new Map(), verbs: verbs ?? new Map()};
   }
 
-  private async ask(query: string | string[], language: string, libraries?: readonly string[], limit = 0, preferred: string | null = null): Promise<Omit<SearchResponse, 'id'>> {
+  /** Pictogrammes dont le fichier porte l'un de ces noms (sans extension). */
+  async findFiles(names: string[]): Promise<Map<string, PictogramMatch>> {
+    return (names.length ? (await this.ask(names, '', undefined, 0, null, true)).words : undefined) ?? new Map();
+  }
+
+  private async ask(query: string | string[], language: string, libraries?: readonly string[], limit = 0, preferred: string | null = null,
+                    files = false): Promise<Omit<SearchResponse, 'id'>> {
     await this.load();
     const catalog = this.catalogSignal();
     if (!catalog) return {matches: []};
     const chosen = catalog.libraries.filter(library => !libraries || libraries.includes(library.id))
       .sort((a, b) => Number(b.id === preferred) - Number(a.id === preferred));
     const request: SearchRequest = {
-      id: this.nextId++, query, language, limit,
+      id: this.nextId++, query, files, language, limit,
       libraries: chosen.map(library => ({id: library.id, indexUrl: this.url(`${library.id}/index.json`)})),
     };
     const worker = this.getWorker();
     if (!worker) {
       const indexes = await Promise.all(request.libraries.map(library => this.loadIndexHere(library.id, library.indexUrl)));
+      if (files) return {matches: [], words: matchFiles(indexes, query as string[])};
       return Array.isArray(query)
         ? {matches: [], words: matchWords(indexes, query, language), verbs: language === 'fr' ? matchVerbForms(indexes, query) : undefined}
         : {matches: searchPictograms(indexes, query, language, limit)};
