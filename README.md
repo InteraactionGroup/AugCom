@@ -39,7 +39,7 @@ npm start          # http://localhost:4200/
 | `npx ng test --watch=false` | tests unitaires (Vitest, dans le Google Chrome installé) |
 | `npm run e2e` | tests de bout en bout de l'application construite (Chrome, Edge, Firefox) |
 
-Pile : Angular 21 (composants autonomes, signals, sans zone.js), TypeScript 5.9, Vitest. La version 1 (Angular 9) est conservée en lecture dans [legacy/](legacy/README.md) le temps du report.
+Pile : Angular 21 (composants autonomes, signals, sans zone.js), TypeScript 5.9, Vitest. Le code de la version 1 (Angular 9) reste consultable [dans l'historique](https://github.com/InteraactionGroup/AugCom/tree/6e8f37f8).
 
 ## Déploiement
 

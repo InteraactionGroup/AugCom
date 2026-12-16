@@ -1,6 +1,6 @@
 # Architecture d'AugCom (version 1)
 
-> Ce document décrit le code de la **version 1** (Angular 9), relevé le 14/12/2026 et rangé depuis dans [`legacy/`](../../legacy/README.md) : tous les chemins ci-dessous sont relatifs à ce dossier. Il sert de carte pour reporter les fonctions dans AugCom 2.0 (racine du dépôt, décrite dans [`CLAUDE.md`](../../CLAUDE.md)). Suivi : [`MODERNISATION.md`](../suivi/MODERNISATION.md).
+> Ce document décrit le code de la **version 1** (Angular 9), relevé le 14/12/2026 et retiré du projet le 16/12/2026. Il reste [consultable dans l'historique](https://github.com/InteraactionGroup/AugCom/tree/6e8f37f8) (commit `6e8f37f8`) ; les chemins ci-dessous sont relatifs à cette version. Il sert de carte pour reporter les fonctions dans AugCom 2.0 (racine du dépôt, décrite dans [`CLAUDE.md`](../../CLAUDE.md)). Suivi : [`MODERNISATION.md`](../suivi/MODERNISATION.md).
 
 ## Vue d'ensemble
 

@@ -8,31 +8,31 @@ The generator creates a grid from a name, a number of columns and rows and a lis
 
 Click the nut with a padlock to unlock the options.
 
-![Unlock the options](../../legacy/src/assets/tuto/unlockSettings.png)
+![Unlock the options](../images/v1/unlockSettings.png)
 
 ## 2) Turn on the edit mode
 
 Turn on the edit mode: the grid generation button appears.
 
-![Edit mode](../../legacy/src/assets/tuto/modeEdition.png)
+![Edit mode](../images/v1/modeEdition.png)
 
 ## 3) Open the grid generator
 
 Press the grid generation button at the top of the screen.
 
-![Grid generation button](../../legacy/src/assets/tuto/buttonGenerateGrid.png)
+![Grid generation button](../images/v1/buttonGenerateGrid.png)
 
 ## 4) Fill in the fields
 
 Fill in all the fields for the grid you want: name, number of columns, number of rows, list of words separated by spaces (for example "apple banana").
 
-![Generator fields](../../legacy/src/assets/tuto/fillChampEN.png)
+![Generator fields](../images/v1/fillChampEN.png)
 
 ## Possible error messages
 
 Only one message is shown at a time: the first error found. Once it is fixed, press "Generate" again to see the next error, if any.
 
-![Error message](../../legacy/src/assets/tuto/erreurEN.png)
+![Error message](../images/v1/erreurEN.png)
 
 | Message | What to do |
 |---|---|
@@ -43,4 +43,4 @@ Only one message is shown at a time: the first error found. Once it is fixed, pr
 
 ## Result
 
-![Generated grid](../../legacy/src/assets/tuto/resultEN.png)
+![Generated grid](../images/v1/resultEN.png)

@@ -24,7 +24,7 @@ node scripts/pictogrammes/build-pack.mjs                        # tout → dist/
 node scripts/pictogrammes/build-pack.mjs --libs mulberry-symbols --out public/pictogrammes   # développement
 ```
 
-- Sources : `legacy/src/assets/libs/<bibliothèque>/` et les index JSON de la v1 (`legacy/src/assets/*.json`), décrits dans `scripts/pictogrammes/libraries.json` (dossier, type d'index, nom, licence, mention, usage commercial).
+- Sources, hors du dépôt : dossier `AugCom-pictogrammes` (par défaut `../../AugCom-pictogrammes`, soit `Documents/AugCom-pictogrammes` sur le poste de développement ; autre emplacement avec `--source`), avec `libs/<bibliothèque>/` et les index JSON de la v1. Sans ce dossier, le retrouver dans l'historique (`src/assets/` du commit `6e8f37f8`). Bibliothèques décrites dans `scripts/pictogrammes/libraries.json` (dossier, type d'index, nom, licence, mention, usage commercial).
 - Types d'index repris : `dictionary` (format LifeCompanion : `images[{id, nm, kws}]`, fichier `<id>.png`), `word-list` (`FR_*` : nom de fichier = mot), `mulberry-svg` (`symbol-info.json` en anglais ; mots-clés français repris de l'index LifeCompanion, rangé dans le même ordre, chaque paire vérifiée par le nom anglais).
 - Seules les images présentes à la fois dans l'index et sur le disque sont reprises ; les doublons d'index sont fusionnés. Bilan du 14/12/2026 : 52 856 images, 1 499 Mo ; 27 images ARASAAC indexées absentes du disque ; 272 doublons dans Parler Pictos.
 - Une image déjà copiée (même taille) n'est pas recopiée.

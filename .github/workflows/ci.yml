@@ -1,12 +1,11 @@
 name: CI
 
 on:
-  # Documentation et version 1 (ni construite ni testée) : rien à vérifier.
+  # Documentation seule : rien à vérifier.
   pull_request:
     paths-ignore:
       - '**/*.md'
       - 'docs/**'
-      - 'legacy/**'
   push:
     branches: [master]
   workflow_dispatch:

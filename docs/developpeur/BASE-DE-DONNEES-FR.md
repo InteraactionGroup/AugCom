@@ -1,6 +1,6 @@
 # Base de données (version 1)
 
-> Décrit la base **actuelle**, gérée par `legacy/src/app/services/indexeddbaccess.service.ts`. AugCom 2.0 la remplacera par une nouvelle base, sans reprise des anciennes données (décision du 14/12/2026).
+> Décrit la base de la **version 1** (commit `6e8f37f8`), gérée par `src/app/services/indexeddbaccess.service.ts`. AugCom 2.0 la remplacera par une nouvelle base, sans reprise des anciennes données (décision du 14/12/2026).
 
 AugCom ne dispose d'aucun serveur : tout est enregistré dans le navigateur, dans une base **IndexedDB** nommée `saveAugcom` (version 1).
 
@@ -8,11 +8,11 @@ AugCom ne dispose d'aucun serveur : tout est enregistré dans le navigateur, dan
 
 Dans Google Chrome : clic droit puis « Inspecter » (ou F12), onglet **Application**.
 
-![Onglet Application](../../legacy/src/assets/tuto/Appli.png)
+![Onglet Application](../images/v1/Appli.png)
 
 Dans **Stockage**, dépliez **IndexedDB** : vous y trouverez la base `saveAugcom`, ses tables et leurs données.
 
-![Stockage](../../legacy/src/assets/tuto/Stockage.png)
+![Stockage](../images/v1/Stockage.png)
 
 ## Contenu
 

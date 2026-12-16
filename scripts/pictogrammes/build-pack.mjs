@@ -1,6 +1,6 @@
 /**
  * Construit le paquet de pictogrammes d'AugCom 2.0 à partir des bibliothèques de la v1
- * (`legacy/src/assets/libs/` et leurs index JSON), d'après `scripts/pictogrammes/libraries.json`.
+ * (dossier `libs/` et leurs index JSON, gardés hors du dépôt), d'après `scripts/pictogrammes/libraries.json`.
  *
  * Résultat (dossier `pictogrammes/` à décompresser à côté d'AugCom) :
  *   catalogue.json, LICENCES.md, <bibliothèque>/index.json et les images.
@@ -8,7 +8,7 @@
  * écarts sont signalés. Une image déjà copiée (même taille) n'est pas recopiée.
  *
  * Usage :
- *   node scripts/pictogrammes/build-pack.mjs [--source legacy/src/assets]
+ *   node scripts/pictogrammes/build-pack.mjs [--source ../../AugCom-pictogrammes]
  *       [--out dist/paquet-pictogrammes/pictogrammes] [--libs id1,id2] [--dry-run]
  * --dry-run : vérifie les sources et affiche le bilan sans rien écrire.
  */
@@ -23,10 +23,15 @@ const option = (name, fallback) => {
   return i >= 0 && args[i + 1] ? args[i + 1] : fallback;
 };
 const dryRun = args.includes('--dry-run');
-const source = path.resolve(root, option('source', 'legacy/src/assets'));
+const source = path.resolve(root, option('source', '../../AugCom-pictogrammes'));
 const out = path.resolve(root, option('out', 'dist/paquet-pictogrammes/pictogrammes'));
 const wanted = option('libs', '')?.split(',').filter(Boolean);
 const config = JSON.parse(fs.readFileSync(path.join(root, 'scripts', 'pictogrammes', 'libraries.json'), 'utf8'));
+
+if (!fs.existsSync(path.join(source, 'libs'))) {
+  console.error(`Bibliothèques de pictogrammes introuvables dans ${source} : indiquer leur dossier avec --source (voir docs/developpeur/PICTOGRAMMES.md).`);
+  process.exit(1);
+}
 
 const readJson = file => JSON.parse(fs.readFileSync(path.join(source, file), 'utf8').replace(/^﻿/, ''));
 const clean = words => [...new Set(words.map(word => String(word).replace(/_/g, ' ').replace(/\s+/g, ' ').trim()).filter(Boolean))];

@@ -45,10 +45,3 @@ Thumbs.db
 
 # Pictogrammes : jamais dans le dépôt, distribués dans un paquet à télécharger (voir docs/suivi/MODERNISATION.md).
 /public/pictogrammes/
-
-# Version 1 (référence en lecture, voir legacy/README.md) : dépendances, builds et images des bibliothèques.
-/legacy/node_modules
-/legacy/dist
-/legacy/.angular
-/legacy/src/assets/libs/*
-!/legacy/src/assets/libs/proloquo/

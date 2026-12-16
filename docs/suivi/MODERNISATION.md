@@ -444,7 +444,7 @@ Vérifié le 16/12/2026 : grille d'exemple et classeur de 133 pages ouverts dans
 - `updateBoard` garde l'objet des pages inchangées (`shared/same-data.ts`) : l'annulation les partage.
 - Au repos, l'application ne consomme presque rien (0,02 s de processeur en 10 s).
 
-**Projet** : la CI ne se lance plus sur une PR qui ne change que la documentation ou `legacy/`. Sous IntelliJ, exclure de l'indexation `legacy/src/assets/libs`, `legacy/node_modules`, `legacy/dist`, `.angular`, `coverage`, `public/pictogrammes` (réglage local, `.idea/` n'est pas dans Git).
+**Projet** : la CI ne se lance plus sur une PR qui ne change que la documentation. Sous IntelliJ, exclure de l'indexation `.angular`, `coverage`, `public/pictogrammes` (réglage local, `.idea/` n'est pas dans Git).
 
 **Cohérence graphique** : plus de cadre bleu autour des titres ; bouton « Choisir un fichier » comme les autres ; coin des dossiers visible dans tous les thèmes ; cadre de la case choisie par-dessus l'image ; parties repliables communes (`ac-details`).
 
@@ -453,6 +453,13 @@ Vérifié le 16/12/2026 : grille d'exemple et classeur de 133 pages ouverts dans
 - « Mes grilles » : utiliser, modifier, imprimer ; le reste sous « Autres actions » ;
 - fenêtre d'une case : mot, image et page ouverte d'abord ; taille et couleurs, autres formes, actions repliées (leurs avertissements restent visibles) ;
 - Réglages : délais en secondes, mots courants pour la voix, palettes repliées.
+
+## 3 unvicies. Version 1 retirée du projet (16/12/2026, demande de l'utilisateur)
+
+Le dossier `legacy/` ne servait ni au site ni à la CI ; il pesait 2,5 Go sur le poste.
+- **Code de la v1** : dans l'historique, commit `6e8f37f8` de `master` (`git show 6e8f37f8:src/app/…`). Fichiers d'essai LifeCompanion : `src/assets/fileForTest/`.
+- **Pictogrammes et index** (52 898 fichiers et 8 index, dont les CSV Proloquo) : déplacés dans `Documents/AugCom-pictogrammes`, hors du dépôt. Contrôle : `build-pack.mjs --dry-run` donne le même bilan avant et après (52 856 images).
+- **Captures des tutoriels** : `docs/images/v1/`.
 
 ## 4. Phases suivantes (à valider une par une)
 

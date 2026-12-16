@@ -8,31 +8,31 @@ Le générateur crée une grille à partir d'un nom, d'un nombre de colonnes et 
 
 Cliquez sur l'écrou avec un cadenas pour déverrouiller les options.
 
-![Déverrouiller les options](../../legacy/src/assets/tuto/unlockSettings.png)
+![Déverrouiller les options](../images/v1/unlockSettings.png)
 
 ## 2) Activer le mode édition
 
 Activez le mode édition : le bouton de génération de grille apparaît.
 
-![Mode édition](../../legacy/src/assets/tuto/modeEdition.png)
+![Mode édition](../images/v1/modeEdition.png)
 
 ## 3) Ouvrir le générateur de grille
 
 Appuyez sur le bouton de génération de grille, en haut de l'écran.
 
-![Bouton de génération de grille](../../legacy/src/assets/tuto/buttonGenerateGrid.png)
+![Bouton de génération de grille](../images/v1/buttonGenerateGrid.png)
 
 ## 4) Remplir les champs
 
 Remplissez tous les champs selon la grille voulue : nom, nombre de colonnes, nombre de lignes, liste de mots séparés par des espaces (par exemple « pomme banane »).
 
-![Champs du générateur](../../legacy/src/assets/tuto/fillChamps.png)
+![Champs du générateur](../images/v1/fillChamps.png)
 
 ## Messages d'erreur possibles
 
 Un seul message s'affiche à la fois : celui de la première erreur rencontrée. Une fois corrigée, appuyez à nouveau sur « Générer » pour voir l'erreur suivante, s'il y en a une.
 
-![Message d'erreur](../../legacy/src/assets/tuto/erreurFR.png)
+![Message d'erreur](../images/v1/erreurFR.png)
 
 | Message | Que faire |
 |---|---|
@@ -43,4 +43,4 @@ Un seul message s'affiche à la fois : celui de la première erreur rencontrée.
 
 ## Résultat
 
-![Grille générée](../../legacy/src/assets/tuto/result.png)
+![Grille générée](../images/v1/result.png)

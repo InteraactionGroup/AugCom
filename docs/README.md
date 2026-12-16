@@ -15,7 +15,7 @@ Les règles de travail et l'état détaillé du projet sont dans [`CLAUDE.md`](.
 - [ACCESSIBILITE.md](ACCESSIBILITE.md) : état d'AugCom 2.0 au regard du WCAG 2.2 AA, critère par critère, contrôles automatiques et tests manuels à faire.
 
 ## Développeur
-- [ARCHITECTURE.md](developpeur/ARCHITECTURE.md) : plan du code de la version 1 (dossier `legacy/`) (démarrage, navigation, cases, stockage, imports et exports).
+- [ARCHITECTURE.md](developpeur/ARCHITECTURE.md) : plan du code de la version 1 (retirée du projet, [consultable dans l'historique](https://github.com/InteraactionGroup/AugCom/tree/6e8f37f8)) (démarrage, navigation, cases, stockage, imports et exports).
 - [DESIGN.md](developpeur/DESIGN.md) : système de design d'AugCom 2.0 (jetons, thèmes, classes partagées, priorité tablette).
 - [DONNEES-2.0.md](developpeur/DONNEES-2.0.md) : modèle, base IndexedDB et fichier `.augcom` d'AugCom 2.0.
 - [BASE-DE-DONNEES-FR.md](developpeur/BASE-DE-DONNEES-FR.md) · [DATABASE-EN.md](developpeur/DATABASE-EN.md) : la base IndexedDB de la version 1.
@@ -31,5 +31,5 @@ Les règles de travail et l'état détaillé du projet sont dans [`CLAUDE.md`](.
 
 ## Conventions
 - Documentation en français. Les tutoriels repris de la version 1 gardent leur version anglaise (suffixe `-EN`).
-- Les captures d'écran des tutoriels sont dans `legacy/src/assets/tuto/` (certaines servent aussi à l'aide de l'application, `dialog-help`).
+- Les captures d'écran des tutoriels sont dans `docs/images/v1/`.
 - Les documents qui décrivent la version 1 le disent en tête : ils seront réécrits au fil d'AugCom 2.0.

@@ -1,5 +1,5 @@
 {
-  "_comment": "Bibliothèques du paquet de pictogrammes : source (dans legacy/src/assets), index, licence et mention à afficher. « toConfirm » : licence à vérifier auprès de l'auteur avant de publier le paquet (le script le signale).",
+  "_comment": "Bibliothèques du paquet de pictogrammes : source (dans le dossier des bibliothèques, hors du dépôt), index, licence et mention à afficher. « toConfirm » : licence à vérifier auprès de l'auteur avant de publier le paquet (le script le signale).",
   "libraries": [
     {
       "id": "mulberry-symbols",

@@ -24,7 +24,7 @@ AugCom 2.0 est une application Angular 21 entièrement côté client, sous licen
 
 ### Version 1
 <img src="../assets/images/database.png" alt=""><br>
-L'ancienne application reste dans le dossier <a href="https://github.com/InteraactionGroup/AugCom/tree/master/legacy">legacy/</a>, pour référence : <a href="https://github.com/InteraactionGroup/AugCom/blob/master/docs/developpeur/ARCHITECTURE.md">architecture</a>, <a href="https://github.com/InteraactionGroup/AugCom/blob/master/docs/developpeur/BASE-DE-DONNEES-FR.md">base de données</a>.
+L'ancienne application reste consultable dans <a href="https://github.com/InteraactionGroup/AugCom/tree/6e8f37f8">l'historique</a> : <a href="https://github.com/InteraactionGroup/AugCom/blob/master/docs/developpeur/ARCHITECTURE.md">architecture</a>, <a href="https://github.com/InteraactionGroup/AugCom/blob/master/docs/developpeur/BASE-DE-DONNEES-FR.md">base de données</a>.
 
 ### Site web
 <img src="../assets/images/logo-website.png" alt=""><br>
