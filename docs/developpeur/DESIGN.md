@@ -13,16 +13,17 @@ Un seul système de style : des **jetons** CSS `--ac-*` et des **classes partag�
 
 ## Thèmes
 
-| Thème | Attribut `data-theme` sur `<html>` | Usage |
+| Réglage | Attribut sur `<html>` | Effet |
 |---|---|---|
-| Comme l'appareil (par défaut) | absent | clair ou sombre selon `prefers-color-scheme` ; contraste renforcé si `prefers-contrast: more` |
-| Clair | `light` | |
-| Sombre | `dark` | |
-| Contraste renforcé | `contrast` | fond noir, texte blanc, accent jaune (basse vision) |
+| Clair (par défaut) | `data-theme="light"` | fond blanc |
+| Sombre | `data-theme="dark"` | fond noir |
+| Contraste renforcé (basse vision) | `data-high-contrast`, ajouté au thème | clair : blanc, traits noirs, accent bleu foncé ; sombre : noir pur, traits blancs, accent jaune ; aussi appliqué si `prefers-contrast: more` |
 
-Le thème est un réglage du **profil** (`settings.display.theme`), choisi dans la page « Réglages ». `ThemeService` pose l'attribut et le recopie dans `localStorage` (`augcom.theme`), que le petit script de `src/index.html` relit avant le premier affichage pour éviter un éclair de mauvais thème.
+Le thème ne suit pas celui du système (décision du 16/12/2026). `color-scheme: only light` et `<meta name="darkreader-lock">` évitent qu'un navigateur ou l'extension Dark Reader assombrisse le thème clair.
 
-Contrastes (vérifiés par l'E2E sur le CSS construit, dans les trois thèmes) : texte ≥ 4,5:1 sur fond, surfaces et messages (≥ 7:1 en contraste renforcé) ; texte des boutons d'accent et de danger ≥ 4,5:1 ; bordures de champs et anneau de focus ≥ 3:1.
+Le thème est un réglage du **profil** (`settings.display.theme` et `settings.display.highContrast`), choisi par le bouton soleil ou lune de l'en-tête ou dans la page « Réglages ». `ThemeService` pose l'attribut et le recopie dans `localStorage` (`augcom.theme`), que le petit script de `src/index.html` relit avant le premier affichage pour éviter un éclair de mauvais thème.
+
+Contrastes (vérifiés par l'E2E sur le CSS construit, en clair et en sombre, contraste normal et renforcé) : texte ≥ 4,5:1 sur fond, surfaces et messages (≥ 7:1 en contraste renforcé) ; texte des boutons d'accent et de danger ≥ 4,5:1 ; bordures de champs et anneau de focus ≥ 3:1.
 
 ## Jetons principaux
 

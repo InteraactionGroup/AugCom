@@ -272,7 +272,15 @@
 .ac-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--ac-space-2);
+}
+
+// Bouton seul sur sa ligne : centré, comme un groupe `ac-actions`.
+.ac-button--center {
+  display: flex;
+  width: fit-content;
+  margin-inline: auto;
 }
 
 .ac-list {

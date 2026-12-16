@@ -9,6 +9,7 @@ import {
   ImageRef,
   INTERACTIONS,
   Interactions,
+  interactionsFor,
   NUMBERS,
   Page,
   PARTS_OF_SPEECH,
@@ -55,10 +56,16 @@ export function parseBoard(value: unknown, path = 'grille'): Board {
   if (pages.length === 0) {
     throw new BoardFormatError(`${path}.pages`, 'validation.pages');
   }
+  if (schemaVersion < 2) {
+    // Version 1 : les dossiers ajoutaient leur nom à la phrase, faute d'un autre réglage par défaut.
+    for (const tile of pages.flatMap(page => page.tiles)) {
+      if (tile.targetPageId) tile.interactions = interactionsFor(true, tile.interactions);
+    }
+  }
   const metadata = record(source['metadata'], `${path}.metadata`);
   const board: Board = {
     id: text(source['id'], `${path}.id`),
-    schemaVersion,
+    schemaVersion: BOARD_SCHEMA_VERSION,
     profileId: text(source['profileId'], `${path}.profileId`),
     name: text(source['name'], `${path}.name`),
     createdAt: date(source['createdAt'], `${path}.createdAt`),

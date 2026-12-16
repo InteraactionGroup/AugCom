@@ -19,6 +19,7 @@ describe('Réglages et thème', () => {
 
   afterEach(async () => {
     document.documentElement.removeAttribute('data-theme');
+    document.documentElement.removeAttribute('data-high-contrast');
     localStorage.removeItem(THEME_CACHE_KEY);
     await TestBed.inject(AppDatabase).deleteForTests();
   });
@@ -39,10 +40,15 @@ describe('Réglages et thème', () => {
     await workspace.flush();
     expect((await TestBed.inject(AugcomRepository).getSettings(workspace.profile()!.id)).display.theme).toBe('dark');
 
-    el.querySelector<HTMLInputElement>('[data-testid=theme] input[value=system]')!.click();
+    el.querySelector<HTMLInputElement>('[data-testid=theme] input[value=light]')!.click();
     await fixture.whenStable();
     TestBed.tick();
-    expect(document.documentElement.hasAttribute('data-theme')).toBe(false);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
+    el.querySelector<HTMLInputElement>('[data-testid=high-contrast]')!.click();
+    await fixture.whenStable();
+    TestBed.tick();
+    expect(document.documentElement.hasAttribute('data-high-contrast')).toBe(true);
+    expect(localStorage.getItem(THEME_CACHE_KEY)).toBe('light high');
   });
 
   it('les curseurs modifient les réglages et leur libellé affiche la valeur', async () => {

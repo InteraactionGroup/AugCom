@@ -14,6 +14,7 @@ import {TranslatePipe} from '../../core/i18n/translate.pipe';
 import {minimumSize} from '../../core/model/board-editing';
 import {PAGE_LIMITS} from '../../core/model/board-validation';
 import {Page} from '../../core/model/board.model';
+import {IconComponent} from '../../shared/icon.component';
 import {ColorFieldComponent} from './color-field.component';
 
 export interface PageChange {
@@ -29,7 +30,7 @@ export interface PageChange {
  */
 @Component({
   selector: 'app-page-editor',
-  imports: [TranslatePipe, ColorFieldComponent],
+  imports: [TranslatePipe, ColorFieldComponent, IconComponent],
   template: `
     <dialog #dialog class="editor" aria-labelledby="page-editor-title" (close)="cancelled.emit()">
       <form novalidate (submit)="submit($event)">
@@ -52,13 +53,25 @@ export interface PageChange {
           <div class="row">
             <div class="ac-field">
               <label for="page-columns">{{ 'pageEditor.columns' | t }}</label>
-              <input id="page-columns" type="number" [min]="minimum().columns" [max]="limits.maxColumns" [value]="draft().columns"
-                     (input)="update({columns: numberOf($event)})">
+              <div class="stepper">
+                <button type="button" class="ac-button ac-button--icon" [attr.aria-label]="'pageEditor.columnsLess' | t"
+                        [attr.aria-disabled]="draft().columns <= minimum().columns" (click)="step('columns', -1)"><app-icon name="minus"/></button>
+                <input id="page-columns" type="number" [min]="minimum().columns" [max]="limits.maxColumns" [value]="draft().columns"
+                       (input)="update({columns: numberOf($event)})">
+                <button type="button" class="ac-button ac-button--icon" [attr.aria-label]="'pageEditor.columnsMore' | t"
+                        [attr.aria-disabled]="draft().columns >= limits.maxColumns" (click)="step('columns', 1)"><app-icon name="add"/></button>
+              </div>
             </div>
             <div class="ac-field">
               <label for="page-rows">{{ 'pageEditor.rows' | t }}</label>
-              <input id="page-rows" type="number" [min]="minimum().rows" [max]="limits.maxRows" [value]="draft().rows"
-                     (input)="update({rows: numberOf($event)})">
+              <div class="stepper">
+                <button type="button" class="ac-button ac-button--icon" [attr.aria-label]="'pageEditor.rowsLess' | t"
+                        [attr.aria-disabled]="draft().rows <= minimum().rows" (click)="step('rows', -1)"><app-icon name="minus"/></button>
+                <input id="page-rows" type="number" [min]="minimum().rows" [max]="limits.maxRows" [value]="draft().rows"
+                       (input)="update({rows: numberOf($event)})">
+                <button type="button" class="ac-button ac-button--icon" [attr.aria-label]="'pageEditor.rowsMore' | t"
+                        [attr.aria-disabled]="draft().rows >= limits.maxRows" (click)="step('rows', 1)"><app-icon name="add"/></button>
+              </div>
             </div>
             <div class="ac-field">
               <label for="page-gap">{{ 'pageEditor.gap' | t }}</label>
@@ -91,7 +104,7 @@ export interface PageChange {
             <p class="ac-field__hint" data-testid="page-folders">
               {{ folders() ? ('pageEditor.folders' | t: {count: folders()}) : ('pageEditor.noFolder' | t) }}
             </p>
-            <button type="button" class="ac-button ac-button--danger" data-testid="page-delete" (click)="deleted.emit()">
+            <button type="button" class="ac-button delete" data-testid="page-delete" (click)="deleted.emit()">
               {{ 'pageEditor.delete' | t }}
             </button>
           }
@@ -105,6 +118,11 @@ export interface PageChange {
     </dialog>
   `,
   styleUrl: './edit-dialog.scss',
+  styles: `
+    .stepper { display: flex; gap: var(--ac-space-1); }
+    .stepper input { width: 4.5rem; text-align: center; }
+    .delete { border-color: var(--ac-color-danger); color: var(--ac-color-danger); }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PageEditorComponent {
@@ -150,6 +168,12 @@ export class PageEditorComponent {
 
   protected update(changes: Partial<Page>): void {
     this.draft.update(page => ({...page, ...changes}));
+  }
+
+  protected step(side: 'columns' | 'rows', delta: 1 | -1): void {
+    const max = side === 'columns' ? PAGE_LIMITS.maxColumns : PAGE_LIMITS.maxRows;
+    const value = this.draft()[side] || 0;
+    this.update({[side]: Math.min(max, Math.max(this.minimum()[side], value + delta))});
   }
 
   protected themeBackground(): string {

@@ -215,8 +215,7 @@ describe('Écran d\'édition', () => {
 
   it('duplique, supprime, puis annule tout dans l\'ordre inverse', async () => {
     const initial = structuredClone(home().tiles);
-    await click('edit-delete');
-    expect(home().tiles).toStrictEqual(initial);
+    expect(el.querySelector('[data-testid=edit-delete]')).toBeNull();
     await click(button('moi'));
     await click('edit-duplicate');
     expect(home().tiles).toHaveLength(7);
@@ -231,6 +230,58 @@ describe('Écran d\'édition', () => {
     await click('edit-undo');
     expect(home().tiles).toStrictEqual(initial);
     expect(el.querySelector('[data-testid=edit-undo]')!.getAttribute('aria-disabled')).toBe('true');
+  });
+
+  it('menu « Options » : ouvert par son bouton, fermé par Échap, un appui ailleurs ou un choix', async () => {
+    const menu = el.querySelector<HTMLElement>('#page-menu')!;
+    const opener = el.querySelector<HTMLElement>('[data-testid=page-menu]')!;
+    expect(menu.hidden).toBe(true);
+    await click(opener);
+    expect([menu.hidden, opener.getAttribute('aria-expanded')]).toStrictEqual([false, 'true']);
+    opener.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+    await fixture.whenStable();
+    expect(menu.hidden).toBe(true);
+    expect(document.activeElement).toBe(opener);
+    await click(opener);
+    document.body.dispatchEvent(new PointerEvent('pointerdown', {bubbles: true}));
+    await fixture.whenStable();
+    expect(menu.hidden).toBe(true);
+    await click(opener);
+    await click('page-settings');
+    expect(menu.hidden).toBe(true);
+    expect(el.querySelector('app-page-editor')).not.toBeNull();
+  });
+
+  it('réglages d\'une page : boutons − et +, sans descendre sous la place des cases', async () => {
+    await click('page-settings');
+    const [less, more] = [...el.querySelectorAll<HTMLElement>('app-page-editor .stepper')[0].querySelectorAll('button')];
+    const columns = el.querySelector<HTMLInputElement>('#page-columns')!;
+    await click(more);
+    expect(columns.value).toBe('6');
+    for (let i = 0; i < 6; i++) await click(less);
+    expect(columns.value).toBe('3');
+    expect(less.getAttribute('aria-disabled')).toBe('true');
+    await click('page-save');
+    expect(home().columns).toBe(3);
+  });
+
+  it('une case qui devient un dossier n\'ajoute plus son mot à la phrase, et inversement', async () => {
+    const choose = async (value: string) => {
+      const select = el.querySelector<HTMLSelectElement>('#tile-folder')!;
+      select.value = value;
+      select.dispatchEvent(new Event('change'));
+      await fixture.whenStable();
+    };
+    const saved = () => home().tiles.find(item => item.forms[0].text === 'moi')!;
+    await click(button('moi'));
+    await click('edit-modify');
+    await choose(workspace.board()!.pages[1].id);
+    await click('tile-save');
+    expect(saved().interactions.click).toStrictEqual([]);
+    await click('edit-modify');
+    await choose('');
+    await click('tile-save');
+    expect(saved()).toMatchObject({targetPageId: null, interactions: {click: ['display', 'speak']}});
   });
 
   it('crée une page, la règle, en fait l\'accueil ; nom vide et quadrillage trop petit refusés', async () => {
@@ -399,7 +450,7 @@ describe('Écran d\'édition', () => {
     await click(button('vous'));
     expect(status()).toContain('Cases choisies : 2');
     for (const tool of ['edit-move', 'edit-duplicate']) {
-      expect(el.querySelector(`[data-testid=${tool}]`)!.getAttribute('aria-disabled')).toBe('true');
+      expect(el.querySelector(`[data-testid=${tool}]`)).toBeNull();
     }
     // Une place libre n'ouvre rien et ne perd pas le choix.
     await click(free(3, 0));

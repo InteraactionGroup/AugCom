@@ -5,6 +5,8 @@ import {filter, map} from 'rxjs';
 import {I18nService, Language, LANGUAGES, TranslationKey} from './core/i18n/i18n.service';
 import {LanguagePreferenceService} from './core/i18n/language-preference.service';
 import {TranslatePipe} from './core/i18n/translate.pipe';
+import {ThemeService} from './core/theme/theme.service';
+import {IconComponent} from './shared/icon.component';
 
 /**
  * Structure de l'application : lien d'évitement, en-tête, contenu, pied de page.
@@ -16,7 +18,7 @@ import {TranslatePipe} from './core/i18n/translate.pipe';
  */
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, TranslatePipe, IconComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -24,6 +26,7 @@ import {TranslatePipe} from './core/i18n/translate.pipe';
 })
 export class App {
   protected readonly i18n = inject(I18nService);
+  protected readonly theme = inject(ThemeService);
   protected readonly languages = LANGUAGES;
   private readonly router = inject(Router);
   private readonly languagePreference = inject(LanguagePreferenceService);

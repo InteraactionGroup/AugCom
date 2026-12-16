@@ -6,7 +6,9 @@
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="AugCom : application libre de communication alternative et améliorée (CAA), utilisable hors ligne.">
-  <meta name="color-scheme" content="light dark">
+  <!-- AugCom a ses propres thèmes blanc et noir : le navigateur ou l'extension Dark Reader n'assombrit pas le blanc. -->
+  <meta name="color-scheme" content="only light">
+  <meta name="darkreader-lock">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -21,9 +23,13 @@
       if (language === 'fr' || language === 'en') {
         document.documentElement.setAttribute('lang', language);
       }
-      var theme = localStorage.getItem('augcom.theme');
-      if (theme === 'light' || theme === 'dark' || theme === 'contrast') {
-        document.documentElement.setAttribute('data-theme', theme);
+      var theme = (localStorage.getItem('augcom.theme') || '').split(' ');
+      if (theme[0] === 'dark') {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.querySelector('meta[name=color-scheme]').setAttribute('content', 'dark');
+      }
+      if (theme[1] === 'high') {
+        document.documentElement.setAttribute('data-high-contrast', '');
       }
     } catch (e) {}
   </script>

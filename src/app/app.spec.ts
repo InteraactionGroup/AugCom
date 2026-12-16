@@ -52,7 +52,7 @@ describe('App', () => {
     expect(el.querySelector('main app-communication')).not.toBeNull();
     expect(el.querySelector('main h1')).not.toBeNull();
     expect(el.querySelector('footer')).toBeNull();
-    expect(TestBed.inject(Title).getTitle()).toBe('Communiquer — AugCom');
+    expect(TestBed.inject(Title).getTitle()).toBe('Grille en cours — AugCom');
   });
 
   it('adresse inconnue : page introuvable avec un lien vers l\'accueil', async () => {
@@ -75,7 +75,7 @@ describe('App', () => {
     await fixture.whenStable();
     expect(buttons.map(b => b.getAttribute('aria-pressed'))).toStrictEqual(['false', 'true']);
     expect(el.querySelector('a.skip-link')?.textContent?.trim()).toBe('Skip to main content');
-    expect(TestBed.inject(Title).getTitle()).toBe('Communicate — AugCom');
+    expect(TestBed.inject(Title).getTitle()).toBe('Current board — AugCom');
   });
 
   it('changer de page met le focus sur le titre h1 de la nouvelle page', async () => {

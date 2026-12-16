@@ -86,6 +86,7 @@
   }
 }
 
+.app-header__tools,
 .app-header__languages {
   display: flex;
   gap: var(--ac-space-1);
@@ -170,7 +171,7 @@
   // Communication et édition : toute la hauteur compte. Le logo et les langues restent sur les autres pages.
   :host(.app--full) {
     .app-header__brand,
-    .app-header__languages {
+    .app-header__tools {
       display: none;
     }
   }

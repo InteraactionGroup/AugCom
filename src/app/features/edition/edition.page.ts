@@ -7,6 +7,7 @@ import {
   inject,
   Injector,
   signal,
+  viewChild,
 } from '@angular/core';
 import {ActivatedRoute, Router, RouterLink} from '@angular/router';
 import {I18nService, TranslationKey} from '../../core/i18n/i18n.service';
@@ -48,6 +49,7 @@ interface Status {
   templateUrl: './edition.page.html',
   styleUrl: './edition.page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {'(document:pointerdown)': 'pointerOutside($event)'},
 })
 export class EditionPage {
   protected readonly workspace = inject(WorkspaceService);
@@ -76,6 +78,10 @@ export class EditionPage {
   protected readonly editingMany = signal<Tile[] | null>(null);
   /** Page ouverte dans la fenêtre de réglage d'une page. */
   protected readonly editingPage = signal<{page: Page; isNew: boolean; isHome: boolean; folders: number} | null>(null);
+  /** Menu « Options de la page ». */
+  protected readonly menuOpen = signal(false);
+  private readonly menu = viewChild<ElementRef<HTMLElement>>('menu');
+  private readonly menuButton = viewChild<ElementRef<HTMLButtonElement>>('menuButton');
   protected readonly status = signal<Status>({key: 'edit.hint', params: {}});
 
   constructor() {
@@ -93,6 +99,21 @@ export class EditionPage {
   protected openPage(id: string): void {
     this.state.openPage(id);
     this.say('edit.hint');
+  }
+
+  protected closeMenu(refocus: boolean): void {
+    if (!this.menuOpen()) return;
+    this.menuOpen.set(false);
+    if (refocus) this.menuButton()?.nativeElement.focus();
+  }
+
+  /** Le focus passe ailleurs (tabulation) ; sans nouvelle cible, c'est un appui : voir `pointerOutside`. */
+  protected menuFocusOut(event: FocusEvent): void {
+    if (event.relatedTarget && !this.menu()?.nativeElement.contains(event.relatedTarget as Node)) this.closeMenu(false);
+  }
+
+  protected pointerOutside(event: Event): void {
+    if (!this.menu()?.nativeElement.contains(event.target as Node)) this.closeMenu(false);
   }
 
   protected choose(area: EditArea): void {
@@ -180,6 +201,7 @@ export class EditionPage {
     const current = this.state.page();
     if (!board || !current) return;
     this.state.moving.set(false);
+    this.closeMenu(false);
     this.editingPage.set({
       page: isNew ? createPage('', current) : current,
       isNew,

@@ -11,7 +11,7 @@
  */
 
 /** Version du schéma d'une grille, enregistrée dans chaque grille et dans les fichiers `.augcom`. */
-export const BOARD_SCHEMA_VERSION = 1;
+export const BOARD_SCHEMA_VERSION = 2;
 
 /** Nature grammaticale d'une case : elle règle l'accord et la conjugaison des cases suivantes. */
 export const PARTS_OF_SPEECH = [
@@ -137,6 +137,16 @@ export interface Board {
 /** Interactions par défaut d'une nouvelle case : un clic l'affiche et la prononce. */
 export function defaultInteractions(): Interactions {
   return {click: ['display', 'speak'], longPress: ['showForms'], doubleClick: []};
+}
+
+/**
+ * Actions d'une case qui devient un dossier, ou cesse de l'être : par défaut, toucher un dossier
+ * ouvre sa page sans ajouter de mot à la phrase. Des actions choisies à la main sont gardées.
+ */
+export function interactionsFor(folder: boolean, interactions: Interactions): Interactions {
+  const word = defaultInteractions().click;
+  const untouched = folder ? interactions.click.join() === word.join() : interactions.click.length === 0;
+  return untouched ? {...interactions, click: folder ? [] : word} : interactions;
 }
 
 /** Style par défaut d'une nouvelle case : tout suit les réglages du profil. */

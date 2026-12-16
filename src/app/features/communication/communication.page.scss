@@ -17,10 +17,55 @@
   border-block-end: var(--ac-border-width) solid var(--ac-color-border);
 }
 
-.board-nav__links,
-.board-nav__tenses {
+.board-nav__links {
   display: flex;
   gap: var(--ac-space-2);
+}
+
+// Un seul réglage à plusieurs positions, et non des commandes séparées.
+.board-nav__tenses {
+  display: flex;
+  align-items: center;
+}
+
+.board-nav__tenses-label {
+  margin-inline-end: var(--ac-space-2);
+  color: var(--ac-color-text-muted);
+  font-weight: 600;
+}
+
+.tense {
+  min-height: var(--ac-target-min);
+  margin-inline-start: -1px;
+  padding: 0 var(--ac-space-3);
+  border: var(--ac-border-width) solid var(--ac-color-border-strong);
+  background: var(--ac-color-surface);
+  color: var(--ac-color-text);
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+
+  &:first-of-type {
+    border-start-start-radius: var(--ac-radius);
+    border-end-start-radius: var(--ac-radius);
+  }
+
+  &:last-of-type {
+    border-start-end-radius: var(--ac-radius);
+    border-end-end-radius: var(--ac-radius);
+  }
+
+  &[aria-pressed='true'] {
+    position: relative;
+    border-color: var(--ac-color-accent);
+    background: var(--ac-color-accent-subtle);
+    color: var(--ac-color-accent);
+    box-shadow: inset 0 0 0 1px var(--ac-color-accent);
+  }
+
+  &:focus-visible {
+    z-index: 1;
+  }
 }
 
 .board-nav__title {
@@ -51,7 +96,7 @@
     order: 1;
     flex-basis: 100%;
 
-    .ac-button {
+    .tense {
       flex: 1;
       padding-inline: var(--ac-space-1);
     }

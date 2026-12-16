@@ -536,6 +536,34 @@ Le premier essai prenait 125 s (réencodage de chaque image) : les PNG déjà pe
 
 328/328 tests unitaires, E2E 35/35 dans Chrome, Edge et Firefox.
 
+## 3 quinvicies. Premiers retours d'essai de l'utilisateur (16/12/2026)
+
+- **Dossiers** : toucher un dossier ouvre seulement sa page (il ajoutait aussi son nom à la phrase, comme dans la v1). Une case qui devient un dossier perd ses actions par défaut, et les retrouve si elle redevient un mot ; des actions choisies à la main sont gardées (`interactionsFor`). Schéma de grille **version 2** : les grilles en version 1 sont converties à la lecture. Limite : un dossier de version 1 réglé exprès pour écrire et dire son mot perd aussi ces actions.
+- **Temps des verbes** : le choix présent / passé / futur ne s'affiche que sur une page qui contient des verbes, avec l'étiquette « Verbes : », en un seul sélecteur.
+- **Thèmes** : blanc ou noir, comme GazePlay-Eval, par un bouton soleil ou lune dans l'en-tête ; blanc par défaut. « Comme l'appareil » est retiré (sous un Windows sombre, AugCom s'ouvrait en noir) : ce choix devient « Clair ». Le contraste renforcé est une case à part, en blanc comme en noir ; l'ancien thème « contraste renforcé » devient « Sombre » avec contraste renforcé. Le thème clair ne peut plus être assombri par le navigateur (`only light`) ni par Dark Reader (`darkreader-lock`, non essayé avec l'extension).
+- **Boutons** : groupes de boutons et boutons seuls centrés, dans les fenêtres et les pages.
+- **Navigation** : « Communiquer » devient « Grille en cours », « Grilles » devient « Mes grilles ».
+- **Écran de modification** : les commandes de la page (réglages, nouvelle page, impression) sont dans un menu « Options » avec une explication sous chacune ; les outils d'une case n'apparaissent que lorsqu'une case est choisie ; boutons − et + pour les colonnes et les lignes.
+- **Import LifeCompanion** (CommuniPlus) : 629 dossiers ouvrent seulement leur page ; « Je veux ... » et « J'ai un problème avec ... » écrivent aussi leur début de phrase, comme dans le fichier d'origine.
+
+333/333 tests unitaires, E2E 35/35 dans Chrome, Edge et Firefox.
+
+### Point d'étape du 16/12/2026 au soir et ordre du jour
+
+**Fait le 16/12/2026** : impression, import TD Snap, export `.xlsx`, optimisation et ergonomie, v1 retirée, préchargement et transitions, générateur de grille, import LifeCompanion, licences et images vides des pictogrammes, paquet de pictogrammes et essai local sous `/stable/`, puis les retours d'essai ci-dessus.
+
+**À faire à la reprise**
+1. Vérifier la CI du dernier commit (PR brouillon #498) : non vérifiée le soir du 16/12.
+2. Suite de l'essai local par l'utilisateur : thème clair bien blanc dans son navigateur, dossiers, menu « Options », boutons centrés. Autres retours à corriger.
+3. Relire `docs/site/` (pages du site) : « Communiquer » s'appelle « Grille en cours » ; ajouter LifeCompanion, le générateur de grille, l'export `.xlsx` et les nouveaux thèmes. Publication sur `gh-pages` au déploiement, avec accord.
+
+**Du côté de l'utilisateur**
+- message au RÉCIT pour publier Parler Pictos ;
+- essais sur tablette (iPad, Android), avec un lecteur d'écran et avec une imprimante ;
+- envoi de `dist/AugCom.zip` (à jour des retours d'essai) et de `dist/AugCom-pictogrammes.zip` sur le serveur, voir `docs/developpeur/PICTOGRAMMES.md`.
+
+**Laissé de côté, sauf demande** : export Word, dictée du générateur de grille. Imports Proloquo et Speak For Yourself abandonnés.
+
 ## 4. Phases suivantes (à valider une par une)
 
 | Phase | Contenu | État |

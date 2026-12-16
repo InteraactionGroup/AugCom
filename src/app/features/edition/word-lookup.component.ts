@@ -11,7 +11,7 @@ type Lookup = {state: 'idle' | 'searching' | 'failed'} | {state: 'done'; entries
   selector: 'app-word-lookup',
   imports: [TranslatePipe],
   template: `
-    <button type="button" class="ac-button" data-testid="lookup" aria-describedby="lookup-hint"
+    <button type="button" class="ac-button ac-button--center" data-testid="lookup" aria-describedby="lookup-hint"
             [attr.aria-disabled]="!word().trim() || lookup().state === 'searching'" (click)="search()">{{ 'lookup.search' | t }}</button>
     <p id="lookup-hint" class="ac-field__hint">{{ 'lookup.hint' | t }}</p>
     <div role="status" data-testid="lookup-status">

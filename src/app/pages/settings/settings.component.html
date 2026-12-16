@@ -17,6 +17,11 @@
             {{ key('settings.theme', theme) | t }}
           </label>
         }
+        <label>
+          <input type="checkbox" data-testid="high-contrast" [checked]="settings().display.highContrast"
+                 (change)="setDisplay('highContrast', $any($event.target).checked)">
+          {{ 'settings.highContrast' | t }}
+        </label>
       </fieldset>
 
       <fieldset class="ac-choices">
@@ -83,7 +88,7 @@
           <input id="pitch" type="range" min="0" max="2" step="0.1" [value]="settings().speech.pitch"
                  (input)="setSpeech('pitch', numberOf($event))">
         </div>
-        <button type="button" class="ac-button" (click)="testVoice()">{{ 'settings.testVoice' | t }}</button>
+        <button type="button" class="ac-button ac-button--center" (click)="testVoice()">{{ 'settings.testVoice' | t }}</button>
       }
     </section>
 

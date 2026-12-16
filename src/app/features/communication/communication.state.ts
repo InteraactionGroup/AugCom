@@ -60,6 +60,8 @@ export class CommunicationState {
   private readonly agreement = computed(() => this.workspace.settings().grammar.agreement);
   /** Temps que la grille sait conjuguer (aucun si l'accord est désactivé dans les réglages). */
   readonly tenses = computed(() => (this.agreement() ? availableTenses(this.workspace.board()?.pages.flatMap(page => page.tiles) ?? []) : []));
+  /** Temps à proposer sur la page affichée : aucun si elle n'a pas de verbe à conjuguer. */
+  readonly pageTenses = computed(() => (this.agreement() ? availableTenses(this.page()?.tiles ?? []) : []));
   private readonly chosenTense = signal<TenseChoice>('present');
   readonly tense = computed(() => (this.tenses().includes(this.chosenTense()) ? this.chosenTense() : 'present'));
 

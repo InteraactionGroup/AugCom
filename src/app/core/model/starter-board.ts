@@ -1,5 +1,5 @@
 import {Language} from '../i18n/i18n.service';
-import {Board, BOARD_SCHEMA_VERSION, defaultInteractions, defaultTileStyle, Grammar, Page, PartOfSpeech, Tile} from './board.model';
+import {Board, BOARD_SCHEMA_VERSION, defaultInteractions, defaultTileStyle, interactionsFor, Grammar, Page, PartOfSpeech, Tile} from './board.model';
 import {createId, nowIso} from './ids';
 import {STARTER_WORDS} from './starter-words';
 
@@ -126,7 +126,6 @@ export function createStarterBoard(profileId: string, language: Language): Board
     updatedAt: now,
     homePageId: pageIds.get('home')!,
     pages,
-    // Licence de Mulberry Symbols (Steve Lee) à confirmer lors de la constitution du paquet de pictogrammes.
     metadata: {author: 'AugCom', license: 'CC BY-SA 4.0', libraries: [LIBRARY]},
   };
 }
@@ -155,6 +154,6 @@ function starterTile({x, y, targetPageId, part, image, forms}: {
       grammar: {...grammar},
     })),
     style: defaultTileStyle(),
-    interactions: defaultInteractions(),
+    interactions: interactionsFor(targetPageId !== null, defaultInteractions()),
   };
 }

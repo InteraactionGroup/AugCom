@@ -105,6 +105,20 @@ describe('parseBoard', () => {
     expect(rejection('texte')).toBe('grille : objet attendu');
   });
 
+  it('version 1 : un dossier ouvre seulement sa page, sauf actions choisies à la main', () => {
+    const board = valid();
+    board.schemaVersion = 1;
+    const folders = board.pages[0].tiles.filter((tile: {targetPageId: string | null}) => tile.targetPageId);
+    folders[0].interactions.click = ['display', 'speak'];
+    folders[1].interactions.click = ['speak'];
+    const parsed = parseBoard(board);
+    const click = (id: string) => parsed.pages[0].tiles.find(tile => tile.id === id)!.interactions.click;
+    expect(parsed.schemaVersion).toBe(2);
+    expect(click(folders[0].id)).toStrictEqual([]);
+    expect(click(folders[1].id)).toStrictEqual(['speak']);
+    expect(click(board.pages[0].tiles.find((tile: {targetPageId: string | null}) => !tile.targetPageId).id)).toStrictEqual(['display', 'speak']);
+  });
+
   it('refuse une version de schéma plus récente', () => {
     const board = valid();
     board.schemaVersion = 99;
@@ -208,9 +222,12 @@ describe('Réglages', () => {
     expect(settings.palettes).toStrictEqual([{name: 'Ma palette', colors: ['#ff0000', null, null]}]);
   });
 
-  it('thème : valeur connue gardée, inconnue remplacée par « system » ; couleurs de case invalides → couleurs du thème', () => {
-    expect(normalizeSettings({display: {theme: 'contrast'}}).display.theme).toBe('contrast');
-    expect(normalizeSettings({display: {theme: 'rose'}}).display.theme).toBe('system');
+  it('thème : valeur connue gardée, inconnue ou « system » remplacée par « light », ancien « contrast » converti ; couleurs de case invalides → couleurs du thème', () => {
+    expect(normalizeSettings({display: {theme: 'dark'}}).display).toMatchObject({theme: 'dark', highContrast: false});
+    expect(normalizeSettings({display: {theme: 'contrast'}}).display).toMatchObject({theme: 'dark', highContrast: true});
+    for (const theme of ['system', 'rose']) {
+      expect(normalizeSettings({display: {theme}}).display).toMatchObject({theme: 'light', highContrast: false});
+    }
     expect(normalizeSettings({display: {tileBorder: '#ff0000', tileText: 'expression(1)'}}).display)
       .toStrictEqual({...defaultSettings().display, tileBorder: '#ff0000', tileText: null});
   });

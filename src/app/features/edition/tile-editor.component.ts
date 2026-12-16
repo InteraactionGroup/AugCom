@@ -32,6 +32,7 @@ import {
   TENSES,
   Tile,
   WordForm,
+  interactionsFor,
 } from '../../core/model/board.model';
 import {MediaRecord} from '../../core/model/profile.model';
 import {WorkspaceService} from '../../core/storage/workspace.service';
@@ -212,7 +213,10 @@ export class TileEditorComponent {
 
   protected setFolder(pageId: string): void {
     this.newPage.set(pageId === NEW_PAGE);
-    this.update({targetPageId: this.newPage() ? null : pageId || null});
+    this.update({
+      targetPageId: this.newPage() ? null : pageId || null,
+      interactions: interactionsFor(pageId !== '', this.draft().interactions),
+    });
   }
 
   protected setSize(side: 'width' | 'height', value: string): void {

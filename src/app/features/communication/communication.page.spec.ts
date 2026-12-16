@@ -64,6 +64,13 @@ describe('Écran de communication', () => {
     expect(speak).toHaveBeenCalledWith('moi', expect.objectContaining({volume: 1}), 'fr', false);
   });
 
+  it('les temps des verbes ne sont proposés que sur une page qui a des verbes', async () => {
+    expect(el.querySelector('[data-testid=tenses]')).toBeNull();
+    tile('phrases').click();
+    await settle();
+    expect([...el.querySelectorAll('[data-tense]')].map(b => b.textContent!.trim())).toStrictEqual(['Présent', 'Passé', 'Futur']);
+  });
+
   it('un dossier s\'ouvre ; retour et accueil ramènent à la page d\'accueil', async () => {
     tile('lieux').click();
     await settle();
@@ -77,7 +84,9 @@ describe('Écran de communication', () => {
     el.querySelector<HTMLButtonElement>('[data-testid=nav-home]')!.click();
     await settle();
     expect(title()).toBe('Accueil');
-    expect(words()).toStrictEqual(['lieux', 'dedans']);
+    // Un dossier ouvre sa page, sans ajouter son nom à la phrase ni le prononcer.
+    expect(words()).toStrictEqual([]);
+    expect(speak).not.toHaveBeenCalled();
   });
 
   it('barre de phrase : lire la phrase, effacer le dernier mot, tout effacer', async () => {
@@ -187,6 +196,7 @@ describe('Écran de communication', () => {
         board.pages[0].tiles[i].forms = [{text, spokenText: null, image: null, grammar: {}}];
         board.pages[0].tiles[i].partOfSpeech = 'none';
         board.pages[0].tiles[i].targetPageId = null;
+        board.pages[0].tiles[i].interactions.click = ['display', 'speak'];
       });
     });
     await settle();

@@ -32,10 +32,11 @@
         </button>
       </nav>
       <h1 class="board-nav__title" tabindex="-1">{{ state.page()?.name }}</h1>
-      @if (state.tenses().length > 1) {
+      @if (state.pageTenses().length > 1) {
         <div class="board-nav__tenses" role="group" [attr.aria-label]="'comm.tense.label' | t" data-testid="tenses">
-          @for (tense of state.tenses(); track tense) {
-            <button type="button" class="ac-button" [attr.data-tense]="tense" [attr.aria-pressed]="state.tense() === tense"
+          <span class="board-nav__tenses-label" aria-hidden="true">{{ 'comm.tense.short' | t }}</span>
+          @for (tense of state.pageTenses(); track tense) {
+            <button type="button" class="tense" [attr.data-tense]="tense" [attr.aria-pressed]="state.tense() === tense"
                     (click)="state.chooseTense(tense)">{{ tenseKey(tense) | t }}</button>
           }
         </div>

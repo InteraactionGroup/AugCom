@@ -9,7 +9,7 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#eef1f6",
+  "background_color": "#ffffff",
   "theme_color": "#1f5fbf",
   "categories": ["accessibility", "education", "medical"],
   "icons": [

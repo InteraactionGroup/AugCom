@@ -4,58 +4,58 @@
 // Toutes les couleurs, tailles, espacements, rayons, ombres et durées de
 // l'interface viennent de ces variables `--ac-*`. Aucune valeur en dur ailleurs.
 //
-// Thèmes (attribut `data-theme` posé sur <html> par ThemeService, et dès le
-// premier affichage par le script de `index.html`) :
-//   - absent  : thème du système (clair ou sombre selon `prefers-color-scheme`,
-//               contraste renforcé si `prefers-contrast: more`) ;
-//   - `light`, `dark`, `contrast` : choix du profil.
+// Deux thèmes, blanc (par défaut) et noir, choisis par le profil sans suivre le système :
+//   - `data-theme="dark"` sur <html> : noir ; sinon blanc ;
+//   - `data-high-contrast` (ou `prefers-contrast: more`) : contraste renforcé du thème choisi.
+// Attributs posés par ThemeService, et dès le premier affichage par le script de `index.html`.
 //
 // Contrastes visés (WCAG 2.2 AA) : texte ≥ 4,5:1 sur ses surfaces, bordures de
-// champs et éléments d'interface ≥ 3:1 ; thème `contrast` : texte ≥ 7:1.
+// champs et éléments d'interface ≥ 3:1 ; contraste renforcé : texte ≥ 7:1.
 // Contrastes vérifiés par calcul de luminance sur le CSS construit (E2E, « contrastes des thèmes »).
 // =============================================================================
 
 @mixin light {
-  --ac-color-bg: #eef1f6;
+  --ac-color-bg: #ffffff;
   --ac-color-surface: #ffffff;
-  --ac-color-surface-alt: #f1f3f6;
+  --ac-color-surface-alt: #f5f7fa;
   --ac-color-surface-raised: #ffffff;
   --ac-color-overlay: rgb(15 18 32 / 0.55);
 
   --ac-color-text: #1b1d21;
   --ac-color-text-muted: #4a4f57;
 
-  --ac-color-border: #c4c9d1;
+  --ac-color-border: #d8dde5;
   --ac-color-border-strong: #6b7280;
 
   --ac-color-accent: #1f5fbf;
   --ac-color-accent-hover: #194f9f;
   --ac-color-on-accent: #ffffff;
-  --ac-color-accent-subtle: #e6eefb;
+  --ac-color-accent-subtle: #edf3fd;
 
   --ac-color-success: #13703f;
   --ac-color-success-subtle: #e4f5eb;
   --ac-color-danger: #b3261e;
   --ac-color-on-danger: #ffffff;
   --ac-color-danger-subtle: #fdecea;
-  --ac-color-info-subtle: #e6eefb;
+  --ac-color-info-subtle: #edf3fd;
 
   --ac-color-focus: #1f5fbf;
   --ac-color-focus-halo: #ffffff;
 
   // Barre de phrase et grille
   --ac-color-sentence-bg: #ffffff;
-  --ac-color-board-bg: #e3e7ee;
+  --ac-color-board-bg: #ffffff;
   --ac-color-tile-selected: #1f5fbf;
   --ac-color-tile-bg: #ffffff;
-  --ac-color-tile-border: #4a4f57;
+  --ac-color-tile-border: #78818f;
   --ac-color-tile-text: #1b1d21;
 
   --ac-shadow-sm: 0 1px 2px rgb(16 24 40 / 0.08), 0 1px 3px rgb(16 24 40 / 0.1);
   --ac-shadow-md: 0 4px 12px rgb(16 24 40 / 0.12), 0 2px 4px rgb(16 24 40 / 0.06);
   --ac-shadow-lg: 0 18px 40px rgb(16 24 40 / 0.2);
 
-  color-scheme: light;
+  // `only` : le navigateur ne doit pas assombrir ce thème de lui-même.
+  color-scheme: only light;
 }
 
 @mixin dark {
@@ -100,8 +100,51 @@
   color-scheme: dark;
 }
 
-// Contraste renforcé : fond noir, texte blanc, accent jaune (basse vision).
-@mixin contrast {
+// Contraste renforcé, blanc : fond blanc, texte et traits noirs, accent bleu foncé (basse vision).
+@mixin contrast-light {
+  --ac-color-bg: #ffffff;
+  --ac-color-surface: #ffffff;
+  --ac-color-surface-alt: #f0f0f0;
+  --ac-color-surface-raised: #ffffff;
+  --ac-color-overlay: rgb(0 0 0 / 0.75);
+
+  --ac-color-text: #000000;
+  --ac-color-text-muted: #1a1a1a;
+
+  --ac-color-border: #000000;
+  --ac-color-border-strong: #000000;
+
+  --ac-color-accent: #0028a8;
+  --ac-color-accent-hover: #001a75;
+  --ac-color-on-accent: #ffffff;
+  --ac-color-accent-subtle: #e6ebff;
+
+  --ac-color-success: #005a24;
+  --ac-color-success-subtle: #e4f5eb;
+  --ac-color-danger: #8f0000;
+  --ac-color-on-danger: #ffffff;
+  --ac-color-danger-subtle: #fdecea;
+  --ac-color-info-subtle: #f0f0f0;
+
+  --ac-color-focus: #0028a8;
+  --ac-color-focus-halo: #ffffff;
+
+  --ac-color-sentence-bg: #ffffff;
+  --ac-color-board-bg: #ffffff;
+  --ac-color-tile-selected: #0028a8;
+  --ac-color-tile-bg: #ffffff;
+  --ac-color-tile-border: #000000;
+  --ac-color-tile-text: #000000;
+
+  --ac-shadow-sm: none;
+  --ac-shadow-md: none;
+  --ac-shadow-lg: none;
+
+  color-scheme: only light;
+}
+
+// Contraste renforcé, noir : fond noir, texte blanc, accent jaune (basse vision).
+@mixin contrast-dark {
   --ac-color-bg: #000000;
   --ac-color-surface: #000000;
   --ac-color-surface-alt: #141414;
@@ -195,26 +238,25 @@
   @include light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) {
-    @include dark;
-  }
-}
-
-@media (prefers-contrast: more) {
-  :root:not([data-theme]) {
-    @include contrast;
-  }
-}
-
-:root[data-theme='light'] {
-  @include light;
-}
-
 :root[data-theme='dark'] {
   @include dark;
 }
 
-:root[data-theme='contrast'] {
-  @include contrast;
+:root[data-high-contrast] {
+  @include contrast-light;
+}
+
+:root[data-theme='dark'][data-high-contrast] {
+  @include contrast-dark;
+}
+
+// Contraste demandé au système : ajouté au thème choisi.
+@media (prefers-contrast: more) {
+  :root {
+    @include contrast-light;
+  }
+
+  :root[data-theme='dark'] {
+    @include contrast-dark;
+  }
 }

@@ -24,7 +24,7 @@
           <p>{{ 'data.loadError' | t }}</p>
           <p class="ac-message__detail">{{ 'data.detail' | t: {detail: errorText(workspace.error())} }}</p>
         </div>
-        <button type="button" class="ac-button" (click)="retry()">{{ 'data.retry' | t }}</button>
+        <button type="button" class="ac-button ac-button--center" (click)="retry()">{{ 'data.retry' | t }}</button>
       }
       @case ('ready') {
         <ul class="ac-list">
@@ -105,7 +105,7 @@
           </div>
         </div>
       } @else if (counts.unused) {
-        <button type="button" class="ac-button" data-testid="images-delete" [disabled]="busy()" (click)="confirmingImages.set(true)">
+        <button type="button" class="ac-button ac-button--center" data-testid="images-delete" [disabled]="busy()" (click)="confirmingImages.set(true)">
           {{ 'data.images.delete' | t }}
         </button>
       }
@@ -120,7 +120,7 @@
       }
       @case ('notPersisted') {
         <p>{{ 'data.storage.notPersisted' | t }}</p>
-        <button type="button" class="ac-button" (click)="requestProtection()">{{ 'data.storage.persist' | t }}</button>
+        <button type="button" class="ac-button ac-button--center" (click)="requestProtection()">{{ 'data.storage.persist' | t }}</button>
       }
       @default {
         <p>{{ 'data.storage.unknown' | t }}</p>

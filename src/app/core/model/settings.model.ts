@@ -10,8 +10,8 @@ import {LANGUAGES, Language} from '../i18n/i18n.service';
 
 export const TILE_CONTENTS = ['imageAndText', 'imageOnly', 'textOnly'] as const;
 export const IMAGE_POSITIONS = ['top', 'bottom', 'left', 'right'] as const;
-/** Thème de l'interface : `system` suit le système (clair, sombre, contraste renforcé). */
-export const THEMES = ['system', 'light', 'dark', 'contrast'] as const;
+/** Thème de l'interface : blanc ou noir, sans suivre le système (voir aussi `display.highContrast`). */
+export const THEMES = ['light', 'dark'] as const;
 export type Theme = typeof THEMES[number];
 
 /** Une palette de couleurs proposée lors du choix d'une couleur. `null` = emplacement vide. */
@@ -43,6 +43,8 @@ export interface ProfileSettings {
   };
   display: {
     theme: Theme;
+    /** Contraste renforcé (basse vision), en clair comme en sombre. */
+    highContrast: boolean;
     tileContent: typeof TILE_CONTENTS[number];
     imagePosition: typeof IMAGE_POSITIONS[number];
     /** Taille du texte des cases, en pixels. */
@@ -111,7 +113,8 @@ export function defaultSettings(language: Language = 'fr'): ProfileSettings {
     selection: {longPressMs: 1000, doubleClickMs: 300},
     speech: {voices: {fr: null, en: null}, volume: 1, rate: 1, pitch: 1},
     display: {
-      theme: 'system',
+      theme: 'light',
+      highContrast: false,
       tileContent: 'imageAndText',
       imagePosition: 'top',
       fontSizePx: 16,
@@ -150,7 +153,9 @@ export function normalizeSettings(value: unknown): ProfileSettings {
       pitch: clamp(speech['pitch'], limits.pitch, defaults.speech.pitch),
     },
     display: {
-      theme: oneOf(display['theme'], THEMES, defaults.display.theme),
+      // Anciens choix : « contraste renforcé » était un thème noir ; « comme l'appareil » devient clair.
+      theme: display['theme'] === 'contrast' ? 'dark' : oneOf(display['theme'], THEMES, defaults.display.theme),
+      highContrast: display['theme'] === 'contrast' || display['highContrast'] === true,
       tileContent: oneOf(display['tileContent'], TILE_CONTENTS, defaults.display.tileContent),
       imagePosition: oneOf(display['imagePosition'], IMAGE_POSITIONS, defaults.display.imagePosition),
       fontSizePx: clamp(display['fontSizePx'], limits.fontSizePx, defaults.display.fontSizePx),

@@ -17,7 +17,13 @@
     <a routerLink="/aide" routerLinkActive="active" ariaCurrentWhenActive="page">{{ 'app.nav.help' | t }}</a>
   </nav>
 
-  <div class="app-header__languages" role="group" [attr.aria-label]="'app.language.label' | t">
+  <div class="app-header__tools">
+    <button type="button" class="ac-button ac-button--icon" data-testid="theme-toggle" [attr.aria-label]="'app.darkTheme' | t"
+            [title]="(theme.dark() ? 'app.toLight' : 'app.toDark') | t" [attr.aria-pressed]="theme.dark()"
+            [attr.aria-disabled]="!theme.available()" (click)="theme.toggle()">
+      <app-icon [name]="theme.dark() ? 'moon' : 'sun'"/>
+    </button>
+    <div class="app-header__languages" role="group" [attr.aria-label]="'app.language.label' | t">
     @for (language of languages; track language) {
       <button type="button" class="ac-button" [attr.lang]="language" [attr.aria-pressed]="i18n.language() === language"
               [attr.aria-label]="languageKey(language) | t" (click)="selectLanguage(language)">
@@ -25,6 +31,7 @@
         <span class="language-short" aria-hidden="true">{{ language.toUpperCase() }}</span>
       </button>
     }
+    </div>
   </div>
 </header>
 

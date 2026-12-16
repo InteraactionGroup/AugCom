@@ -393,7 +393,7 @@ async function scenarios(browser, base, missing, check, server) {
     await until(()=>document.querySelector('main a[href]'));const link=document.querySelector('main a[href]');
     link.click();await until(()=>location.hash==='#/');
     return JSON.stringify({hash:location.hash,title:document.title});`));
-  check('page introuvable : le lien ramène à l\'écran de communication', notFound.title === 'Communiquer — AugCom', JSON.stringify(notFound));
+  check('page introuvable : le lien ramène à l\'écran de communication', notFound.title === 'Grille en cours — AugCom', JSON.stringify(notFound));
 
   const language = JSON.parse(await run(a, `const buttons=[...document.querySelectorAll('header [role=group] button')];
     buttons[1].click();await sleep(200);
@@ -407,8 +407,8 @@ async function scenarios(browser, base, missing, check, server) {
     document.querySelectorAll('header [role=group] button')[0].click();await sleep(800);
     return JSON.stringify({...after,back:document.documentElement.lang});`));
   check('changement de langue : anglais (lang, titre, bouton enfoncé), conservé au rechargement, puis retour au français',
-    language.en.lang === 'en' && language.en.title === 'Communicate — AugCom' && language.en.pressed === 'true'
-    && reloaded.first === 'en' && reloaded.lang === 'en' && reloaded.title === 'Communicate — AugCom' && reloaded.back === 'fr',
+    language.en.lang === 'en' && language.en.title === 'Current board — AugCom' && language.en.pressed === 'true'
+    && reloaded.first === 'en' && reloaded.lang === 'en' && reloaded.title === 'Current board — AugCom' && reloaded.back === 'fr',
     JSON.stringify({language, reloaded}));
 
   // Clavier : le premier Tab atteint le lien d'évitement, visible ; il mène au contenu principal.
@@ -485,15 +485,17 @@ async function scenarios(browser, base, missing, check, server) {
       ['--ac-color-text-muted','--ac-color-surface',4.5],['--ac-color-on-accent','--ac-color-accent',4.5],['--ac-color-on-accent','--ac-color-accent-hover',4.5],['--ac-color-accent','--ac-color-surface',4.5],
       ['--ac-color-on-danger','--ac-color-danger',4.5],['--ac-color-text','--ac-color-danger-subtle',4.5],['--ac-color-text','--ac-color-success-subtle',4.5],
       ['--ac-color-tile-text','--ac-color-tile-bg',4.5],['--ac-color-border-strong','--ac-color-surface',3],['--ac-color-focus','--ac-color-surface',3],
-      ['--ac-color-focus','--ac-color-bg',3]];
+      ['--ac-color-focus','--ac-color-bg',3],['--ac-color-tile-border','--ac-color-board-bg',3]];
     const failures=[];
-    for(const theme of ['light','dark','contrast']){
-      document.documentElement.setAttribute('data-theme',theme);
-      for(const [x,y,min] of pairs){const need=theme==='contrast'&&min===4.5?7:min;const r=ratio(x,y);if(r<need)failures.push(theme+' '+x+'/'+y+' '+r.toFixed(2));}
+    const root=document.documentElement;const initial=root.getAttribute('data-theme');
+    for(const theme of ['light','dark'])for(const high of [false,true]){
+      root.setAttribute('data-theme',theme);root.toggleAttribute('data-high-contrast',high);
+      for(const [x,y,min] of pairs){const need=high&&min===4.5?7:min;const r=ratio(x,y);if(r<need)failures.push(theme+(high?' contrasté ':' ')+x+'/'+y+' '+r.toFixed(2));}
     }
+    root.setAttribute('data-theme',initial);root.removeAttribute('data-high-contrast');
     probe.remove();
     return JSON.stringify(failures);`));
-  check('contrastes des thèmes clair, sombre et contrasté (texte ≥ 4,5:1 ou 7:1, bordures et focus ≥ 3:1)', contrast.length === 0, contrast.join(' ; '));
+  check('contrastes des thèmes clair et sombre, normaux et renforcés (texte ≥ 4,5:1 ou 7:1, bordures et focus ≥ 3:1)', contrast.length === 0, contrast.join(' ; '));
 
   // Bouton enfoncé sous la souris : le texte (couleur « sur accent ») doit garder un fond d'accent.
   const pressed = `document.querySelector('.app-header__languages [aria-pressed=true]')`;
@@ -505,20 +507,21 @@ async function scenarios(browser, base, missing, check, server) {
   await a.moveMouse(1, 1);
   check('bouton enfoncé survolé à la souris : fond d\'accent conservé, texte lisible', hover.hovered && hover.background === hover.expected, JSON.stringify(hover));
 
-  // Thème choisi dans les réglages : appliqué tout de suite, retrouvé dès le premier affichage après rechargement.
+  // Thème : blanc par défaut, noir par le bouton de l'en-tête, retrouvé dès le premier affichage après rechargement.
+  const themeState = `[document.documentElement.getAttribute('data-theme'),getComputedStyle(document.body).backgroundColor,document.documentElement.hasAttribute('data-high-contrast')].join(' ')`;
   const theme = JSON.parse(await run(a, `location.hash='#/reglages';
-    await until(()=>document.querySelector('[data-testid=theme] input[value=contrast]'));
-    document.querySelector('[data-testid=theme] input[value=contrast]').click();
-    await until(()=>document.documentElement.getAttribute('data-theme')==='contrast');
-    await sleep(800);
-    return JSON.stringify(document.documentElement.getAttribute('data-theme'));`));
+    await until(()=>document.querySelector('[data-testid=high-contrast]'));await sleep(400);const light=${themeState};
+    document.querySelector('[data-testid=theme-toggle]').click();await sleep(400);const dark=${themeState};
+    const checked=document.querySelector('[data-testid=theme] input[value=dark]').checked;
+    document.querySelector('[data-testid=high-contrast]').click();await sleep(900);
+    return JSON.stringify({light,dark,checked,high:${themeState}});`));
   await a.reload();
-  const themeAfter = JSON.parse(await run(a, `return JSON.stringify(document.documentElement.getAttribute('data-theme'));`));
-  await run(a, `await until(()=>document.querySelector('[data-testid=theme] input[value=system]'));
-    document.querySelector('[data-testid=theme] input[value=system]').click();
-    await until(()=>!document.documentElement.hasAttribute('data-theme'));await sleep(800);return 1;`);
-  check('thème « contraste renforcé » choisi dans les réglages, appliqué puis conservé au rechargement', theme === 'contrast' && themeAfter === 'contrast',
-    JSON.stringify({theme, themeAfter}));
+  const themeAfter = JSON.parse(await run(a, `const first=${themeState};await until(()=>document.querySelector('[data-testid=high-contrast]'));
+    document.querySelector('[data-testid=high-contrast]').click();document.querySelector('[data-testid=theme-toggle]').click();await sleep(900);
+    return JSON.stringify({first,back:${themeState}});`));
+  check('thème : blanc par défaut, noir par le bouton de l\'en-tête, contraste renforcé, conservés au rechargement',
+    theme.light === 'light rgb(255, 255, 255) false' && theme.dark === 'dark rgb(15, 17, 21) false' && theme.checked && theme.high === 'dark rgb(0, 0, 0) true'
+    && themeAfter.first === theme.high && themeAfter.back === theme.light, JSON.stringify({theme, themeAfter}));
 
   // Clavier dans la grille, avec de vraies touches : flèches, puis Entrée ouvre le dossier,
   // le focus passe à la première case de la nouvelle page.
@@ -535,7 +538,7 @@ async function scenarios(browser, base, missing, check, server) {
       tabStops:[...document.querySelectorAll('app-tile button')].filter(b=>b.tabIndex===0).length});`));
   await run(a, `document.querySelector('[data-testid=nav-home]').click();document.querySelector('[data-testid=clear]').click();await sleep(100);return 1;`);
   check('clavier dans la grille : flèche droite, Entrée ouvre le dossier, focus visible sur sa première case, un seul arrêt de tabulation',
-    keyRight.startsWith('fruits') && keyboard.focus.startsWith('banane') && keyboard.visible && keyboard.words.join(' ') === 'fruits'
+    keyRight.startsWith('fruits') && keyboard.focus.startsWith('banane') && keyboard.visible && keyboard.words.length === 0
     && keyboard.tabStops === 1, JSON.stringify({keyRight, keyboard}));
 
   // Édition : ajout d'une case avec un pictogramme, déplacement au clavier (vraies touches), conservation

@@ -18,6 +18,11 @@ const ICONS = {
   addPage: ['M13 3H6v18h12V8z', 'M13 3v5h5', 'M12 11v6', 'M9 14h6'],
   selectMany: ['M4 4h7v7H4z', 'M13 13h7v7h-7z', 'M14 7l2 2 4-4', 'M4 17l2 2 4-4'],
   check: ['M5 13l4 4L19 7'],
+  sun: ['M12 8a4 4 0 100 8 4 4 0 000-8', 'M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'],
+  moon: ['M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z'],
+  down: ['M6 9l6 6 6-6'],
+  minus: ['M5 12h14'],
+  print: ['M7 8V3h10v5', 'M7 17H4V8h16v9h-3', 'M7 14h10v7H7z'],
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -41,7 +41,7 @@ h1[tabindex='-1']:focus-visible {
 }
 
 // Thème contrasté : bordures partout, soulignement des liens renforcé.
-:root[data-theme='contrast'] {
+:root[data-high-contrast] {
   a {
     text-decoration-thickness: 2px;
   }

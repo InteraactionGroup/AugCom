@@ -12,7 +12,7 @@ Sur chaque page (`#/`, `#/edition`, `#/grilles`, `#/profils`, `#/reglages`, `#/d
 - `alt` sur chaque image, identifiants uniques ;
 - cibles d'au moins 44 × 44 px (liens dans une phrase — paragraphe ou élément de liste — exceptés, comme le permet le critère 2.5.8) ;
 - aucun débordement horizontal à 320 px de large (équivalent d'un zoom à 400 %) et à 1280 px ;
-- contrastes des couleurs du système de design dans les thèmes clair, sombre et contrasté ;
+- contrastes des couleurs du système de design dans les thèmes clair et sombre, contraste normal et renforcé ;
 - parcours au clavier avec de vraies touches : lien d'évitement au premier Tab, flèches dans la grille, Entrée sur un dossier, focus visible sur la première case de la page ouverte ; édition : focus dans la fenêtre d'une case, champs des fenêtres (case, page) ≥ 44 px de haut, déplacement d'une case avec une flèche et Entrée.
 
 Le contrôle a été validé le 14/12/2026 en lui faisant examiner une page avec des défauts injectés (bouton sans nom, image sans `alt`, cible de 21 × 20 px, saut de titre) : tous détectés. Il ne remplace pas un audit complet (axe-core, lecteurs d'écran).
@@ -26,7 +26,7 @@ Le contrôle a été validé le 14/12/2026 en lui faisant examiner une page avec
 | 1.3.2 Ordre séquentiel logique | Code | les cases sont dans l'ordre de lecture (ligne puis colonne), quel que soit l'ordre dans la grille enregistrée |
 | 1.3.4 Orientation | Auto | portrait et paysage (captures 768 × 1024 et 1024 × 768) |
 | 1.4.1 Utilisation de la couleur | Code | dossier signalé par un coin replié et le mot « (dossier) » pour les lecteurs d'écran ; boutons actifs marqués par `aria-pressed` et pas seulement la couleur |
-| 1.4.3 Contraste (minimum) | Auto | jetons des trois thèmes ; **Manuel** : couleurs choisies par l'utilisateur pour une case (l'éditeur avertit sous 4,5:1, sans bloquer) |
+| 1.4.3 Contraste (minimum) | Auto | jetons des deux thèmes, contraste normal et renforcé ; **Manuel** : couleurs choisies par l'utilisateur pour une case (l'éditeur avertit sous 4,5:1, sans bloquer) |
 | 1.4.4 Redimensionnement du texte | Manuel | unités `rem` ; taille du texte des cases réglable (10 à 48 px) |
 | 1.4.10 Redistribution | Auto | 320 px sans défilement horizontal |
 | 1.4.11 Contraste du non-textuel | Auto | bordures de champs et anneau de focus ≥ 3:1 |

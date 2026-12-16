@@ -1,4 +1,4 @@
-import {Board, defaultInteractions, defaultTileStyle, Interactions, Page, Tile, TileStyle} from './board.model';
+import {Board, defaultInteractions, defaultTileStyle, Interactions, interactionsFor, Page, Tile, TileStyle} from './board.model';
 import {createId} from './ids';
 
 /** Rectangle occupé sur le quadrillage d'une page. */
@@ -95,7 +95,9 @@ export function deletePage(board: Board, pageId: string): boolean {
   board.pages = board.pages.filter(page => page.id !== pageId);
   for (const page of board.pages) {
     for (const tile of page.tiles) {
-      if (tile.targetPageId === pageId) tile.targetPageId = null;
+      if (tile.targetPageId !== pageId) continue;
+      tile.targetPageId = null;
+      tile.interactions = interactionsFor(false, tile.interactions);
     }
   }
   return true;

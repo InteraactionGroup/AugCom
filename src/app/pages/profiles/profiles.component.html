@@ -75,7 +75,7 @@
         } @else {
           <div class="ac-actions">
             @if (isOpen(profile)) {
-              <a class="ac-button ac-button--primary" routerLink="/">{{ 'app.nav.communication' | t }}</a>
+              <a class="ac-button ac-button--primary" routerLink="/">{{ 'profiles.use' | t }}</a>
             } @else {
               <button type="button" class="ac-button ac-button--primary" data-testid="profile-open" [attr.aria-disabled]="busy()"
                       [attr.aria-label]="label('profiles.open', profile)" (click)="open(profile)">{{ 'profiles.open' | t }}</button>
@@ -111,7 +111,7 @@
             </label>
           }
         </fieldset>
-        <button type="submit" class="ac-button ac-button--primary" data-testid="profile-create"
+        <button type="submit" class="ac-button ac-button--primary ac-button--center" data-testid="profile-create"
                 [attr.aria-disabled]="busy() || !newName().trim()">{{ 'profiles.create' | t }}</button>
       </form>
     </section>

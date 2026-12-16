@@ -15,7 +15,7 @@ type Preview = {state: 'idle' | 'unknown'} | {state: 'shown' | 'applied'; conjug
   imports: [TranslatePipe],
   template: `
     @if (offered()) {
-      <button type="button" class="ac-button" data-testid="conjugate" (click)="show()">{{ 'conjugation.show' | t }}</button>
+      <button type="button" class="ac-button ac-button--center" data-testid="conjugate" (click)="show()">{{ 'conjugation.show' | t }}</button>
     }
     <div role="status" data-testid="conjugation-status">
       @if (preview(); as result) {
@@ -36,7 +36,7 @@ type Preview = {state: 'idle' | 'unknown'} | {state: 'shown' | 'applied'; conjug
           <dd>{{ line.forms }}</dd>
         }
       </dl>
-      <button type="button" class="ac-button" data-testid="conjugation-add" (click)="add()">{{ 'conjugation.add' | t }}</button>
+      <button type="button" class="ac-button ac-button--center" data-testid="conjugation-add" (click)="add()">{{ 'conjugation.add' | t }}</button>
     }
   `,
   styles: `
