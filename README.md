@@ -16,7 +16,7 @@ AugCom est une application web libre de **communication alternative et amélior�
 - Plusieurs utilisateurs sur le même appareil, chacun avec ses grilles, ses palettes et ses réglages.
 - Bibliothèques de pictogrammes (ARASAAC, Mulberry, Sclera, ParlerPictos…) et images personnelles.
 - Générateur de grille à partir d'une liste de mots.
-- Import depuis Speak For Yourself / TD Snap, LifeCompanion et Proloquo ; sauvegardes `.augcom`.
+- Import depuis TD Snap et LifeCompanion ; sauvegardes `.augcom`.
 - Export PDF, impression et export `.xlsx`.
 - Aucun serveur : toutes les données restent dans le navigateur.
 

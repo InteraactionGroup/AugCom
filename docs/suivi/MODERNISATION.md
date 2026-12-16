@@ -16,6 +16,7 @@ Convention : **Fait** (constaté dans le code ou par exécution) / **Hypothèse*
 - **Décision (14/12/2026)** : licence du code = celle de GazePlay-Eval, **GNU GPL v3** (déjà celle d'AugCom). Remarque : la copie modernisée de GazePlay-Eval (`Documents\Tests\GazePlay-Eval`) n'a plus de fichier `LICENSE`, l'ancienne (`GazePlayEvalForm`) en a un.
 - **Décision (14/12/2026)** : déploiement manuel conservé — l'archive du build de production (aujourd'hui `AugComLigone.zip`, publiée par `release.yml`) est envoyée sur le serveur de `lig-augcom.imag.fr`, décompressée et placée à son emplacement. La 2.0 doit continuer à produire une archive prête à décompresser (pictogrammes compris ou à côté, à définir).
 - **Décision (14/12/2026)** : toutes les fonctions sont gardées (imports Speak For Yourself / TD Snap, LifeCompanion, Proloquo ; exports PDF, `.xlsx`, impression).
+- **Décision (16/12/2026)** : imports Proloquo et Speak For Yourself abandonnés (décision de l'utilisateur, 16/12/2026 : hors licence). Les imports prévus sont donc terminés : TD Snap et LifeCompanion.
 - **Décision (14/12/2026)** : services distants gardés si possible (DBnary, reconnaissance vocale), avec un fonctionnement dégradé propre sans réseau ou sans prise en charge par le navigateur.
 - **Décision (14/12/2026)** : hébergement inchangé (`https://lig-augcom.imag.fr/stable`) ; site de présentation `gh-pages` maintenu.
 - **Décision (14/12/2026)** : phase 1 par un nouveau socle Angular 21, dans lequel les fonctions sont reportées une par une.
@@ -376,7 +377,7 @@ Vérifié le 15/12/2026 : PDF produits avec Chrome en A4 paysage (relu) et portr
 **Ordre du jour de la prochaine séance** :
 1. ~~Commiter l'impression et la correction de l'E2E, vérifier la CI~~ : fait le 16/12/2026.
 2. ~~Import TD Snap (`.spb`, `.sps`)~~ : commité le 16/12/2026 (§ 3 octodecies).
-3. ~~Import LifeCompanion (`.lcc`, `.lccm`)~~ : § 3 quatervicies. Restent Proloquo et Speak For Yourself (fichiers d'essai à fournir).
+3. ~~Import LifeCompanion (`.lcc`, `.lccm`)~~ : § 3 quatervicies. Proloquo et Speak For Yourself : abandonnés le 16/12/2026 (hors licence).
 4. ~~Export `.xlsx`~~ : commité le 16/12/2026 (§ 3 novodecies). Générateur de grille : § 3 tervicies.
 
 **À faire à la main** : impression sur une vraie imprimante, depuis Firefox et l'iPad ; AugCom sur iPad et Android ; lecteurs d'écran.
@@ -401,7 +402,7 @@ Repris : pages, dispositions, places et tailles, textes et messages, couleurs, d
 - les symboles SymbolStix (propriétaires) sont remplacés par le pictogramme du même mot, ou de l'infinitif (ci-dessous) ; un homonyme peut encore donner une image fausse (« pas » : la marche, et non la négation) : **images à relire après l'import** ;
 - prédiction, terminaisons, touches Majuscule, Espace et Effacer, partage, tableau blanc : non repris ;
 - les touches de clavier ajoutent chaque lettre comme un mot ; les sons enregistrés sont lus par la synthèse vocale ;
-- le fichier « Speak For Yourself » de la v1 (`speakForYourselfParser.ts`) est un autre format : non traité.
+- le fichier « Speak For Yourself » de la v1 (`speakForYourselfParser.ts`) est un autre format : non traité, import abandonné le 16/12/2026.
 
 Vérifié le 16/12/2026 avec Chrome : fichier de 1 page (12 cases) et classeur de 123 pages (133 pages, 9 227 cases dans AugCom) lus en moins de 0,5 s, ajoutés en 0,3 s et 6 s ; 4 523 images trouvées sur 8 947 avec la seule bibliothèque `FR_Pictogrammes_couleur`. 290/290 tests unitaires, E2E 33/33 dans Chrome, Edge et Firefox. Ces deux fichiers ne sont pas dans le dépôt. **À vérifier à la main** : iPad et tablette Android (choix du fichier, mémoire).
 
